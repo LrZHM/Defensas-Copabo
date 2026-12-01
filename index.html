@@ -1250,14 +1250,14 @@ function openEditor(src, info, j) {
   base.width = W; base.height = H;
   base.getContext('2d').drawImage(src, 0, 0, W, H);
   const label = `${D[si][0]} · Defensa ${id}`;
-  const shapes = []; let tool = 'arrow', color = '#ff2a2a', cur = null;
+  const shapes = []; let tool = null, color = '#ff2a2a', cur = null;
   const lw = Math.max(10, Math.round(Math.min(W, H) / 48));
   const box = document.createElement('div');
   box.id = 'ed';
-  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · toque para pôr a seta (tamanho padrão; arraste para mover, puxe a ponta para girar) · círculo: ajuste tamanho e posição · arraste o texto para mover ou puxe os cantos</div>
+  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição · arraste o texto para mover ou puxe os cantos</div>
     <canvas id="edC"></canvas>
     <div class="ed-tools">
-      <button data-tool="arrow" class="on">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
+      <button data-tool="arrow">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
       ${['#ff2a2a', '#ffd400', '#22c55e', '#ffffff'].map((c, i) => `<button class="col ${i ? '' : 'on'}" data-col="${c}" style="background:${c}" aria-label="Cor"></button>`).join('')}
       <button id="edUndo">Desfazer</button><button id="edClear">Limpar</button>
     </div>
@@ -1286,7 +1286,8 @@ function openEditor(src, info, j) {
         [s.x1, s.y1 + r]
       ];
     }
-    if (s.k === 'arrow' || s.k === 'line') {
+    if (s.k === 'arrow') return [[s.x1, s.y1]]; // só a cauda: gira em volta da ponta
+    if (s.k === 'line') {
       return [[s.x1, s.y1], [s.x2, s.y2]];
     }
     return [];
@@ -1515,7 +1516,7 @@ function openEditor(src, info, j) {
 
     stampSelected = false;
     selected = -1;
-    mode = 'draw';
+    mode = tool ? 'draw' : null;
     cur = null;
     render();
   });
@@ -1607,11 +1608,6 @@ function openEditor(src, info, j) {
     }
     if (e && e.pointerId !== activeId) return;
     activeId = null;
-    if (mode === 'draw' && !cur && tool === 'arrow') {
-      const sx = startX > W / 2 ? -1 : 1, sy = startY > H / 2 ? -1 : 1;
-      const a = { k: 'arrow', c: color, x2: startX, y2: startY, x1: startX + sx * ARROW_LEN * Math.SQRT1_2, y1: startY + sy * ARROW_LEN * Math.SQRT1_2 };
-      clampShape(a); shapes.push(a); selected = shapes.length - 1;
-    }
     if (mode === 'draw' && cur) {
       const minLen = 20 * kpx();
       if (cur.k === 'pen' ? (cur.pts && cur.pts.length > 2) : (Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) > minLen)) {
@@ -1637,7 +1633,7 @@ function openEditor(src, info, j) {
     if (c === 'crosshair') for (let i = shapes.length - 1; i >= 0; i--) if (hitShape(shapes[i], x, y, lw, false, tp)) { c = 'move'; break; }
     cv.style.cursor = c;
   });
-  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; selected = -1; box.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = tool === b.dataset.tool ? null : b.dataset.tool; selected = -1; box.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x.dataset.tool === tool)); render(); });
   box.querySelectorAll('[data-col]').forEach(b => b.onclick = () => {
     color = b.dataset.col;
     box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('on', x === b));
