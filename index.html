@@ -1023,7 +1023,7 @@ function drawShape(ctx, s, lw, selected) {
       ctx.arc(s.x1, s.y1, Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      const an = Math.atan2(s.y2 - s.y1, s.x2 - s.x1), hd = lw * 7;
+      const an = Math.atan2(s.y2 - s.y1, s.x2 - s.x1), hd = lw * (s.k === 'arrow' ? 5 : 7); // seta: ponta menor
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2 - Math.cos(an) * hd * .55, s.y2 - Math.sin(an) * hd * .55);
       ctx.stroke();
@@ -1034,7 +1034,7 @@ function drawShape(ctx, s, lw, selected) {
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   };
-  const base = s.k === 'pen' ? lw * .65 : lw * 1.15;
+  const base = s.k === 'pen' ? lw * .65 : s.k === 'arrow' ? lw * .8 : lw * 1.15; // seta: traço mais fino
   const outline = base + Math.max(5, base * 0.85);
   pass('rgba(0,0,0,.72)', outline);
   pass(s.c, base);
@@ -1254,7 +1254,7 @@ function openEditor(src, info, j) {
   const lw = Math.max(10, Math.round(Math.min(W, H) / 48));
   const box = document.createElement('div');
   box.id = 'ed';
-  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · toque na seta ou círculo para ajustar tamanho e posição · arraste o texto para mover ou puxe os cantos</div>
+  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · toque para pôr a seta (tamanho padrão; arraste para mover, puxe a ponta para girar) · círculo: ajuste tamanho e posição · arraste o texto para mover ou puxe os cantos</div>
     <canvas id="edC"></canvas>
     <div class="ed-tools">
       <button data-tool="arrow" class="on">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
@@ -1416,8 +1416,21 @@ function openEditor(src, info, j) {
     if (minY < 0) stamp.y -= minY;
     if (maxY > H) stamp.y -= maxY-H;
   };
+  /* Seta com tamanho padrão: o usuário move e gira, mas não muda o comprimento. */
+  const ARROW_LEN = Math.round(Math.min(W, H) * 0.35);
+  const aimArrow = (sh, px, py, anchor) => {
+    // anchor 'tail': cauda fixa, ponta aponta para (px,py); 'tip': ponta fixa, cauda vai na direção de (px,py)
+    if (anchor === 'tail') { const a = Math.atan2(py - sh.y1, px - sh.x1); sh.x2 = sh.x1 + Math.cos(a) * ARROW_LEN; sh.y2 = sh.y1 + Math.sin(a) * ARROW_LEN; }
+    else { const a = Math.atan2(sh.y2 - py, sh.x2 - px); sh.x1 = sh.x2 - Math.cos(a) * ARROW_LEN; sh.y1 = sh.y2 - Math.sin(a) * ARROW_LEN; }
+  };
   const clampShape = sh => {
     const clampPoint = (x,y) => [clamp(x,0,W),clamp(y,0,H)];
+    if (sh.k==='arrow') {
+      const dx = Math.max(0, -Math.min(sh.x1, sh.x2)) - Math.max(0, Math.max(sh.x1, sh.x2) - W);
+      const dy = Math.max(0, -Math.min(sh.y1, sh.y2)) - Math.max(0, Math.max(sh.y1, sh.y2) - H);
+      sh.x1 += dx; sh.x2 += dx; sh.y1 += dy; sh.y2 += dy;
+      return;
+    }
     if (sh.k==='pen') sh.pts=sh.pts.map(q=>clampPoint(q[0],q[1]));
     else { [sh.x1,sh.y1]=clampPoint(sh.x1,sh.y1); [sh.x2,sh.y2]=clampPoint(sh.x2,sh.y2); }
   };
@@ -1433,7 +1446,7 @@ function openEditor(src, info, j) {
         pinchTarget='stamp';
         pinchStartScale=stamp.scale;
         pinchShapeStart=null;
-      } else if (selected >= 0 && shapes[selected] && shapes[selected].k !== 'pen') {
+      } else if (selected >= 0 && shapes[selected] && shapes[selected].k !== 'pen' && shapes[selected].k !== 'arrow') {
         pinchTarget='shape';
         pinchShapeStart={...shapes[selected]};
       } else {
@@ -1536,7 +1549,9 @@ function openEditor(src, info, j) {
         if (Math.hypot(x - startX, y - startY) < 14 * kpx()) return;
         cur = tool === 'pen' ? { k: 'pen', c: color, pts: [[startX, startY]] } : { k: tool, c: color, x1: startX, y1: startY, x2: x, y2: y };
       }
-      if (cur.k === 'pen') cur.pts.push([x, y]); else { cur.x2 = x; cur.y2 = y; }
+      if (cur.k === 'pen') cur.pts.push([x, y]);
+      else if (cur.k === 'arrow') { cur.x2 = x; cur.y2 = y; aimArrow(cur, startX, startY, 'tip'); clampShape(cur); }
+      else { cur.x2 = x; cur.y2 = y; }
       render();
       return;
     }
@@ -1562,9 +1577,9 @@ function openEditor(src, info, j) {
         if (s.k === 'pen' && s.pts) s.pts.forEach(p => { p[0] += dx; p[1] += dy; });
         else { s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy; }
       } else if (mode === 'h1') {
-        s.x1 = x; s.y1 = y;
+        if (s.k === 'arrow') aimArrow(s, x, y, 'tip'); else { s.x1 = x; s.y1 = y; }
       } else if (mode === 'h2') {
-        s.x2 = x; s.y2 = y;
+        if (s.k === 'arrow') aimArrow(s, x, y, 'tail'); else { s.x2 = x; s.y2 = y; }
       } else if (mode === 'circleRadius') {
         const ang = Math.atan2(y - s.y1, x - s.x1);
         const nr = Math.max(12, Math.hypot(x - s.x1, y - s.y1));
@@ -1592,6 +1607,11 @@ function openEditor(src, info, j) {
     }
     if (e && e.pointerId !== activeId) return;
     activeId = null;
+    if (mode === 'draw' && !cur && tool === 'arrow') {
+      const sx = startX > W / 2 ? -1 : 1, sy = startY > H / 2 ? -1 : 1;
+      const a = { k: 'arrow', c: color, x2: startX, y2: startY, x1: startX + sx * ARROW_LEN * Math.SQRT1_2, y1: startY + sy * ARROW_LEN * Math.SQRT1_2 };
+      clampShape(a); shapes.push(a); selected = shapes.length - 1;
+    }
     if (mode === 'draw' && cur) {
       const minLen = 20 * kpx();
       if (cur.k === 'pen' ? (cur.pts && cur.pts.length > 2) : (Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) > minLen)) {
