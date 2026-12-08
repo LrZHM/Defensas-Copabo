@@ -1306,17 +1306,12 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     }
     return out;
   };
-  const rr = (x, y, w, h, r) => {
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  };
   const timeT = fmtT(d), dateT = `${WD[d.getDay()]}, ${fmtD(d)}`;
   const addr = info.addr || 'Endereço indisponível';
   const coords = p ? [`Lat ${p.latitude.toFixed(6)}`, `Lon ${p.longitude.toFixed(6)}`, `Precisão ±${Math.round(p.accuracy)} m`] : ['Localização não disponível'];
   ctx.save(); ctx.textBaseline = 'top'; ctx.fillStyle = '#000';
-  const INK = '#000', PANEL = 'rgba(255,255,255,.88)';
-  const panel = (x, y, w, h) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = u * .25; ctx.fillStyle = PANEL; rr(x, y, w, h, Math.round(u * .45)); ctx.fill(); ctx.restore(); };
+  const INK = '#000'; // caixa totalmente transparente: só o texto preto, sem fundo nem sombra
+  ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
 
   if (land) {
     const margin = Math.max(10, Math.round(u * .8)), bx = margin, bw = W - margin * 2;
@@ -1334,7 +1329,6 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     const right = coords.map(t => [t, F(small), lineH]);
     const contentH = Math.max(left.reduce((n, r) => n + r[2], 0), middle.length * lineH, right.length * lineH);
     const bh = contentH + pd * 2, by = Math.max(margin, H - bh - margin);
-    panel(bx, by, bw, bh);
     ctx.fillStyle = INK;
     let yy = by + pd;
     left.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x1, yy, leftW); yy += h; });
@@ -1342,7 +1336,7 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     middle.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x2, yy, midW); yy += h; });
     yy = by + pd;
     right.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x3, yy, rightW); yy += h; });
-    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = Math.max(1, u * .06);
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(1, u * .06);
     [x2 - gap / 2, x3 - gap / 2].forEach(xx => { ctx.beginPath(); ctx.moveTo(xx, by + pd * .65); ctx.lineTo(xx, by + bh - pd * .65); ctx.stroke(); });
   } else {
     const boxW = Math.max(120, Math.round(W * .62)), inner = boxW - pd * 2;
@@ -1356,7 +1350,6 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     ];
     const contentH = rows.reduce((n, r) => n + r.lines.length * r.h, 0);
     const boxH = contentH + pd * 2, x = Math.round(u * .8), y = Math.max(u * .5, H - boxH - u * .8);
-    panel(x, y, boxW, boxH);
     ctx.fillStyle = INK;
     let cy = y + pd;
     rows.forEach(r => { ctx.font = r.font; r.lines.forEach(line => { ctx.fillText(line, x + pd, cy, inner); cy += r.h; }); });
