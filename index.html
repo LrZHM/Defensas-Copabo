@@ -130,6 +130,8 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .item .handle:active{cursor:grabbing;color:var(--blue)}
 .item{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 body.reordering{overflow:hidden;touch-action:none}
+.miss-modal{max-width:440px;max-height:86vh;display:flex;flex-direction:column}.miss-list{overflow:auto;min-height:0}.miss-item{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:14px}.miss-item ul{margin:4px 0 0;padding-left:18px}.miss-item li{color:var(--ink)}
+.photo-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn.pick-mode{border:2px solid var(--blue);color:var(--blue);background:#fff;min-height:48px;transition:background .12s,color .12s;-webkit-tap-highlight-color:transparent}
 .btn.pick-mode:active,.btn.pick-mode.on{background:var(--blue);color:#fff}
 #toTop{position:fixed;right:16px;bottom:22px;z-index:700;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(18,61,89,.35);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
@@ -367,10 +369,9 @@ function fixedQty(si, m) {
 const M={"a1":{"t":"i","c":"grau 2","q":0,"i":[[null,"Painel Frontal Metálico c/ Placas de Polietileno UHMW"],[null,"Elemento de Borracha Modular MV 1000H x 900L"],[null,"Cunha de Aço Estruturada Tratada 300 x 490 x 900mm"],[null,"Chumbador de Aço Galvanizado Ø 1.1/8\" x 286mm"],[null,"Arruela de Aço Galvanizado Ø 1.1/8\""],[null,"Parafuso Sextavado de Aço Galvanizado Ø 1.1/8\" x 2.1/4\""],[null,"Arruela Chanfrada de Aço Galvanizado Ø 1.7/8\" x 3.3/8\" x 3.3/8\""],[null,"Parafuso Sextavado de Aço Galvanizado Ø 1.3/4\" x 4.1/2\""],[null,"Barra Roscada de Aço Galvanizado Ø 1.1/4\" x 390mm"],[null,"Arruela de Aço Galvanizado Ø 1.1/4\""],[null,"Porca Sextavada de Aço Galvanizado Ø 1.1/4\""],[null,"Suporte de Corrente Galvanizado de 115 x 128 x 390mm"],[null,"Amortecedor Neoprene 90 x 90 x 200mm - Dureza Shore 60A"],[null,"Manilha de Aço Galvanizado - Ø 1\""],[null,"Corrente de Peso em Aço Galvanizado a Fogo"],[null,"Corrente de Restrição em Aço Galvanizado a Fogo"],[null,"Estacas Laterais de 300 x 300mm"]]},"a3":{"t":"i","c":1,"q":1,"i":[[2,"Corrrente SAE 1020 - ø 25,4 mm (ø 1\") - 10 elos"],[2,"Corrrente SAE 1020 - ø 31,8 mm (ø 1 1/4\") - 10 elos"],[2,"Corrrente SAE 1020 - ø 44,4 mm (ø 1 3/4\") - 5 elos"],[2,"Esticador manilha x manilha 1 1/4\" - corpo de 12\""],[2,"Esticador manilha x manilha 1 3/4\" - corpo de 18\""],[4,"Manilha reta união forjada ø 1\""],[2,"Manilha reta união forjada ø 1 1/4\""],[2,"Manilha reta união forjada ø 1 3/4\""],[2,"Suporte de Corrente Tipo U 1\""],[6,"Chumbador M42 X 580mm"],[12,"Parafuso M42"],[12,"Porca M42"],[18,"Arruela M42"],[1,"Painel Metálico"],[1,"Elemento de borracha cilindrico 1360 X 1360"]]},"dl":{"t":"i","c":1,"q":1,"i":[[1,"Painel Metálico 2230x2230 AÇO ASTM-A36"],[1,"Elemento de Borracha Cilindrica SCK1000"],[2,"Corrente de Restrição - 07 elos"],[2,"Corrente de Peso - 12 elos"],[6,"Manilha reta união forjada"],[2,"Ajustador para corrente SAE 1045"],[4,"Suporte de Corrente Tipo U"],[6,"Parafuso SAE 1045 CAB SEXT"],[6,"Arruela Especial"],[6,"Chumbador + Porca Sextavada"]]},"bc":{"t":"i","c":1,"q":1,"i":[[1,"Painel Metálico 1600 x 4450"],[2,"Elemento de borracha Cilíndrico Ø 600"],[2,"Madeira Prancha 250x250x4600"],[2,"Mão Francesa Maior"],[2,"Chumbador M25 x 330"],[4,"Porca M30"],[2,"Parafuso M30"],[2,"Tirante 1,50m x 32mm"],[2,"Corrente de Peso"],[6,"Corrente de Restrição"]]},"cn":{"t":"f","i":[[1,"ELEMENTO DE BORRACHA CÔNICA 1300H"],[1,"PAINEL METÁLICO 2300 X 3860 C/ CHANFRO"],[8,"BARRA ROSCADA COM ROSCA INTEIRA ø 48 x 570 mm"],[8,"ARRUELA ESPECIAL \"L\" - ø 52 x 175 x 130 mm (chapa 10 mm)"],[8,"PARAFUSO SAE 1045 CAB. SEXT. M48 x 100 mm ROSCA INTEIRA UNC + PORCA SEXT. + ARRUELA LISA"],[2,"GRAMPO \"U\" SAE 1045, ø 40 x 536 (mm)"],[2,"CORRENTE GALVANIZADA DE ø1.1/4\" ELO CURTO"],["-","AIUSTADOR PARA CORRENTE ø 1.1/4\", SAE 1045 ROSCA UNC"],[2,"CORRENTE GALVANIZADA DE ø 1.1/8\" ELO CURTO"],["-","AIUSTADOR PARA CORRENTE ø 1.1/8\", SAE 1045 ROSCA UM"],[8,"MANILHA RETA UNIÃO FORJADA - ø 1.1/4\" COM PINO ALLOY ROSCADO"],[8,"PORCA FLANGEADA SEXTAVADA M16 / ø 44 x 6 (mm)"],[9,"PLACAS DE POLIETILENO ESPESSURA 40 mm - UHMWPE - COR PRETA"]]},"ou":{"t":"f","i":[[1,"ELEMENTO DE BORRACHA CONE PSM-AA-1150"],[1,"PAINEL METÁLICO 2200 X 2200 C/ CHANFRO"],[2,"SUPORTE DE CORRENTE TIPO \"U\" - CONCRETO NOVO - Ø1.1/2\" X 653"],[6,"CHUMBADOR CONCRETO NOVO - M42 X 370 (BUCHA)"],[6,"ARRUELA ESPECIAL 3/16\" X 139 X 100"],[6,"PARAFUSO SEXTAVADO DIN 933 M42 X 110"],[6,"PARAFUSO SEXTAVADO DIN 933 M42X80"],[6,"ARRUELA LISA M42 - DIN 126"],[2,"CORRENTE DE RESTRIÇÃO/CISALHAMENTO Ø1\" X 13 ELOS"],[8,"MANILHA RETA C/ PINO ROSCADO Ø1\" GF"],[2,"CORRENTE DE PESO Ø1\" X 08 ELOS GF"],[2,"CORRENTE DE PESO Ø1\" X 07 ELOS GF"],[2,"AJUSTADOR DE CORRENTE Ø1.1/4\" GF"]]},"sb":{"t":"f","p":[1,2,3,4,4,4,8,9,10],"i":[["01 pç","Placa de polietileno de 1300 x 1500 x 120mm"],["02 pçs","Elemento de borracha MV 1000 x 1500 B"],["02 pçs","Cunha de aço estruturada"],["02 pçs","Chumbador de aço galvanizado - Ø1.3/4\" x 610mm"],["02 pçs","Chumbador de aço galvanizado - Ø1.3/4\" x 675mm"],["02 pçs","Chumbador de aço galvanizado - Ø1.3/4\" x 745mm"],["06 pçs","Arruela chanfrada de aço galv. - Ø 1.3/4\" x 3.3/8\" x 3.3/8\""],["06 pçs","Parafuso sextavado de aço galvanizado - Ø1.3/4\" x 200mm"],["12 pçs","Porca sextavada de aço galvanizado - Ø 1.3/4\""]]},"arm":{"t":"f","i":[[1,"ELEMENTO SCN1100H 1 BORRACHA / ASTM A36"],[1,"PAINEL METÁLICO 2000 X 3000 C/ CHANFRO"],[1,"ADAPTADOR METÁLICO"],[4,"SUPORTE DE CORRENTE TIPO \"U\" Ø1.1/2\" X 580 GF"],[6,"CHUMBADOR CONCRETO EXISTENTE INOX 316L MA M36 X 400"],[14,"ARRUELA LISA DIN 125 INOX 316L M36"],[6,"PORCA SEXTAVADA DIN 934 INOX 316L MA M36"],[8,"PARAFUSO SEXTAVADO DIN 933 INOX 316L MA M36 X 100"],[8,"PARAFUSO SEXTAVADO DIN 933 INOX 316L MA M36 X 120"],[8,"ARRUELA ESPECIAL GF"],[4,"MANILHA RETA C/ PINO ROSCADO Ø1.1/4\" GF"],[4,"MANILHA RETA C/ PINO ROSCADO Ø1.1/2\" GF"],[2,"AJUSTADOR DE CORRENTE Ø1.1/4\" GF"],[2,"CORRENTE DE PESO Ø1.1/4\" X 13 ELOS GF"],[2,"CORRENTE DE CISALHAMENTO Ø1.1/2\" X 11 ELOS"],[12,"PLACAS DE UHMW-PE (TAMANHOS DIVERSOS)"]]}};
 const L=["Lado esquerdo","Frontal","Lado direito"];
 
-const COND_DEF = ["Selecionar","BOA","REGULAR","COM AVARIAS","CRÍTICA"];
+const COND_DEF = ["Selecionar","BOA","REGULAR","COM AVARIAS","CRÍTICA","SEM DEFENSA"];
 const COND_PART = ["","BOM","REGULAR","RUIM"];
-const COND_CRIT = ["Selecionar","Grau 0","Grau 1","Grau 2","Grau 3"];
-const CRIT_AUTO = {"BOA":"Grau 0","REGULAR":"Grau 1","COM AVARIAS":"Grau 2","CRÍTICA":"Grau 3"};
+const CRIT_AUTO = {"BOA":"Grau 0","REGULAR":"Grau 1","COM AVARIAS":"Grau 2","CRÍTICA":"Grau 3","SEM DEFENSA":"Grau 3"};
 const CRIT_BG = {"Grau 1":"#b9dbff","Grau 2":"#fff3a8","Grau 3":"#a50f15"};
 /* Logos fixos do relatório (embutidos, funcionam offline).
    Cole aqui o data URI de cada imagem: 'data:image/png;base64,...'
@@ -473,40 +474,130 @@ function ensureToTop(show) {
 
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let noDB = false;
-const mem = { records: new Map(), settings: new Map() };
+const mem = { records: new Map(), settings: new Map(), summaries: new Map() };
+/* Versão 2 do banco: cria "summaries" (resumo leve de cada defensa: condição e nº de fotos).
+   A lista do setor lê só os resumos, sem carregar as fotos. Dados existentes não são alterados. */
+const DB_VERSION = 2;
 const openDB = () => new Promise((resolve, reject) => {
-  const r = indexedDB.open('copabo-defensas-v2', 1);
+  const r = indexedDB.open('copabo-defensas-v2', DB_VERSION);
   r.onupgradeneeded = () => {
-    r.result.createObjectStore('records');
-    r.result.createObjectStore('settings');
+    for (const name of ['records', 'settings', 'summaries']) {
+      if (!r.result.objectStoreNames.contains(name)) r.result.createObjectStore(name);
+    }
   };
-  r.onsuccess = () => { db = r.result; resolve(); };
+  r.onblocked = () => {
+    app.innerHTML = '<div class="card"><b>Atualização do app pendente</b><p class="muted">Feche as outras abas ou janelas deste app e recarregue esta página.</p></div>';
+  };
+  r.onsuccess = () => {
+    db = r.result;
+    db.onversionchange = () => db.close(); // não bloqueia futuras atualizações abertas em outra aba
+    resolve();
+  };
   r.onerror = () => reject(r.error);
 });
 
+/* Resumo exibido na lista do setor. */
+const recordSummary = v => ({ condition: normalizeCondition(v && v.condition), photos: countPhotos(v || {}) });
+
+/* Leitura nunca trava a tela: em caso de erro do IndexedDB devolve undefined (e registra no console). */
 const get = (store, key) => new Promise(resolve => {
   if (!db) return resolve(mem[store].get(key));
-  const r = db.transaction(store).objectStore(store).get(key);
-  r.onsuccess = () => resolve(r.result);
+  try {
+    const r = db.transaction(store).objectStore(store).get(key);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => { console.warn('IndexedDB get falhou', store, key, r.error); resolve(undefined); };
+  } catch (err) { console.warn('IndexedDB get falhou', store, key, err); resolve(undefined); }
 });
 
+const allKeys = store => new Promise(resolve => {
+  if (!db) return resolve([...mem[store].keys()]);
+  try {
+    const r = db.transaction(store).objectStore(store).getAllKeys();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => resolve([]);
+  } catch (_) { resolve([]); }
+});
+
+/* Gravar um registro também atualiza o resumo dele, na mesma transação (nunca ficam diferentes). */
 const put = (store, key, val) => new Promise((resolve, reject) => {
-  if (!db) { mem[store].set(key, val); return resolve(); }
-  const t = db.transaction(store, 'readwrite');
+  const withSummary = store === 'records';
+  if (!db) {
+    mem[store].set(key, val);
+    if (withSummary) mem.summaries.set(key, recordSummary(val));
+    return resolve();
+  }
+  const t = db.transaction(withSummary ? ['records', 'summaries'] : store, 'readwrite');
   t.objectStore(store).put(val, key);
+  if (withSummary) t.objectStore('summaries').put(recordSummary(val), key);
   t.oncomplete = () => resolve();
   t.onerror = () => reject(t.error);
 });
 
 const del = (store, key) => new Promise((resolve, reject) => {
-  if (!db) { mem[store].delete(key); return resolve(); }
-  const t = db.transaction(store, 'readwrite');
+  const withSummary = store === 'records';
+  if (!db) {
+    mem[store].delete(key);
+    if (withSummary) mem.summaries.delete(key);
+    return resolve();
+  }
+  const t = db.transaction(withSummary ? ['records', 'summaries'] : store, 'readwrite');
   t.objectStore(store).delete(key);
+  if (withSummary) t.objectStore('summaries').delete(key);
   t.oncomplete = () => resolve();
   t.onerror = () => reject(t.error);
 });
 
+/* Lê várias chaves numa única transação. */
+const getMany = (store, keys) => new Promise(resolve => {
+  if (!db) return resolve(keys.map(k => mem[store].get(k)));
+  try {
+    const os = db.transaction(store).objectStore(store);
+    const out = new Array(keys.length);
+    let left = keys.length;
+    if (!left) return resolve(out);
+    keys.forEach((k, i) => {
+      const r = os.get(k);
+      r.onsuccess = () => { out[i] = r.result; if (--left === 0) resolve(out); };
+      r.onerror = () => { out[i] = undefined; if (--left === 0) resolve(out); };
+    });
+  } catch (_) { resolve(keys.map(() => undefined)); }
+});
+
+/* Resumos do setor. Inspeções antigas (de antes desta versão) ganham o resumo na primeira leitura. */
+async function sectorSummaries(si, ids) {
+  const keys = ids.map(id => key(si, id));
+  const found = await getMany('summaries', keys);
+  for (let i = 0; i < keys.length; i++) {
+    if (found[i]) continue;
+    const rec = await get('records', keys[i]);
+    found[i] = recordSummary(rec);
+    if (rec) await put('summaries', keys[i], found[i]); // grava só o resumo que faltava
+  }
+  return found;
+}
+
 const key = (si, id) => si + '|' + id;
+
+/* Gravação adiada: textos e quantidades digitados são salvos ~400 ms depois da última tecla.
+   O registro inteiro (com fotos) não é regravado a cada caractere. flushPendingSave() grava na hora. */
+const pendingSaves = new Map();
+let pendingTimer = null;
+function saveRecordSoon(si, id, v) {
+  pendingSaves.set(key(si, id), v);
+  clearTimeout(pendingTimer);
+  pendingTimer = setTimeout(flushPendingSave, 400);
+}
+async function flushPendingSave() {
+  clearTimeout(pendingTimer);
+  pendingTimer = null;
+  const batch = [...pendingSaves.entries()];
+  pendingSaves.clear();
+  for (const [k, v] of batch) await put('records', k, v);
+}
+const saveCurrentSoon = () => current.v && saveRecordSoon(current.si, current.id, current.v);
+const saveCurrentNow = async () => { pendingSaves.delete(key(current.si, current.id)); await put('records', key(current.si, current.id), current.v); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
+window.addEventListener('pagehide', () => { flushPendingSave(); });
 const extra = () => settings.extra || {};
 const removed = () => settings.removed || {};
 const list = si => {
@@ -543,6 +634,53 @@ const blank = () => ({
 });
 
 
+/* Cada material guarda seus dados por duas chaves: a atual ("base:3", "extra:0") e a legada (3, "e0"). */
+const materialKey = m => m.src + ':' + m.idx;
+const legacyMaterialKey = m => m.src === 'base' ? m.idx : 'e' + m.idx;
+const NUMERIC_FIELDS = new Set(['partQty', 'partStockQty']);
+function materialField(v, field, m) {
+  const bag = (v && v[field]) || {};
+  const current = bag[materialKey(m)], legacy = bag[legacyMaterialKey(m)];
+  // Números aceitam 0 (??); textos ignoram vazio e caem na chave legada (||).
+  return NUMERIC_FIELDS.has(field) ? (current ?? legacy) : (current || legacy);
+}
+const isBlank = x => x === undefined || x === null || x === '';
+const isValidStockQty = value => value === '' || /^[0-9]{1,5}$/.test(value);
+const countPhotos = v => (v.photos || []).slice(0, L.length).filter(Boolean).length;
+
+/* Registro limpo, preservando a configuração de materiais da defensa ("Limpar informações"). */
+function blankKeepingMaterialSetup(old) {
+  const fresh = blank();
+  fresh.extraMaterials = (old.extraMaterials || []).slice();
+  fresh.removedParts = (old.removedParts || []).slice();
+  fresh.partStockQty = { ...(old.partStockQty || {}) };
+  fresh.noDiagram = !!old.noDiagram;
+  if (typeof old.noQuantity === 'boolean') fresh.noQuantity = old.noQuantity;
+  if (old.noQtyDefaultApplied) fresh.noQtyDefaultApplied = true;
+  return fresh;
+}
+
+/* Remove materiais extras e reindexa os dados dos que ficam ("extra:2" passa a ser "extra:1"…). */
+function removeExtraMaterials(v, indexes) {
+  const drop = new Set(indexes);
+  const oldCount = v.extraMaterials.length;
+  const newIndexOf = new Map();
+  let next = 0;
+  for (let i = 0; i < oldCount; i++) if (!drop.has(i)) newIndexOf.set(i, next++);
+  for (const field of ['parts', 'partNotes', 'partQty', 'partStockQty', 'partColors']) {
+    const bag = v[field] || {};
+    const moved = {};
+    for (let i = 0; i < oldCount; i++) {
+      const cur = 'extra:' + i, leg = 'e' + i;
+      const val = bag[cur] ?? bag[leg];
+      delete bag[cur]; delete bag[leg];
+      if (newIndexOf.has(i) && val !== undefined) moved['extra:' + newIndexOf.get(i)] = val;
+    }
+    v[field] = Object.assign(bag, moved);
+  }
+  v.extraMaterials = v.extraMaterials.filter((_, i) => !drop.has(i));
+}
+
 function materialsOf(si, v) {
   v = normalizeRecord(v || blank());
   const modelKey = D[si] && D[si][1];
@@ -550,6 +688,15 @@ function materialsOf(si, v) {
     .filter(x => !(v.removedParts || []).includes(x.idx));
   const extra = (v.extraMaterials || []).map((name, j) => ({ src: 'extra', idx: j, name }));
   return base.concat(extra);
+}
+
+/* Converte rótulos antigos de condição para os atuais. */
+function normalizeCondition(c) {
+  if (c === 'OK') return 'Selecionar';
+  if (c === 'Com Avarias') return 'COM AVARIAS';
+  if (c === 'Crítica') return 'CRÍTICA';
+  if (/^(s\/|sem)\s*defensa$/i.test(String(c || '').trim())) return 'SEM DEFENSA';
+  return COND_DEF.includes(c) ? c : 'Selecionar';
 }
 
 function normalizeRecord(v) {
@@ -580,10 +727,7 @@ function normalizeRecord(v) {
       }
     }
   }
-  if (v.condition === 'OK') v.condition = 'Selecionar';
-  if (v.condition === 'Com Avarias') v.condition = 'COM AVARIAS';
-  if (v.condition === 'Crítica') v.condition = 'CRÍTICA';
-  if (!COND_DEF.includes(v.condition)) v.condition = 'Selecionar';
+  v.condition = normalizeCondition(v.condition);
   v.criticality = CRIT_AUTO[v.condition] || 'Selecionar';
   return v;
 }
@@ -637,7 +781,7 @@ function sectors() {
     D.map((s, i) => {
       const custom = !!(settings.customSectors || []).find(c => c.key === s[1] && c.name === s[0]);
       return `<div class="item" data-a="sector" data-si="${i}" data-s="${esc(norm(s[0]))}">
-        <span><b>${esc(s[0])}</b><small>${list(i).length} defensas · Diagrama ${s[1] || 'em análise'}${custom ? ' · personalizado' : ''}</small></span>
+        <span><b>${esc(s[0])}</b><small>${list(i).length} defensas · Diagrama ${esc(s[1] || 'em análise')}${custom ? ' · personalizado' : ''}</small></span>
         <span>›</span>
       </div>`;
     }).join('') +
@@ -664,28 +808,35 @@ async function sector(si) {
     <p class="muted hidden" id="noRes">Nenhuma defensa encontrada.</p>
     <button class="btn full" data-a="add" style="margin-top:12px">＋ Adicionar defensa</button>
     <button type="button" class="btn secondary full" id="btnTopSectorBottom" style="margin-top:8px">↑ Voltar ao topo</button>`;
+  const itemsEl = document.getElementById('items');
+  const ids = list(si).map(x => x[0]);
+  const summaries = await sectorSummaries(si, ids);
   let rows = '';
-  for (const [id, cond] of list(si)) {
-    const v = normalizeRecord(await get('records', key(si, id)) || blank());
-    const count = (v.photos || []).slice(0, L.length).filter(Boolean).length;
-    const label = v.condition && v.condition !== 'Selecionar' ? v.condition : 'Selecionar';
-    const pillClass = (label === 'BOA' || label === 'REGULAR') ? 'ok' : (label === 'CRÍTICA' ? 'bad' : (label === 'COM AVARIAS' ? 'warn' : ''));
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const { condition, photos: count } = summaries[i];
+    const label = condition && condition !== 'Selecionar' ? condition : 'Selecionar';
+    const pillClass = (label === 'BOA' || label === 'REGULAR') ? 'ok' : (label === 'CRÍTICA' || label === 'SEM DEFENSA' ? 'bad' : (label === 'COM AVARIAS' ? 'warn' : ''));
     rows += `<div class="item" data-a="def" data-si="${si}" data-id="${esc(id)}" data-s="${esc(norm(id + ' ' + label))}" draggable="false">
       <span class="handle" data-handle="1" title="Arrastar">☰</span>
       <span style="flex:1;min-width:0"><b>${esc(id)}</b><small>${esc(label)} · ${count}/${L.length} fotos</small></span>
       <span class="pill ${pillClass}">${esc(label)}</span>
     </div>`;
   }
-  document.getElementById('items').innerHTML = rows || '<p class="muted">Nenhuma defensa neste setor.</p>';
+  if (!itemsEl.isConnected) return; // usuário já trocou de tela enquanto a lista carregava
+  itemsEl.innerHTML = rows || '<p class="muted">Nenhuma defensa neste setor.</p>';
   bindReorder(si);
-  const nSec = list(si).length;
   ensureToTop(false);
   const topBtn = document.getElementById('btnTopSectorBottom');
   if (topBtn) topBtn.onclick = e => { e.preventDefault(); goTop(); };
   requestAnimationFrame(() => { goTop(); setTimeout(goTop, 50); });
 }
 
+let reorderListeners = null;
 function bindReorder(si) {
+  if (reorderListeners) reorderListeners.abort(); // remove os ouvintes do setor anterior
+  reorderListeners = new AbortController();
+  const signal = reorderListeners.signal;
   const container = document.getElementById('items');
   if (!container) return;
 
@@ -815,15 +966,15 @@ function bindReorder(si) {
     if (didMove) await persistOrder();
   }
 
-  container.addEventListener('pointerdown', onStart);
-  window.addEventListener('pointermove', onMove, { passive: false });
-  window.addEventListener('pointerup', onEnd);
-  window.addEventListener('pointercancel', onEnd);
+  container.addEventListener('pointerdown', onStart, { signal });
+  window.addEventListener('pointermove', onMove, { passive: false, signal });
+  window.addEventListener('pointerup', onEnd, { signal });
+  window.addEventListener('pointercancel', onEnd, { signal });
 
-  container.addEventListener('touchstart', onStart, { passive: false });
-  window.addEventListener('touchmove', onMove, { passive: false });
-  window.addEventListener('touchend', onEnd, { passive: false });
-  window.addEventListener('touchcancel', onEnd, { passive: false });
+  container.addEventListener('touchstart', onStart, { passive: false, signal });
+  window.addEventListener('touchmove', onMove, { passive: false, signal });
+  window.addEventListener('touchend', onEnd, { passive: false, signal });
+  window.addEventListener('touchcancel', onEnd, { passive: false, signal });
 
   container.addEventListener('click', e => {
     if (e.target.closest('[data-handle]')) {
@@ -863,7 +1014,7 @@ function paintDef() {
     <h2>Registro fotográfico</h2>
     <div class="grid">${L.map((label, j) =>
       `<div class="photo">
-        ${v.photos[j] ? `<img src="${v.photos[j]}" alt="${label}">` : `<div style="height:150px;display:grid;place-items:center;color:#71818c">Sem fotografia</div>`}
+        ${v.photos[j] ? `<img src="${esc(v.photos[j])}" alt="${esc(label)}">` : `<div style="height:150px;display:grid;place-items:center;color:#71818c">Sem fotografia</div>`}
         <b>${label}</b>
         <input class="hidden" type="file" accept="image/*" capture="environment" id="photo${j}" data-photo="${j}">
         <div class="photo-actions">
@@ -890,11 +1041,11 @@ function paintDef() {
         const mats = materialsOf(si, v);
         if (!mats.length) return '<p class="muted">Nenhum material. Adicione ao menos um.</p>';
         return mats.map((m, j) => {
-          const key = m.src + ':' + m.idx;
-          const status = v.parts[key] || v.parts[m.src === 'base' ? m.idx : 'e' + m.idx] || '';
-          const note = (v.partNotes[key] || v.partNotes[m.src === 'base' ? m.idx : 'e' + m.idx] || '').slice(0, 70);
-          const qty = v.partQty[key] ?? v.partQty[m.src === 'base' ? m.idx : 'e' + m.idx] ?? '';
-          const col = v.partColors[key] || v.partColors[m.src === 'base' ? m.idx : 'e' + m.idx] || '';
+          const key = materialKey(m);
+          const status = materialField(v, 'parts', m) || '';
+          const note = String(materialField(v, 'partNotes', m) || '').slice(0, 70);
+          const qty = materialField(v, 'partQty', m) ?? '';
+          const col = materialField(v, 'partColors', m) || '';
           return `<div class="component" data-mat-src="${m.src}" data-mat-idx="${m.idx}">
           <div class="comp-head">
             <label style="display:flex;gap:8px;align-items:flex-start;margin:0;cursor:pointer">
@@ -967,17 +1118,16 @@ function openPalette(btn, j) {
 }
 
 async function saveCurrent() {
-  const { si, id, v } = current;
+  const { v } = current;
   if (!v) return;
   const dateEl = document.getElementById('inspectionDate');
   const condEl = document.getElementById('condition');
-  const critEl = document.getElementById('criticality');
   const notesEl = document.getElementById('notes');
   if (dateEl) v.inspectionDate = dateEl.value || '';
   if (condEl) v.condition = condEl.value || v.condition;
-  if (critEl) v.criticality = critEl.value || v.criticality;
   if (notesEl) v.notes = notesEl.value || '';
-  await put('records', key(si, id), v);
+  await flushPendingSave();
+  await saveCurrentNow();
 }
 
 const WD = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -1164,8 +1314,9 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
   const timeT = fmtT(d), dateT = `${WD[d.getDay()]}, ${fmtD(d)}`;
   const addr = info.addr || 'Endereço indisponível';
   const coords = p ? [`Lat ${p.latitude.toFixed(6)}`, `Lon ${p.longitude.toFixed(6)}`, `Precisão ±${Math.round(p.accuracy)} m`] : ['Localização não disponível'];
-  ctx.save(); ctx.textBaseline = 'top'; ctx.fillStyle = '#fff';
-  ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = u * .18;
+  ctx.save(); ctx.textBaseline = 'top'; ctx.fillStyle = '#000';
+  const INK = '#000', PANEL = 'rgba(255,255,255,.88)';
+  const panel = (x, y, w, h) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = u * .25; ctx.fillStyle = PANEL; rr(x, y, w, h, Math.round(u * .45)); ctx.fill(); ctx.restore(); };
 
   if (land) {
     const margin = Math.max(10, Math.round(u * .8)), bx = margin, bw = W - margin * 2;
@@ -1183,14 +1334,15 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     const right = coords.map(t => [t, F(small), lineH]);
     const contentH = Math.max(left.reduce((n, r) => n + r[2], 0), middle.length * lineH, right.length * lineH);
     const bh = contentH + pd * 2, by = Math.max(margin, H - bh - margin);
-    ctx.fillStyle = '#fff';
+    panel(bx, by, bw, bh);
+    ctx.fillStyle = INK;
     let yy = by + pd;
     left.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x1, yy, leftW); yy += h; });
     yy = by + pd;
     middle.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x2, yy, midW); yy += h; });
     yy = by + pd;
     right.forEach(([t, font, h]) => { ctx.font = font; ctx.fillText(t, x3, yy, rightW); yy += h; });
-    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, u * .06);
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = Math.max(1, u * .06);
     [x2 - gap / 2, x3 - gap / 2].forEach(xx => { ctx.beginPath(); ctx.moveTo(xx, by + pd * .65); ctx.lineTo(xx, by + bh - pd * .65); ctx.stroke(); });
   } else {
     const boxW = Math.max(120, Math.round(W * .62)), inner = boxW - pd * 2;
@@ -1204,7 +1356,8 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     ];
     const contentH = rows.reduce((n, r) => n + r.lines.length * r.h, 0);
     const boxH = contentH + pd * 2, x = Math.round(u * .8), y = Math.max(u * .5, H - boxH - u * .8);
-    ctx.fillStyle = '#fff';
+    panel(x, y, boxW, boxH);
+    ctx.fillStyle = INK;
     let cy = y + pd;
     rows.forEach(r => { ctx.font = r.font; r.lines.forEach(line => { ctx.fillText(line, x + pd, cy, inner); cy += r.h; }); });
   }
@@ -1254,7 +1407,7 @@ function openEditor(src, info, j) {
   const lw = Math.max(10, Math.round(Math.min(W, H) / 48));
   const box = document.createElement('div');
   box.id = 'ed';
-  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição · arraste o texto para mover ou puxe os cantos</div>
+  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição</div>
     <canvas id="edC"></canvas>
     <div class="ed-tools">
       <button data-tool="arrow">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
@@ -1265,6 +1418,8 @@ function openEditor(src, info, j) {
   document.body.appendChild(box);
   const cv = box.querySelector('#edC'), ctx = cv.getContext('2d');
   cv.style.touchAction = 'none';
+  // Evita que o navegador trate o toque na foto como gesto (isso travava o próximo toque nos botões e o arraste).
+  ['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.preventDefault(), { passive: false }));
   cv.width = W; cv.height = H;
   let selected = -1, mode = null, lastX = 0, lastY = 0;
   const canvasMetrics = () => {
@@ -1340,83 +1495,22 @@ function openEditor(src, info, j) {
     }
     return null;
   };
-  // O carimbo de texto é uma camada independente sem caixa de fundo.
+  // Caixa de informações (data, hora, local): camada fixa, desenhada uma única vez.
   const stampCanvas = document.createElement('canvas');
   stampCanvas.width = W; stampCanvas.height = H;
-  const stampCtx = stampCanvas.getContext('2d');
-  drawStamp(stampCtx, W, H, info, label);
-  const stampPixels = stampCtx.getImageData(0, 0, W, H).data;
-  let minSX = W, minSY = H, maxSX = 0, maxSY = 0;
-  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
-    if (stampPixels[(yy * W + xx) * 4 + 3] > 8) {
-      if (xx < minSX) minSX = xx; if (xx > maxSX) maxSX = xx;
-      if (yy < minSY) minSY = yy; if (yy > maxSY) maxSY = yy;
-    }
-  }
-  const stampBox = { x: minSX, y: minSY, w: Math.max(1, maxSX - minSX + 1), h: Math.max(1, maxSY - minSY + 1) };
-  const stamp = {
-    x: stampBox.x + stampBox.w / 2,
-    y: stampBox.y + stampBox.h / 2,
-    scale: 1, rotation: 0
-  };
-  let stampSelected = true;
-  const stampCorners = () => {
-    const hw = stampBox.w * stamp.scale / 2, hh = stampBox.h * stamp.scale / 2;
-    const c = Math.cos(stamp.rotation), sn = Math.sin(stamp.rotation);
-    return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y]) => [stamp.x + x*c-y*sn, stamp.y + x*sn+y*c]);
-  };
-  const stampLocal = (x,y) => {
-    const dx=x-stamp.x, dy=y-stamp.y, c=Math.cos(stamp.rotation), sn=Math.sin(stamp.rotation);
-    return [dx*c+dy*sn, -dx*sn+dy*c];
-  };
-  const stampHit = (x,y) => {
-    const [lx,ly] = stampLocal(x,y), hw=stampBox.w*stamp.scale/2, hh=stampBox.h*stamp.scale/2;
-    const handle = Math.max(38, 50 / Math.max(.25, canvasMetrics().scale));
-    for (const [cx,cy] of [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]]) {
-      if (Math.hypot(lx-cx,ly-cy) < handle) return 'stampScale';
-    }
-    return Math.abs(lx)<=hw && Math.abs(ly)<=hh ? 'stampMove' : null;
-  };
-  const drawStampLayer = (showHandles) => {
-    ctx.save();
-    ctx.translate(stamp.x, stamp.y); ctx.rotate(stamp.rotation); ctx.scale(stamp.scale, stamp.scale);
-    ctx.drawImage(stampCanvas, stampBox.x, stampBox.y, stampBox.w, stampBox.h,
-      -stampBox.w/2, -stampBox.h/2, stampBox.w, stampBox.h);
-    ctx.restore();
-    if (showHandles) {
-      const pts = stampCorners();
-      ctx.save(); ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = Math.max(3, lw*.28);
-      ctx.setLineDash([9,6]); ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.stroke();
-      ctx.setLineDash([]); pts.forEach(q=>{ctx.beginPath();ctx.fillStyle='#00e5ff';ctx.arc(q[0],q[1],Math.max(12,lw*.85),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();});
-      const topMid=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];
-      const nx=topMid[0] + Math.sin(stamp.rotation)*Math.max(58,lw*4),
-            ny=topMid[1] - Math.cos(stamp.rotation)*Math.max(58,lw*4);
-      ctx.beginPath();ctx.strokeStyle='#ff9f1a';ctx.lineWidth=Math.max(3,lw*.25);ctx.moveTo(topMid[0],topMid[1]);ctx.lineTo(nx,ny);ctx.stroke();
-      ctx.beginPath();ctx.fillStyle='#ff9f1a';ctx.arc(nx,ny,Math.max(17,lw*1.25),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();
-      ctx.fillStyle='#111';ctx.font='bold '+Math.round(Math.max(20,lw*1.45))+'px system-ui,Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('↻',nx,ny+1);
-      stamp.rotateHandle=[nx,ny]; ctx.restore();
-    }
-  };
+  drawStamp(stampCanvas.getContext('2d'), W, H, info, label);
   const render = (finalImage = false) => {
     ctx.clearRect(0,0,W,H); ctx.drawImage(base, 0, 0);
+    ctx.drawImage(stampCanvas, 0, 0);
     shapes.forEach((sh, i) => drawShapeWithHandles(sh, !finalImage && i === selected));
     if (cur) drawShape(ctx, cur, lw, false);
-    drawStampLayer(!finalImage && stampSelected);
   };
   render();
-  let activeId = null, startX = 0, startY = 0, stampStartDist = 1, lastRotAngle = 0;
+  let activeId = null, startX = 0, startY = 0;
   const activePointers = new Map();
-  let pinchStartDistance = 0, pinchStartScale = 1, pinchActive = false;
+  let pinchStartDistance = 0, pinchActive = false;
   let pinchTarget = null, pinchShapeStart = null;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const clampStamp = () => {
-    const pts = stampCorners(), minX=Math.min(...pts.map(p=>p[0])), maxX=Math.max(...pts.map(p=>p[0]));
-    const minY=Math.min(...pts.map(p=>p[1])), maxY=Math.max(...pts.map(p=>p[1]));
-    if (minX < 0) stamp.x -= minX;
-    if (maxX > W) stamp.x -= maxX-W;
-    if (minY < 0) stamp.y -= minY;
-    if (maxY > H) stamp.y -= maxY-H;
-  };
   /* Seta com tamanho padrão: o usuário move e gira, mas não muda o comprimento. */
   const ARROW_LEN = Math.round(Math.min(W, H) * 0.35);
   const aimArrow = (sh, px, py, anchor) => {
@@ -1443,11 +1537,7 @@ function openEditor(src, info, j) {
       const pair=[...activePointers.values()];
       const a=pt(pair[0]), b=pt(pair[1]);
       pinchStartDistance=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));
-      if (stampSelected) {
-        pinchTarget='stamp';
-        pinchStartScale=stamp.scale;
-        pinchShapeStart=null;
-      } else if (selected >= 0 && shapes[selected] && shapes[selected].k !== 'pen' && shapes[selected].k !== 'arrow') {
+      if (selected >= 0 && shapes[selected] && shapes[selected].k !== 'pen' && shapes[selected].k !== 'arrow') {
         pinchTarget='shape';
         pinchShapeStart={...shapes[selected]};
       } else {
@@ -1467,13 +1557,11 @@ function openEditor(src, info, j) {
       const shSel = shapes[selected];
       const hdl = pickShapeHandle(shSel, x, y, tp);
       if (hdl) {
-        stampSelected = false;
         mode = hdl;
         render();
         return;
       }
       if (hitShape(shSel, x, y, lw, false, tp * 1.4)) {
-        stampSelected = false;
         mode = 'move';
         render();
         return;
@@ -1486,14 +1574,12 @@ function openEditor(src, info, j) {
       const hdl = pickShapeHandle(shCand, x, y, tp);
       if (hdl) {
         selected = i;
-        stampSelected = false;
         mode = hdl;
         render();
         return;
       }
       if (hitShape(shCand, x, y, lw, false, tp * 1.25)) {
         selected = i;
-        stampSelected = false;
         mode = 'move';
         render();
         return;
@@ -1501,20 +1587,6 @@ function openEditor(src, info, j) {
     }
 
     // 3. Verifica alça de rotação ou texto da camada de informação (sem fundo).
-    const rh = stamp.rotateHandle;
-    if (stampSelected && rh && Math.hypot(x-rh[0],y-rh[1]) < Math.max(44,tp*1.35)) {
-      mode='stampRotate'; lastRotAngle=Math.atan2(y-stamp.y,x-stamp.x); render(); return;
-    }
-    const shStamp = stampHit(x,y);
-    if (shStamp) {
-      stampSelected=true;
-      mode=shStamp; lastX=x; lastY=y;
-      if (mode==='stampScale') stampStartDist=Math.max(1,Math.hypot(x-stamp.x,y-stamp.y));
-      if (mode==='stampRotate') lastRotAngle=Math.atan2(y-stamp.y,x-stamp.x);
-      selected=-1; render(); return;
-    }
-
-    stampSelected = false;
     selected = -1;
     mode = tool ? 'draw' : null;
     cur = null;
@@ -1527,10 +1599,7 @@ function openEditor(src, info, j) {
       const pair=[...activePointers.values()], a=pt(pair[0]), b=pt(pair[1]);
       const dist=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));
       const ratio=dist/pinchStartDistance;
-      if (pinchTarget === 'stamp') {
-        stamp.scale=clamp(pinchStartScale*ratio,.22,3.5);
-        clampStamp();
-      } else if (pinchTarget === 'shape' && selected >= 0 && shapes[selected] && pinchShapeStart) {
+      if (pinchTarget === 'shape' && selected >= 0 && shapes[selected] && pinchShapeStart) {
         const original=pinchShapeStart, s=shapes[selected];
         const cx=original.k === 'circle' ? original.x1 : (original.x1+original.x2)/2;
         const cy=original.k === 'circle' ? original.y1 : (original.y1+original.y2)/2;
@@ -1555,21 +1624,6 @@ function openEditor(src, info, j) {
       else { cur.x2 = x; cur.y2 = y; }
       render();
       return;
-    }
-    if (mode === 'stampMove') {
-      stamp.x += x-lastX; stamp.y += y-lastY;
-      lastX=x; lastY=y; clampStamp(); render(); return;
-    }
-    if (mode === 'stampScale') {
-      const dist=Math.max(1,Math.hypot(x-stamp.x,y-stamp.y));
-      stamp.scale=clamp(stamp.scale*(dist/stampStartDist),.22,3.5);
-      stampStartDist=dist; lastX=x; lastY=y; clampStamp(); render(); return;
-    }
-    if (mode === 'stampRotate') {
-      const angle=Math.atan2(y-stamp.y,x-stamp.x);
-      let delta=angle-lastRotAngle;
-      while(delta>Math.PI)delta-=Math.PI*2; while(delta< -Math.PI)delta+=Math.PI*2;
-      stamp.rotation+=delta; lastRotAngle=angle; clampStamp(); render(); return;
     }
     if (selected >= 0 && shapes[selected]) {
       const s = shapes[selected];
@@ -1600,7 +1654,7 @@ function openEditor(src, info, j) {
         if (activePointers.size === 1) {
           const remaining=[...activePointers.values()][0], q=pt(remaining);
           activeId=remaining.pointerId;
-          mode=stampSelected ? 'stampMove' : 'move';
+          mode='move';
           lastX=q[0]; lastY=q[1];
         }
         render(); return;
@@ -1684,7 +1738,7 @@ async function startLive(j, photoMode = 'portrait') {
   const box = document.createElement('div');
   box.id = 'cam';
   box.innerHTML = `<video playsinline muted autoplay></video><canvas id="camStamp" style="position:absolute;pointer-events:none"></canvas>
-    <div class="cam-orientation-hint">Caixa de informações em tempo real ajustável</div>
+    <div class="cam-orientation-hint">Data, hora e local entram na foto automaticamente</div>
     <div class="cam-bar"><button class="btn secondary" id="camX" style="min-width:96px">Cancelar</button><button id="camShot" aria-label="Capturar"></button><button class="btn secondary" id="camFlip" aria-label="Alternar câmera frontal/traseira" style="min-width:96px">⟲ Câmera</button></div>`;
   document.body.appendChild(box);
   if (screen.orientation && screen.orientation.lock) {
@@ -1722,8 +1776,6 @@ async function startLive(j, photoMode = 'portrait') {
     const ok = orientationMatches();
     shotBtn.disabled = !ok || switching;
     shotBtn.style.opacity = ok ? '1' : '.35';
-    const hint = box.querySelector('.cam-orientation-hint');
-    if (hint) hint.textContent = 'Caixa de informações em tempo real ajustável';
     return ok;
   };
   validateOrientation();
@@ -1743,9 +1795,6 @@ async function startLive(j, photoMode = 'portrait') {
     sctx.clearRect(0, 0, W, H);
     const p = geo.pos && geo.pos.coords;
     const addr = p ? (addrOf(p) || (navigator.onLine ? 'Buscando endereço…' : 'Endereço indisponível (sem internet)')) : 'Aguardando GPS…';
-    const vv = window.visualViewport;
-    const viewW = vv && vv.width ? vv.width : window.innerWidth;
-    const viewH = vv && vv.height ? vv.height : window.innerHeight;
     const frameLandscape = W >= H * 1.15;
     drawStamp(sctx, W, H, { now: new Date(), pos: geo.pos, addr }, label, frameLandscape);
   };
@@ -1833,7 +1882,9 @@ async function photoCapture(j, file, photoMode = 'portrait') {
   if (!file) return;
   const pos = await new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(res, () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }) : res(null));
   if (pos) await lookupAddr(pos.coords);
-  const bmp = await createImageBitmap(file);
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch (_) { return alert('Não foi possível abrir esta imagem. Tente outra foto ou formato (JPG/PNG).'); }
   const isLandscapeImg = bmp.width > bmp.height;
   if (wantedLandscape !== isLandscapeImg) {
     alert(wantedLandscape ? 'Foto não permitida: selecione ou tire uma imagem horizontal.' : 'Foto não permitida: selecione ou tire uma imagem vertical.');
@@ -1853,6 +1904,11 @@ function settingsPage() {
     <div class="card">
       <label>Contrato n°</label>
       <input type="text" id="contractNumber" value="${esc(contract)}" placeholder="SPA/12.2025">
+      <label>Formato das fotos <span class="muted">(vale para todas as defensas)</span></label>
+      <div class="photo-mode-row">
+        <button type="button" class="btn secondary pick-mode ${settings.photoMode === 'landscape' ? 'on' : ''}" data-set-photo-mode="landscape">Horizontal</button>
+        <button type="button" class="btn secondary pick-mode ${settings.photoMode === 'portrait' ? 'on' : ''}" data-set-photo-mode="portrait">Vertical</button>
+      </div>
       <label>Nome do inspetor</label>
       <input type="text" id="inspectorName" value="${esc(inspector)}" placeholder="Nome do inspetor">
     </div>
@@ -1861,13 +1917,11 @@ function settingsPage() {
         `<label>${label}</label><input type="file" accept="image/*" data-asset="${id}"><img id="preview-${id}" class="setting-img">`
       ).join('')}
     </div>
-    <div class="card">
-      ${(() => { const _d = Object.keys(M).filter(k => !(FIXED_DIAGRAMS[k] && !FIXED_DIAGRAMS[k].sector) && !((settings.customSectors || []).find(c => c.key === k && c.diagramRef)))
+    ${(() => { const _d = Object.keys(M).filter(k => !(FIXED_DIAGRAMS[k] && !FIXED_DIAGRAMS[k].sector) && !((settings.customSectors || []).find(c => c.key === k && c.diagramRef)))
         .map(k => [k, D.filter((s, i) => s[1] === k && !fixedDiagramKey(i)).map(s => s[0])])
         .filter(([k, names]) => names.length).map(([k, names]) =>
         `<label>Diagrama ${k.toUpperCase()} <span class="muted">(${esc(names.join(', '))})</span></label><input type="file" accept="image/*,.pdf,application/pdf" data-diagram="${k}"><img id="preview-${k}" class="setting-img">`
-      ).join(''); return _d ? '<h2>Diagramas</h2>' + _d : ''; })()}
-    </div>
+      ).join(''); return _d ? '<div class="card"><h2>Diagramas</h2>' + _d + '</div>' : ''; })()}
     <button class="btn full" data-a="home">Concluir</button>`;
   loadPreviews();
   const contractInput = document.getElementById('contractNumber');
@@ -1875,6 +1929,11 @@ function settingsPage() {
     const val = contractInput.value.trim() || 'SPA/12.2025';
     settings.contractNumber = val;
     await put('settings', 'contractNumber', val);
+  });
+  app.querySelectorAll('[data-set-photo-mode]').forEach(btn => btn.onclick = async () => {
+    settings.photoMode = btn.dataset.setPhotoMode;
+    await put('settings', 'photoMode', settings.photoMode);
+    app.querySelectorAll('[data-set-photo-mode]').forEach(x => x.classList.toggle('on', x === btn));
   });
   const nameInput = document.getElementById('inspectorName');
   nameInput.addEventListener('change', async () => {
@@ -1886,12 +1945,9 @@ function settingsPage() {
 
 
 async function loadPreviews() {
-  for (const id of ['signature', ...Object.keys(M)]) {
-    const val = await get('settings', id);
-    const el = document.getElementById('preview-' + id);
-    if (el && val) el.src = val;
-  }
-  // also diagram previews
+  const signature = await get('settings', 'signature');
+  const sigEl = document.getElementById('preview-signature');
+  if (sigEl && signature) sigEl.src = signature;
   for (const k of Object.keys(M)) {
     const val = await get('settings', 'diagram_' + k);
     const el = document.getElementById('preview-' + k);
@@ -1944,7 +2000,7 @@ const RESUMO_COLS = [
   ['fixacoes', ['chumbador', 'parafuso', 'porca', 'arruela', 'barra roscada', 'manilha', 'suporte', 'grampo']]
 ];
 const RESUMO_NUMERIC = ['placa de polietileno', 'elemento de borracha', 'cunha de aco estruturada'];
-const RESUMO_DEF_COLORS = { 'bom': null, 'ok': null, 'regular': 'FFFF00', 'ruim': 'FFC000', 'com avarias': 'FFFF00', 'critica': 'FF0000' };
+const RESUMO_DEF_COLORS = { 'bom': null, 'ok': null, 'regular': 'FFFF00', 'ruim': 'FFC000', 'com avarias': 'FFFF00', 'critica': 'FF0000', 's/ defensa': 'FF0000', 'sem defensa': 'FF0000' };
 const XNS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
 const rzNorm = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -2183,7 +2239,8 @@ async function buildResumoXlsx(onProg) {
       'BOA': has('bom') ? 'Bom' : has('ok') ? 'OK' : 'Bom',
       'REGULAR': 'Regular',
       'COM AVARIAS': has('ruim') ? 'Ruim' : 'Com Avarias',
-      'CRÍTICA': (vocab.get('critica') || {}).txt === 'CRÍTICA' ? 'CRÍTICA' : 'Crítica'
+      'CRÍTICA': (vocab.get('critica') || {}).txt === 'CRÍTICA' ? 'CRÍTICA' : 'Crítica',
+      'SEM DEFENSA': has('s/ defensa') ? 'S/ Defensa' : has('sem defensa') ? (vocab.get('sem defensa').txt) : 'S/ Defensa'
     })[cond] || '';
     const colorOf = w => { const k = rzNorm(w); const vv = vocab.get(k); if (vv && vv.rgb && vv.rgb !== 'THEME' && vv.rgb !== 'FFFFFF') return vv.rgb; if (vv && (!vv.rgb || vv.rgb === 'FFFFFF')) return null; return RESUMO_DEF_COLORS[k] ?? null; };
     const STATUS_RGB = new Set(['FFFF00', 'FFC000', 'FF0000', ...Object.values(PCOL).map(h => h.slice(1).toUpperCase())]);
@@ -2215,11 +2272,10 @@ async function buildResumoXlsx(onProg) {
             const col = RESUMO_COLS.find(([h, kws]) => agg.has(h) && kws.some(k => nm.includes(k)));
             if (!col) continue;
             const A = agg.get(col[0]);
-            const k1 = m.src + ':' + m.idx, k2 = m.src === 'base' ? m.idx : 'e' + m.idx;
-            const st = (v.parts[k1] || v.parts[k2] || '').toUpperCase();
-            const note = String(v.partNotes[k1] || v.partNotes[k2] || '').trim();
-            const q = parseInt(v.partQty[k1] ?? v.partQty[k2] ?? '', 10) || 0;
-            const pc = (v.partColors || {})[k1] || (v.partColors || {})[k2];
+            const st = String(materialField(v, 'parts', m) || '').toUpperCase();
+            const note = String(materialField(v, 'partNotes', m) || '').trim();
+            const q = parseInt(materialField(v, 'partQty', m) ?? '', 10) || 0;
+            const pc = materialField(v, 'partColors', m);
             if (pc && PCOL[pc] && !A.rgb) A.rgb = PCOL[pc].slice(1).toUpperCase();
             A.qty += q;
             if (st === 'BOM' && !note && !q) { A.good++; continue; }
@@ -2313,6 +2369,52 @@ async function exportPage() {
       <p class="muted export-help">Gera a planilha “Resumo Geral” no mesmo modelo, com todas as abas preenchidas pelas inspeções do app: condição de cada defensa, situação dos componentes, contrato e período.</p>
       <button class="btn full" data-a="xlsxresumo">Gerar planilha resumo</button>
     </div>`;
+}
+
+/* Lista o que falta em uma inspeção antes de gerar o relatório. */
+function missingInfo(si, v) {
+  v = normalizeRecord(v || blank());
+  const out = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.inspectionDate || '')) out.push('Data da inspeção');
+  if (!CRIT_AUTO[v.condition]) out.push('Condição da defensa');
+  const noPhotos = L.filter((_, j) => !v.photos[j]);
+  if (noPhotos.length) out.push('Foto: ' + noPhotos.join(', '));
+  if (v.condition !== 'SEM DEFENSA') {
+    const mats = materialsOf(si, v);
+    const pend = mats.filter(m => !materialField(v, 'parts', m));
+    if (!mats.length) out.push('Nenhum material cadastrado');
+    else if (pend.length) out.push(`${pend.length} de ${mats.length} materiais sem avaliação`);
+  }
+  return out;
+}
+async function confirmMissing(jobs) {
+  const general = [];
+  if (!String(settings.inspectorName || '').trim()) general.push('Nome do inspetor (Configurações)');
+  if (!(await asset('signature'))) general.push('Assinatura digital (Configurações)');
+  const per = jobs.map(jb => ({ jb, miss: missingInfo(jb.si, jb.v) })).filter(x => x.miss.length);
+  if (!general.length && !per.length) return true;
+  const MAX = 40;
+  const rows = per.slice(0, MAX).map(({ jb, miss }) => `<div class="miss-item"><b>${esc(D[jb.si][0])} · Defensa ${esc(jb.id)}</b><ul>${miss.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('');
+  const more = per.length > MAX ? `<p class="muted">… e mais ${per.length - MAX} defensas com pendências.</p>` : '';
+  return await new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-backdrop';
+    ov.innerHTML = `<div class="modal miss-modal" role="dialog" aria-modal="true" aria-labelledby="missT">
+      <h2 id="missT" style="margin-top:0">Informações faltando</h2>
+      <p class="muted" style="margin:0 0 10px">${per.length ? `${per.length} de ${jobs.length} ${jobs.length > 1 ? 'defensas estão incompletas' : 'defensa está incompleta'}.` : ''} O relatório sairá com esses campos em branco.</p>
+      ${general.length ? `<div class="miss-item"><b>Dados gerais</b><ul>${general.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      <div class="miss-list">${rows}${more}</div>
+      <div style="display:grid;gap:8px;margin-top:14px">
+        <button type="button" class="btn full" id="missGo">Gerar mesmo assim</button>
+        <button type="button" class="btn secondary full" id="missBack">Voltar e completar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const done = ok => { ov.remove(); resolve(ok); };
+    ov.querySelector('#missGo').onclick = () => done(true);
+    ov.querySelector('#missBack').onclick = () => done(false);
+    ov.onclick = e => { if (e.target === ov) done(false); };
+  });
 }
 
 async function asset(id) {
@@ -2652,6 +2754,22 @@ function pdfDone(blob, name, nPages) {
   $('pdfClose').onclick = closePdfBox;
 }
 
+/* Uma linha da tabela de materiais do PDF. */
+function pdfMaterialRow(si, v, m) {
+  const status = materialField(v, 'parts', m) || 'Não avaliado';
+  const note = materialField(v, 'partNotes', m);
+  const damaged = materialField(v, 'partQty', m);
+  const fixed = fixedQty(si, m);
+  const stock = fixed !== null ? fixed : materialField(v, 'partStockQty', m);
+  return {
+    desc: m.name,
+    stock: isBlank(stock) ? '—' : String(stock),
+    q: isBlank(damaged) ? '—' : String(damaged),
+    res: status + (note ? ` — ${String(note).slice(0, 70)}` : ''),
+    bg: PCOL[materialField(v, 'partColors', m)] || null
+  };
+}
+
 async function buildPrint(jobs) {
   showPdfBox('<b>Gerando PDF…</b><p class="muted" id="pdfProg" style="margin:8px 0 0">Preparando…</p>');
   const setProg = t => { const e = document.getElementById('pdfProg'); if (e) e.textContent = t; };
@@ -2676,26 +2794,12 @@ async function buildPrint(jobs) {
       const s = D[si];
       const bInfo = BERCO_INFO[si] || { berco: s[0], sigla: '' };
       const defLabel = bInfo.sigla ? `${id}-${bInfo.sigla}` : id;
-      const m = M[s[1]] || { i: [] };
       const crit = CRIT_AUTO[v.condition] || '—';
       const cbg = CRIT_BG[crit] || null;
       const cfg = crit === 'Grau 3' ? '#ffffff' : null;
       const dKey = s[1] ? (fixedDiagramKey(si) || s[1]) : null;
       if (dKey && !(dKey in diagCache)) diagCache[dKey] = await loadImg(await diagramSrc(s[1], si));
-      const mats = materialsOf(si, v);
-      const rows = mats.map((m) => {
-        const key = m.src + ':' + m.idx;
-        const legacy = m.src === 'base' ? m.idx : 'e' + m.idx;
-        const status = v.parts[key] || v.parts[legacy] || 'Não avaliado';
-        const pn = v.partNotes[key] || v.partNotes[legacy];
-        const note = pn ? ` — ${String(pn).slice(0, 70)}` : '';
-        const q0 = (v.partQty && (v.partQty[key] ?? v.partQty[legacy]));
-        const hasCustomStock = v.partStockQty && (key in v.partStockQty || legacy in v.partStockQty);
-        const fq = fixedQty(si, m);
-        const stock0 = fq !== null ? fq : (hasCustomStock ? (v.partStockQty[key] ?? v.partStockQty[legacy]) : '');
-        const col = (v.partColors || {})[key] || (v.partColors || {})[legacy];
-        return { desc: m.name, stock: (stock0 === undefined || stock0 === null || stock0 === '') ? '—' : String(stock0), q: (q0 === undefined || q0 === null || q0 === '') ? '—' : String(q0), res: status + note, bg: PCOL[col] || null };
-      });
+      const rows = materialsOf(si, v).map(m => pdfMaterialRow(si, v, m));
       const photos = [];
       for (let j = 0; j < L.length; j++) {
         const pm = v.photoMeta[j];
@@ -2770,214 +2874,221 @@ async function pdfToImage(file) {
   return canvas.toDataURL('image/png');
 }
 
-app.addEventListener('click', async e => {
-  const b = e.target.closest('[data-a]');
-  if (!b) return;
-  const a = b.dataset.a;
-  const si = Number(b.dataset.si);
+/* ===================== AÇÕES DOS BOTÕES (data-a) =====================
+   Cada ação é uma função pequena; o despachante só procura e executa. */
+function askMaterialToAdd() {
+  const name = prompt('Nome do novo material:')?.trim();
+  if (!name) return null;
+  if (current.v.noQuantity) return { name, qty: '' };
+  const qtyText = prompt('Quantidade total deste material:');
+  if (qtyText === null) return null;
+  const qty = qtyText.trim();
+  if (qty && !/^[0-9]+$/.test(qty)) { alert('Informe uma quantidade inteira válida.'); return null; }
+  return { name, qty };
+}
 
-  if (a === 'home') { ensureToTop(false); home(); }
-  if (a === 'start') { ensureToTop(false); sectors(); }
-  if (a === 'sector') { const ssi = Number(b.dataset.si); ensureToTop(false); sector(Number.isFinite(ssi) ? ssi : current.si); }
-  if (a === 'def') { openDef(Number(b.dataset.si), b.dataset.id); }
-  if (a === 'addsector') addSectorPage();
-  if (a === 'addmat') {
-    const name = prompt('Nome do novo material:')?.trim();
-    if (!name) return;
-    let qty = '';
-    if (!current.v.noQuantity) {
-      const qtyText = prompt('Quantidade total deste material:');
-      if (qtyText === null) return;
-      qty = qtyText.trim();
-      if (qty && !/^[0-9]+$/.test(qty)) return alert('Informe uma quantidade inteira válida.');
+function openRemoveMaterialsDialog() {
+  const mats = materialsOf(current.si, current.v);
+  if (!mats.length) return alert('Não há materiais cadastrados para remover.');
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-backdrop';
+  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+    <h2>Remover materiais</h2>
+    <p class="muted">Selecione os materiais que deseja remover desta defensa.</p>
+    <div class="modal-list">${mats.map(m => `<label><input type="checkbox" class="remove-mat-choice" data-src="${m.src}" data-idx="${m.idx}"><span>${esc(m.name)}</span></label>`).join('')}</div>
+    <div class="actions"><button type="button" class="btn secondary remove-confirm-btn" id="confirmRemoveMats">Remover selecionados</button><button type="button" class="btn secondary" id="cancelRemoveMats">Cancelar</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#cancelRemoveMats').onclick = () => overlay.remove();
+  overlay.onclick = ev => { if (ev.target === overlay) overlay.remove(); };
+  overlay.querySelector('#confirmRemoveMats').onclick = () => {
+    const boxes = [...overlay.querySelectorAll('.remove-mat-choice:checked')];
+    if (!boxes.length) return alert('Selecione ao menos um material.');
+    const confirmLayer = document.createElement('div');
+    confirmLayer.className = 'modal-backdrop';
+    confirmLayer.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h2>Confirmar exclusão</h2><p>Deseja realmente remover ${boxes.length} material(is) selecionado(s) desta defensa?</p><div class="actions"><button type="button" class="btn danger" id="yesDeleteMats">Sim, remover</button><button type="button" class="btn secondary" id="noDeleteMats">Cancelar</button></div></div>`;
+    document.body.appendChild(confirmLayer);
+    confirmLayer.querySelector('#noDeleteMats').onclick = () => confirmLayer.remove();
+    confirmLayer.querySelector('#yesDeleteMats').onclick = async () => {
+      confirmLayer.remove();
+      const pick = src => boxes.filter(x => x.dataset.src === src).map(x => +x.dataset.idx);
+      current.v.removedParts = current.v.removedParts || [];
+      for (const i of pick('base')) if (!current.v.removedParts.includes(i)) current.v.removedParts.push(i);
+      removeExtraMaterials(current.v, pick('extra'));
+      await saveCurrentNow();
+      overlay.remove();
+      paintDef();
+    };
+  };
+}
+
+function askPhotoModeThenShoot(j) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-backdrop';
+  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="max-width:340px;text-align:center">
+    <h2 style="margin-top:0">Formato da foto</h2>
+    <p class="muted" style="margin-bottom:14px">Escolha o formato. Ele valerá para todas as defensas e pode ser trocado em Configurações.</p>
+    <div style="display:grid;gap:10px">
+      <button type="button" class="btn secondary full pick-mode" data-pick-mode="landscape">Horizontal</button>
+      <button type="button" class="btn secondary full pick-mode" data-pick-mode="portrait">Vertical</button>
+      <button type="button" class="btn secondary full" id="cancelPickPhoto" style="margin-top:4px;opacity:.8">Cancelar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#cancelPickPhoto').onclick = () => overlay.remove();
+  overlay.onclick = ev => { if (ev.target === overlay) overlay.remove(); };
+  overlay.querySelectorAll('[data-pick-mode]').forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.pickMode;
+      overlay.querySelectorAll('[data-pick-mode]').forEach(x => x.classList.toggle('on', x === btn));
+      settings.photoMode = mode; put('settings', 'photoMode', mode); // vale para todas as defensas
+      setTimeout(() => { overlay.remove(); startLive(j, mode); }, 160);
+    };
+  });
+}
+
+async function clearSector(si) {
+  const ids = list(si).map(x => x[0]);
+  const typed = prompt(`Isto apaga TODAS as fotos, condições, observações, quantidades e cores das ${ids.length} defensas do setor "${D[si][0]}". Não pode ser desfeito.\n\nDigite LIMPAR para confirmar:`);
+  if (!typed || typed.trim().toUpperCase() !== 'LIMPAR') return;
+  for (const id of ids) {
+    const oldRecord = normalizeRecord(await get('records', key(si, id)) || blank());
+    await put('records', key(si, id), blankKeepingMaterialSetup(oldRecord));
+  }
+  sector(si);
+}
+
+async function addDefensa(si) {
+  const id = prompt('Número ou identificação da nova defensa:')?.trim();
+  if (!id) return;
+  if (list(si).some(x => x[0] === id)) return alert('Já existe uma defensa com essa identificação neste setor.');
+  const wasRemoved = (settings.removed?.[si] || []).includes(id);
+  const isBuiltIn = D[si][2].some(x => x[0] === id);
+  if (wasRemoved) {
+    // Volta a mostrar a defensa removida (sem duplicá-la na lista).
+    settings.removed[si] = settings.removed[si].filter(x => x !== id);
+    await put('settings', 'removed', settings.removed);
+  }
+  if (!isBuiltIn) {
+    const ex = { ...(settings.extra || {}) };
+    ex[si] = [...(ex[si] || []), id];
+    settings.extra = ex;
+    await put('settings', 'extra', ex);
+  }
+  sector(si);
+}
+
+async function removeDefensa(si, id) {
+  if (!confirm('Remover esta defensa e os dados/fotos associados?')) return;
+  settings.removed = settings.removed || {};
+  settings.removed[si] = settings.removed[si] || [];
+  if (!settings.removed[si].includes(id)) settings.removed[si].push(id);
+  await put('settings', 'removed', settings.removed);
+  if (settings.extra?.[si]) {
+    settings.extra[si] = settings.extra[si].filter(x => x !== id);
+    await put('settings', 'extra', settings.extra);
+  }
+  pendingSaves.delete(key(si, id));
+  await del('records', key(si, id));
+  sector(si);
+}
+
+async function collectBatchJobs() {
+  const scope = document.getElementById('exportScope').value;
+  const includeIncomplete = document.getElementById('incomplete').checked;
+  const jobs = [];
+  for (let i = 0; i < D.length; i++) {
+    if (scope !== 'all' && +scope !== i) continue;
+    for (const [id] of list(i)) {
+      const v = await get('records', key(i, id));
+      if (v && (includeIncomplete || countPhotos(v) >= L.length)) jobs.push({ si: i, id, v });
     }
+  }
+  return jobs;
+}
+
+function toggleStockEditing(btn) {
+  const input = app.querySelector(`[data-stockqty="${CSS.escape(btn.dataset.editstock)}"]`);
+  if (!input) return;
+  if (!input.readOnly) return input.blur();
+  input.readOnly = false;
+  btn.closest('.stock-wrap')?.classList.add('is-editing');
+  btn.textContent = '✓'; btn.title = 'Concluir edição'; btn.setAttribute('aria-label', 'Concluir edição');
+  input.focus(); try { input.select(); } catch (_) {}
+}
+
+const ACTIONS = {
+  home: () => { ensureToTop(false); home(); },
+  start: () => { ensureToTop(false); sectors(); },
+  sector: b => { const ssi = Number(b.dataset.si); ensureToTop(false); sector(Number.isFinite(ssi) ? ssi : current.si); },
+  def: b => openDef(Number(b.dataset.si), b.dataset.id),
+  addsector: () => addSectorPage(),
+  settings: () => settingsPage(),
+  export: () => exportPage(),
+  suggest: () => {
+    location.href = 'mailto:lorenzo.marchetti@copaboinfra.com.br,lorenzo.hayama@gmail.com?subject=' +
+      encodeURIComponent('Sugestão - Relatório de Defensas Copabo');
+  },
+  addmat: async () => {
+    const mat = askMaterialToAdd();
+    if (!mat) return;
     current.v.extraMaterials = current.v.extraMaterials || [];
     current.v.partStockQty = current.v.partStockQty || {};
     const newIdx = current.v.extraMaterials.length;
-    current.v.extraMaterials.push(name);
-    if (qty !== '') current.v.partStockQty['extra:' + newIdx] = qty;
-    await put('records', key(current.si, current.id), current.v);
+    current.v.extraMaterials.push(mat.name);
+    if (mat.qty !== '') current.v.partStockQty['extra:' + newIdx] = mat.qty;
+    await saveCurrentNow();
     paintDef();
-  }
-  if (b.dataset.editstock !== undefined) {
-    e.preventDefault(); e.stopPropagation();
-    const input = app.querySelector(`[data-stockqty="${CSS.escape(b.dataset.editstock)}"]`);
-    const wrap = b.closest('.stock-wrap');
-    if (input && input.readOnly) {
-      input.readOnly = false; wrap?.classList.add('is-editing');
-      b.textContent = '✓'; b.title = 'Concluir edição'; b.setAttribute('aria-label', 'Concluir edição');
-      input.focus(); try { input.select(); } catch (_) {}
-    } else if (input) input.blur();
-    return;
-  }
-  if (a === 'rmmatsel') {
-    const mats = materialsOf(current.si, current.v);
-    if (!mats.length) return alert('Não há materiais cadastrados para remover.');
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-backdrop';
-    overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
-      <h2>Remover materiais</h2>
-      <p class="muted">Selecione os materiais que deseja remover desta defensa.</p>
-      <div class="modal-list">${mats.map((m,j)=>`<label><input type="checkbox" class="remove-mat-choice" data-src="${m.src}" data-idx="${m.idx}"><span>${esc(m.name)}</span></label>`).join('')}</div>
-      <div class="actions"><button type="button" class="btn secondary remove-confirm-btn" id="confirmRemoveMats">Remover selecionados</button><button type="button" class="btn secondary" id="cancelRemoveMats">Cancelar</button></div>
-    </div>`;
-    document.body.appendChild(overlay);
-    overlay.querySelector('#cancelRemoveMats').onclick = () => overlay.remove();
-    overlay.onclick = ev => { if (ev.target === overlay) overlay.remove(); };
-    overlay.querySelector('#confirmRemoveMats').onclick = async () => {
-      const boxes = [...overlay.querySelectorAll('.remove-mat-choice:checked')];
-      if (!boxes.length) return alert('Selecione ao menos um material.');
-      const confirmLayer = document.createElement('div');
-      confirmLayer.className = 'modal-backdrop';
-      confirmLayer.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h2>Confirmar exclusão</h2><p>Deseja realmente remover ${boxes.length} material(is) selecionado(s) desta defensa?</p><div class="actions"><button type="button" class="btn danger" id="yesDeleteMats">Sim, remover</button><button type="button" class="btn secondary" id="noDeleteMats">Cancelar</button></div></div>`;
-      document.body.appendChild(confirmLayer);
-      confirmLayer.querySelector('#noDeleteMats').onclick = () => confirmLayer.remove();
-      confirmLayer.querySelector('#yesDeleteMats').onclick = async () => {
-      confirmLayer.remove();
-      const extraIdx = boxes.filter(x => x.dataset.src === 'extra').map(x => +x.dataset.idx).sort((a,b) => b-a);
-      const baseIdx = boxes.filter(x => x.dataset.src === 'base').map(x => +x.dataset.idx);
-      current.v.extraMaterials = current.v.extraMaterials || [];
-      current.v.removedParts = current.v.removedParts || [];
-      for (const i of extraIdx) current.v.extraMaterials.splice(i,1);
-      for (const i of baseIdx) if (!current.v.removedParts.includes(i)) current.v.removedParts.push(i);
-      await put('records', key(current.si,current.id), current.v);
-      overlay.remove();
-      paintDef();
-      };
-    };
-  }
-  if (a === 'delsector') deleteCustomSector(Number(b.dataset.si));
-  if (a === 'rendef') renameDefensa(current.si, current.id);
-  if (a === 'rensec') renameSector(Number(b.dataset.si));
-  if (a === 'settings') settingsPage();
-  if (a === 'clearsec') {
-    const ids = list(si).map(x => x[0]);
-    const t = prompt(`Isto apaga TODAS as fotos, condições, observações, quantidades e cores das ${ids.length} defensas do setor "${D[si][0]}". Não pode ser desfeito.\n\nDigite LIMPAR para confirmar:`);
-    if (!t || t.trim().toUpperCase() !== 'LIMPAR') return;
-    for (const id of ids) {
-      const oldRecord = normalizeRecord(await get('records', key(si, id)) || blank());
-      const fresh = blank();
-      fresh.extraMaterials = (oldRecord.extraMaterials || []).slice();
-      fresh.removedParts = (oldRecord.removedParts || []).slice();
-      fresh.partStockQty = { ...(oldRecord.partStockQty || {}) };
-      fresh.noDiagram = !!oldRecord.noDiagram;
-      await put('records', key(si, id), fresh);
-    }
-    sector(si);
-  }
-  if (a === 'export') exportPage();
-  if (a === 'suggest') {
-    location.href = 'mailto:lorenzo.marchetti@copaboinfra.com.br,lorenzo.hayama@gmail.com?subject=' +
-      encodeURIComponent('Sugestão - Relatório de Defensas Copabo');
-  }
-  if (a === 'choosephoto') {
+  },
+  editstock: (b, e) => { e.preventDefault(); e.stopPropagation(); toggleStockEditing(b); },
+  rmmatsel: () => openRemoveMaterialsDialog(),
+  delsector: b => deleteCustomSector(Number(b.dataset.si)),
+  rendef: () => renameDefensa(current.si, current.id),
+  rensec: b => renameSector(Number(b.dataset.si)),
+  clearsec: b => clearSector(Number(b.dataset.si)),
+  choosephoto: b => {
     const j = +b.dataset.j;
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-backdrop';
-    overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="max-width:340px;text-align:center">
-      <h2 style="margin-top:0">Formato da foto</h2>
-      <p class="muted" style="margin-bottom:14px">Escolha como deseja capturar a fotografia:</p>
-      <div style="display:grid;gap:10px">
-        <button type="button" class="btn secondary full pick-mode" data-pick-mode="landscape">Horizontal</button>
-        <button type="button" class="btn secondary full pick-mode" data-pick-mode="portrait">Vertical</button>
-        <button type="button" class="btn secondary full" id="cancelPickPhoto" style="margin-top:4px;opacity:.8">Cancelar</button>
-      </div>
-    </div>`;
-    document.body.appendChild(overlay);
-    overlay.querySelector('#cancelPickPhoto').onclick = () => overlay.remove();
-    overlay.onclick = ev => { if (ev.target === overlay) overlay.remove(); };
-    overlay.querySelectorAll('[data-pick-mode]').forEach(btn => {
-      btn.onclick = () => {
-        const mode = btn.dataset.pickMode;
-        overlay.querySelectorAll('[data-pick-mode]').forEach(x => x.classList.toggle('on', x === btn));
-        setTimeout(() => { overlay.remove(); startLive(j, mode); }, 160);
-      };
-    });
-  }
-  if (a === 'take') startLive(+b.dataset.j, b.dataset.mode || 'portrait');
-  if (a === 'delphoto') {
-    current.v.photos[+b.dataset.j] = null;
-    current.v.photoMeta[+b.dataset.j] = null;
-    await put('records', key(current.si, current.id), current.v);
+    if (settings.photoMode === 'landscape' || settings.photoMode === 'portrait') return startLive(j, settings.photoMode);
+    askPhotoModeThenShoot(j);
+  },
+  delphoto: async b => {
+    const j = +b.dataset.j;
+    current.v.photos[j] = null;
+    current.v.photoMeta[j] = null;
+    await saveCurrentNow();
     paintDef();
-  }
-  if (a === 'pal') openPalette(b, b.dataset.j);
-  if (a === 'reset') {
+  },
+  pal: b => openPalette(b, b.dataset.j),
+  reset: async () => {
     if (!confirm('Limpar fotos, condição, observações, quantidades e cores desta defensa? Os materiais cadastrados serão mantidos.')) return;
-    const keepExtra = (current.v.extraMaterials || []).slice();
-    const keepRemoved = (current.v.removedParts || []).slice();
-    const keepNoDiag = !!current.v.noDiagram;
-    const keepStockQty = { ...(current.v.partStockQty || {}) };
-    current.v = blank();
-    current.v.extraMaterials = keepExtra;
-    current.v.removedParts = keepRemoved;
-    current.v.noDiagram = keepNoDiag;
-    current.v.partStockQty = keepStockQty;
-    await put('records', key(current.si, current.id), current.v);
+    current.v = blankKeepingMaterialSetup(current.v);
+    await saveCurrentNow();
     paintDef();
-  }
-  if (a === 'save') {
+  },
+  pdfone: async () => {
     await saveCurrent();
-    alert('Inspeção salva neste aparelho.');
-    sector(current.si);
-  }
-  if (a === 'pdfone') {
-    await saveCurrent();
-    buildPrint([{ si: current.si, id: current.id, v: current.v }]);
-  }
-  if (a === 'add') {
-    const id = prompt('Número ou identificação da nova defensa:')?.trim();
-    if (!id) return;
-    if (list(current.si).some(x => x[0] === id)) {
-      alert('Já existe uma defensa com essa identificação neste setor.');
-      return;
-    }
-    const ex = { ...(settings.extra || {}) };
-    ex[current.si] = [...(ex[current.si] || []), id];
-    settings.extra = ex;
-    await put('settings', 'extra', ex);
-    // also clear from removed if it was there
-    if (settings.removed?.[current.si]) {
-      settings.removed[current.si] = settings.removed[current.si].filter(x => x !== id);
-      await put('settings', 'removed', settings.removed);
-    }
-    sector(current.si);
-  }
-  if (a === 'remove') {
-    if (!confirm('Remover esta defensa e os dados/fotos associados?')) return;
-    const si = current.si;
-    const id = current.id;
-    // mark as removed
-    settings.removed = settings.removed || {};
-    settings.removed[si] = settings.removed[si] || [];
-    if (!settings.removed[si].includes(id)) settings.removed[si].push(id);
-    await put('settings', 'removed', settings.removed);
-    // remove from extra if it was added manually
-    if (settings.extra?.[si]) {
-      settings.extra[si] = settings.extra[si].filter(x => x !== id);
-      await put('settings', 'extra', settings.extra);
-    }
-    // delete record
-    await del('records', key(si, id));
-    sector(si);
-  }
-  if (a === 'xlsxresumo') { runResumoXlsx(); return; }
-  if (a === 'printall') {
-    const scope = document.getElementById('exportScope').value;
-    const inc = document.getElementById('incomplete').checked;
-    const jobs = [];
-    for (let i = 0; i < D.length; i++) {
-      if (scope !== 'all' && +scope !== i) continue;
-      for (const [id] of list(i)) {
-        const v = await get('records', key(i, id));
-        if (v && (inc || (v.photos || []).slice(0, L.length).filter(Boolean).length >= L.length)) {
-          jobs.push({ si: i, id, v });
-        }
-      }
-    }
+    const one = [{ si: current.si, id: current.id, v: current.v }];
+    if (!(await confirmMissing(one))) return;
+    buildPrint(one);
+  },
+  add: () => addDefensa(current.si),
+  remove: () => removeDefensa(current.si, current.id),
+  xlsxresumo: () => runResumoXlsx(),
+  printall: async () => {
+    const jobs = await collectBatchJobs();
     if (!jobs.length) return alert('Nenhuma inspeção atende ao filtro.');
+    if (!(await confirmMissing(jobs))) return;
     buildPrint(jobs);
   }
+};
+
+app.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-a]');
+  if (!btn) return;
+  const action = ACTIONS[btn.dataset.a];
+  if (!action) return;
+  if (pendingSaves.size) await flushPendingSave(); // nada digitado se perde ao trocar de tela
+  await action(btn, e);
 });
 
 app.addEventListener('pointerdown', e => {
@@ -3015,7 +3126,7 @@ app.addEventListener('change', async e => {
     current.v.parts[t.dataset.part] = t.value;
     await put('records', key(current.si, current.id), current.v);
   }
-  if (t.id === 'condition' || t.id === 'inspectionDate' || t.id === 'criticality') {
+  if (t.id === 'condition' || t.id === 'inspectionDate') {
     current.v[t.id] = t.value;
     if (t.id === 'condition') {
       current.v.criticality = CRIT_AUTO[t.value] || 'Selecionar';
@@ -3041,11 +3152,11 @@ app.addEventListener('focusout', async e => {
   input.dataset.committing = '1';
   const keyName = input.dataset.stockqty;
   const value = input.value.trim();
-  if (value === '' || /^[0-9]{1,5}$/.test(value)) {
+  if (isValidStockQty(value)) {
     current.v.partStockQty = current.v.partStockQty || {};
     if (value === '') delete current.v.partStockQty[keyName];
     else current.v.partStockQty[keyName] = value;
-    await put('records', key(current.si, current.id), current.v);
+    await saveCurrentNow();
   } else {
     input.value = current.v.partStockQty?.[keyName] ?? '';
     alert('Informe uma quantidade inteira válida.');
@@ -3082,30 +3193,29 @@ app.addEventListener('input', async e => {
     if (nr) nr.classList.toggle('hidden', n > 0 || !q);
     return;
   }
-  if (e.target.id === 'notes' && current.v) {
-    current.v.notes = e.target.value;
-    await put('records', key(current.si, current.id), current.v);
-  }
-  if (e.target.dataset.partnote !== undefined && current.v) {
+  if (!current.v) return;
+  const t = e.target;
+  if (t.id === 'notes') { current.v.notes = t.value; return saveCurrentSoon(); }
+  if (t.dataset.partnote !== undefined) {
     current.v.partNotes = current.v.partNotes || {};
-    current.v.partNotes[e.target.dataset.partnote] = e.target.value.slice(0, 70);
-    await put('records', key(current.si, current.id), current.v);
+    current.v.partNotes[t.dataset.partnote] = t.value.slice(0, 70);
+    return saveCurrentSoon();
   }
-  if (e.target.dataset.partqty !== undefined && current.v) {
+  if (t.dataset.partqty !== undefined) {
     current.v.partQty = current.v.partQty || {};
-    current.v.partQty[e.target.dataset.partqty] = e.target.value;
-    await put('records', key(current.si, current.id), current.v);
+    current.v.partQty[t.dataset.partqty] = t.value;
+    return saveCurrentSoon();
   }
-  if (e.target.dataset.stockqty !== undefined && current.v) {
+  if (t.dataset.stockqty !== undefined) {
     current.v.partStockQty = current.v.partStockQty || {};
-    const value = e.target.value.trim();
-    if (value !== '' && !/^[0-9]+$/.test(value)) {
-      e.target.value = current.v.partStockQty[e.target.dataset.stockqty] ?? '';
+    const value = t.value.trim();
+    if (!isValidStockQty(value)) {
+      t.value = current.v.partStockQty[t.dataset.stockqty] ?? '';
       return alert('Informe uma quantidade inteira válida.');
     }
-    if (value === '') delete current.v.partStockQty[e.target.dataset.stockqty];
-    else current.v.partStockQty[e.target.dataset.stockqty] = value;
-    await put('records', key(current.si, current.id), current.v);
+    if (value === '') delete current.v.partStockQty[t.dataset.stockqty];
+    else current.v.partStockQty[t.dataset.stockqty] = value;
+    return saveCurrentSoon();
   }
 });
 
@@ -3132,6 +3242,8 @@ async function renameDefensa(si, oldId) {
   const neu = prompt('Novo nome/identificação da defensa:', oldId)?.trim();
   if (!neu || neu === oldId) return;
   if (list(si).some(x => x[0] === neu)) return alert('Já existe uma defensa com esse nome neste setor.');
+  if ((settings.removed?.[si] || []).includes(neu)) return alert('Esse nome pertence a uma defensa removida deste setor. Use "Adicionar defensa" com esse nome para restaurá-la, ou escolha outro nome.');
+  await flushPendingSave();
   // record
   const rec = await get('records', key(si, oldId));
   if (rec) {
@@ -3307,6 +3419,31 @@ function addSectorPage() {
   paint();
 }
 
+/* Dados por setor são guardados pelo índice do setor ("23|401", extra[23]…).
+   Ao excluir o setor "si", os setores seguintes sobem uma posição: os dados precisam acompanhar. */
+async function shiftSectorIndexesAfter(si) {
+  const moves = (await allKeys('records'))
+    .map(k => { const m = /^(\d+)\|(.*)$/.exec(String(k)); return m ? { k, idx: +m[1], id: m[2] } : null; })
+    .filter(x => x && x.idx > si)
+    .sort((a, b) => a.idx - b.idx);
+  for (const { k, idx, id } of moves) {
+    const rec = await get('records', k);
+    if (rec !== undefined) await put('records', key(idx - 1, id), rec);
+    await del('records', k);
+  }
+  for (const name of ['extra', 'removed', 'order', 'defensaRenames', 'sectorRenames']) {
+    const map = settings[name] || {};
+    const shifted = {};
+    for (const [k, val] of Object.entries(map)) {
+      const idx = +k;
+      if (!Number.isInteger(idx) || idx < si) shifted[k] = val;
+      else if (idx > si) shifted[idx - 1] = val; // o próprio setor excluído (idx === si) é descartado
+    }
+    settings[name] = shifted;
+    await put('settings', name, shifted);
+  }
+}
+
 async function deleteCustomSector(si) {
   const s = D[si];
   if (!s) return;
@@ -3314,16 +3451,16 @@ async function deleteCustomSector(si) {
   const ix = csList.findIndex(c => c.key === s[1] && c.name === s[0]);
   if (ix < 0) return alert('Só setores personalizados podem ser excluídos por aqui.');
   if (!confirm('Excluir o setor "' + s[0] + '" e TODAS as inspeções/fotos/diagrama dele? Não pode ser desfeito.')) return;
-  for (const [id] of list(si)) await del('records', key(si, id));
+  await flushPendingSave();
+  for (const k of await allKeys('records')) if (String(k).startsWith(si + '|')) await del('records', k);
   await del('settings', 'diagram_' + s[1]);
   csList.splice(ix, 1);
   settings.customSectors = csList;
   await put('settings', 'customSectors', csList);
-  // rebuild D entry: remove from D
   D.splice(si, 1);
-  if (typeof BERCO_INFO !== 'undefined' && BERCO_INFO.length > si) BERCO_INFO.splice(si, 1);
+  if (BERCO_INFO.length > si) BERCO_INFO.splice(si, 1);
   delete M[s[1]];
-  // re-apply remaining custom (indices ok)
+  await shiftSectorIndexesAfter(si);
   alert('Setor excluído.');
   sectors();
 }
@@ -3335,6 +3472,7 @@ openDB().catch(() => { noDB = true; }).then(async () => {
   settings.inspectorName = await get('settings', 'inspectorName') || '';
   settings.contractNumber = await get('settings', 'contractNumber') || 'SPA/12.2025';
   settings.contractor = CONTRACTOR;
+  settings.photoMode = await get('settings', 'photoMode') || '';
   settings.customSectors = await get('settings', 'customSectors') || [];
   settings.sectorRenames = await get('settings', 'sectorRenames') || {};
   applyCustomSectors();
