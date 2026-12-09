@@ -19,8 +19,18 @@
 html,body{touch-action:pan-x pan-y;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Arial,sans-serif}
 #app{max-width:850px;margin:auto;padding:16px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:white;padding:15px;border-radius:14px;margin-bottom:16px}
-.brand{font-weight:800;letter-spacing:.3px}
+.head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--navy);color:white;padding:15px;border-radius:14px;margin-bottom:16px}
+.head-title{text-align:center;min-width:0}
+.head-name{font-weight:800;font-size:20px;letter-spacing:.3px;line-height:1.2}
+.head-tagline{margin-top:2px}
+.head-status{display:flex;align-items:center;gap:6px}
+.head-status::before{content:'';width:9px;height:9px;border-radius:50%;background:#4ade80;flex:0 0 auto}
+.head-status.is-off::before{background:#f5a524}
+.head-logo-wrap{background:#fff;border-radius:10px;padding:5px 10px;display:flex;align-items:center;min-width:0}
+.head-logo{display:block;height:46px;width:auto;max-width:100%}
+@media(max-width:520px){.head-name{font-size:15px}.head-tagline{display:none}.head{gap:8px;padding:12px}.head-logo{height:36px}.head-logo-wrap{padding:4px 8px}.head-status{padding:6px}.head-status span{display:none}}
+@media(max-width:360px){.head-logo{height:30px}.head-name{font-size:13px}.head-logo-wrap{padding:4px 6px}}
+.head-status{flex:0 0 auto;white-space:nowrap;padding:3px 8px;border:1px solid rgba(255,255,255,.35);border-radius:999px}
 .sub{font-size:12px;opacity:.8}
 h1{font-size:23px;margin:12px 0 4px}
 h2{font-size:18px;margin:8px 0}
@@ -45,7 +55,6 @@ textarea{min-height:75px}
 .ok{color:var(--green);border-color:#80b99c}
 .bad{color:var(--red);border-color:#e6a29d}
 .warn{color:var(--amber);border-color:#e7c17e}
-.row{border-top:1px solid var(--line);padding:10px 0}
 .topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hidden{display:none!important}
 .muted{overflow-wrap:anywhere}
@@ -62,10 +71,6 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .component .comp-head{display:grid;grid-template-columns:1fr 82px 112px 130px;gap:8px;align-items:center}
 .component input.qty{padding:9px 4px;text-align:center}
 .component textarea.bg-y{background:#fff3a8}.component textarea.bg-r{background:#ffc9c9}.component textarea.bg-g{background:#c8f0d0}
-.sw-row{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:12px;color:var(--muted)}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
-.sw.on{border-color:var(--navy);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--navy)}
-.sw.c0{background:#fff}.sw.cy{background:#fff3a8}.sw.cr{background:#ffc9c9}.sw.cg{background:#c8f0d0}
 .component textarea{min-height:52px;margin-top:6px;font-size:13px}
 
 @media (min-width:761px) and (max-width:1180px){
@@ -131,6 +136,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .item{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 body.reordering{overflow:hidden;touch-action:none}
 .miss-modal{max-width:440px;max-height:86vh;display:flex;flex-direction:column}.miss-list{overflow:auto;min-height:0}.miss-item{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:14px}.miss-item ul{margin:4px 0 0;padding-left:18px}.miss-item li{color:var(--ink)}
+.preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .photo-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn.pick-mode{border:2px solid var(--blue);color:var(--blue);background:#fff;min-height:48px;transition:background .12s,color .12s;-webkit-tap-highlight-color:transparent}
 .btn.pick-mode:active,.btn.pick-mode.on{background:var(--blue);color:#fff}
@@ -139,19 +145,14 @@ body.reordering{overflow:hidden;touch-action:none}
 #items.reordering{touch-action:none}
 #items.reordering .item{touch-action:none}
 
-.component textarea.bg-b{background:#cfe6ff}
 .obs{display:grid;grid-template-columns:1fr 40px;gap:6px;align-items:start;margin-top:6px}
 .component .obs textarea{margin-top:0}
 .pal-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;padding:0;font-size:18px;line-height:1;cursor:pointer}
 #pal{position:fixed;z-index:900;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px;display:flex;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 #pal button{width:34px;height:34px;border-radius:50%;border:2px solid #9aabb7;padding:0;cursor:pointer}
 #pal button.on{border-color:var(--navy);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--navy)}
-.cam-info .c1,.cam-info .c2,.cam-info .c3{display:block}.cam-info .c2,.cam-info .c3{margin-top:4px}
-@media (orientation:landscape){.cam-info{left:12px;right:12px;bottom:92px;max-width:none;display:flex;gap:18px;align-items:flex-end}.cam-info .c2{flex:1;margin-top:0}.cam-info .c3{margin-top:0}.cam-info .t{font-size:24px}}
 #cam,#ed{position:fixed;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 #cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-.cam-info{position:absolute;left:10px;bottom:112px;max-width:82%;background:transparent;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.35;pointer-events:none}
-.cam-info .t{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .cam-orientation-hint{align-self:center;margin:0 auto 6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.92);font-size:12px;font-weight:500;letter-spacing:.2px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .cam-bar,.ed-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#000}
 #camShot{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#e5e5e5;padding:0}
@@ -170,30 +171,6 @@ body.reordering{overflow:hidden;touch-action:none}
   #ed .ed-tools button{font-size:14px}
 }
 
-@media print{
-  body{background:white;color:#111}
-  #app{max-width:none;padding:0}
-  .no-print{display:none!important}
-  .print-page{page-break-after:always;padding:8mm 9mm;min-height:275mm}
-  .print-page:last-child{page-break-after:auto}
-  .pdf-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #777;padding-bottom:8px}
-  .pdf-head img{max-width:125px;max-height:48px;object-fit:contain}
-  .pdf-title{text-align:center;font-size:14px;font-weight:bold;margin:10px 0}
-  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
-  .meta-cell{border:1px solid #999;padding:5px;font-size:10px}
-  .meta-cell b{display:block;color:#555;font-size:9px}
-  .parts{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}
-  .parts td,.parts th{border:1px solid #888;padding:4px;text-align:left}
-  .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .photos figure{margin:0}
-  .photos img{width:100%;height:95mm;object-fit:contain;border:1px solid #aaa}
-  .photos figcaption{font-size:9px}
-  .signature{display:flex;align-items:end;justify-content:space-between;margin-top:12px;font-size:10px}
-  .signature img{max-width:150px;max-height:55px;object-fit:contain}
-  .diagram{max-width:100%;max-height:65mm;object-fit:contain;display:block;margin:8px auto}
-  .stamp{font-size:9px;color:#333}
-}
-
 .stock-locked input.qty{font-size:13px;padding:9px 2px;background:#eef2f6;color:#0b2545;font-weight:700;opacity:1;-webkit-text-fill-color:#0b2545}.stock-lock{flex:0 0 auto;font-size:13px;line-height:1;padding:0 3px}
 .stock-wrap{display:inline-flex;align-items:center;gap:3px;min-width:0}.stock-wrap input.qty{width:100%;min-width:0}.stock-edit{flex:0 0 auto;border:0;background:transparent;color:#53616a;border-radius:7px;padding:7px 9px;font-size:16px;line-height:1;cursor:pointer;opacity:.7;touch-action:manipulation;user-select:none;-webkit-user-select:none}.stock-wrap:hover .stock-edit,.stock-wrap:focus-within .stock-edit{opacity:1}.stock-edit:active{background:#e8edf0}.stock-wrap.is-editing{background:#eef7fb;border-radius:8px;padding:2px}.stock-wrap.is-editing input.qty{border-color:var(--blue);background:#fff}.remove-confirm-btn:hover,.remove-confirm-btn:active{background:#b42318!important;color:#fff!important;border-color:#991b1b!important}
 
@@ -205,12 +182,100 @@ body.reordering{overflow:hidden;touch-action:none}
 
 .photo-actions{margin-top:8px;display:grid;grid-template-columns:1fr;gap:6px}
 .photo-actions .btn{width:100%;min-width:0;white-space:normal;line-height:1.2;padding:11px 10px;margin-top:0}
+
+/* ===================== CAMADA DE INTERFACE =====================
+   Uso em cais, sob sol e com pressa: texto maior, alvos de toque de 48 px,
+   botões com borda inferior que "afunda" ao toque (resposta clara de que o toque foi aceito),
+   foco em âmbar de sinalização e movimentos curtos só em resposta a uma ação. */
+:root{--signal:#f5a524;--edge:rgba(0,0,0,.22);--edge-light:#c3ced6;--mist:#e9f1f6;--t-fast:90ms;--t-mid:160ms}
+body{font-size:16px;line-height:1.5}
+label{font-size:14px}
+.muted{font-size:14px}
+h2{font-size:19px}
+
+/* Botões: teclas de painel */
+.btn{min-height:48px;padding:12px 16px;border-radius:10px;font:700 15px/1.2 system-ui,-apple-system,Arial,sans-serif;letter-spacing:.1px;
+  box-shadow:inset 0 -3px 0 var(--edge);transition:transform var(--t-fast) ease-out,box-shadow var(--t-fast) ease-out,background-color var(--t-mid),color var(--t-mid),border-color var(--t-mid);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 var(--edge)}
+.btn.secondary{border:1.5px solid var(--line);box-shadow:inset 0 -3px 0 var(--edge-light)}
+.btn.secondary:active{background:var(--mist);box-shadow:inset 0 -1px 0 var(--edge-light)}
+.btn.danger{border:1.5px solid #efb7b1;box-shadow:inset 0 -3px 0 #efb7b1}
+.btn.danger:active{background:#fde2df;box-shadow:inset 0 -1px 0 #efb7b1}
+.btn.rename{box-shadow:inset 0 -3px 0 #2f363b}
+.btn.pick-mode{border:2px solid var(--blue);color:var(--blue);background:#fff;box-shadow:inset 0 -3px 0 rgba(8,121,168,.25)}
+.btn.pick-mode.on,.btn.pick-mode:active{background:var(--blue);color:#fff}
+.btn.pick-mode.on{box-shadow:inset 0 -3px 0 var(--edge)}
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+@media (hover:hover){
+  .btn:hover{filter:brightness(1.06)}
+  .btn.secondary:hover{border-color:#a9b8c2}
+  .item:hover{border-color:#a9b8c2}
+}
+.sec-actions .btn{min-height:48px;font-size:15px}
+
+/* Foco visível (teclado e leitores de tela) */
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.btn:focus-visible,.item:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+
+/* Campos: 16 px evita o zoom automático do iPhone ao tocar */
+input,select,textarea{font-size:16px;border-width:1.5px;transition:border-color var(--t-mid),box-shadow var(--t-mid)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:48px}
+input[type=checkbox]{width:22px!important;height:22px!important;min-height:0;flex:0 0 22px;margin:0;accent-color:var(--blue);cursor:pointer}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,121,168,.18)}
+.component textarea{font-size:15px}
+.component input.qty{min-height:46px}
+
+/* Janelas: botões sempre visíveis no rodapé, mesmo com lista longa */
+.modal .actions{position:sticky;bottom:-18px;background:#fff;padding:12px 0 2px;margin-bottom:-2px}
+.modal-list label{min-height:44px}
+
+/* Nome do material ocupa a linha inteira no celular (antes ficava espremido numa coluna) */
+@media (max-width:760px){.component .comp-head>label{grid-column:1/-1}}
+@media (min-width:761px) and (max-width:1024px) and (orientation:portrait){.component .comp-head>label{grid-column:1/-1}}
+
+/* Linhas de setor e defensa: marca lateral ao tocar */
+.item{position:relative;transition:background-color var(--t-mid),border-color var(--t-mid),transform var(--t-fast) ease-out;-webkit-tap-highlight-color:transparent}
+.item::before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--blue);transform:scaleY(0);transition:transform var(--t-mid) ease-out}
+.item:active{background:var(--mist);transform:scale(.995)}
+.item:active::before{transform:scaleY(1)}
+.item b{font-size:16px}
+.pill{font-size:13px;font-weight:700;padding:5px 11px}
+.pill.ok{background:#e9f6ef}.pill.bad{background:#fdecea}.pill.warn{background:#fff4e0}
+
+/* Telas e janelas: entrada curta, só quando algo novo aparece */
+@keyframes ui-enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes ui-fade{from{opacity:0}to{opacity:1}}
+@keyframes ui-rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#app>*{animation:ui-enter var(--t-mid) ease-out both}
+#app>.head{animation:none}
+.modal-backdrop,#pdfBox{animation:ui-fade var(--t-mid) ease-out both}
+.modal,#pdfBox>div{animation:ui-rise 200ms cubic-bezier(.2,.8,.2,1) both}
+#pal{animation:ui-rise var(--t-mid) ease-out both}
+#toTop{transition:transform var(--t-fast) ease-out}
+#toTop:active{transform:scale(.92)}
+
+/* Indicador de trabalho em andamento (PDF, planilha, arquivo de inspeções) */
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid #d5e2ea;border-top-color:var(--blue);border-radius:50%;animation:ui-spin .8s linear infinite;vertical-align:-5px;margin-right:8px}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+
+/* Editor de fotos e câmera: resposta ao toque nos botões escuros */
+.ed-tools button{min-height:44px;transition:background-color var(--t-mid),transform var(--t-fast) ease-out}
+.ed-tools button:active{transform:scale(.95)}
+#camShot{transition:transform var(--t-fast) ease-out,background-color var(--t-fast)}
+#camShot:active{transform:scale(.92)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  .spinner{animation:ui-spin 1.6s linear infinite!important}
+}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
-const D=[["Alamoa - Píer de Barcaças","bc",[["PB01","Regular"],["PB02","Regular"],["PB03","Regular"],["PB04","Regular"],["PB05","Ruim"],["PB06","Regular"],["PB07","Regular"],["PB08","Regular"]]],["Alamoa - Píer 01","a1",[["12","Ruim"],["12.1","Ruim"],["13","Regular"]]],["Alamoa - Píer 02","a1",[["17","Regular"],["17.8","Ruim"],["19","Regular"]]],["Alamoa - Píer 03 e 04","a3",[["23","Regular"],["24","Bom"],["25","Regular"],["26","Regular"],["27","Bom"],["30","Bom"],["31","Regular"],["32","Ruim"],["33","Regular"],["34","Regular"]]],["Alamoa - Dolfin","dl",[["D1","Bom"],["D2","Regular"],["D3","CRÍTICA"],["D4","Regular"],["D5","Ruim"]]],["Saboó","sb",[["41","OK"],["41.1","Com Avarias"],["42.1","OK"],["42.2","OK"],["43.1","OK"],["43.2","Crítica"],["44.1","OK"],["45.1","OK"],["45.2","OK"],["46.1","OK"],["47","OK"],["47.1","OK"],["48.1","Crítica"],["49","OK"],["49A.1","OK"],["50.1","OK"],["50A.1","Crítica"],["51.1","OK"],["52.1","OK"],["52.2","OK"],["53.1","OK"],["54","Crítica"],["54.1","OK"],["55.1","OK"],["55A.1","OK"],["56A.1","OK"],["57.1","OK"],["57.2","OK"],["58.1","Crítica"],["59","Com Avarias"],["59.1","OK"],["60.1","OK"],["61.1","OK"],["61A.1","Com Avarias"],["62.1","OK"],["62.2","OK"],["63.1","OK"],["64.1","SEM DEFENSA"]]],["ARMAZÉM 12","cn",[["1","OK"],["2","OK"],["3","OK"],["4","OK"],["5","OK"],["6","OK"],["7","OK"],["8","OK"]]],["Armazéns 16 / 17 / 19","sb",[["182","S/ Defensa"],["182A.1","Com Avarias"],["183.1","OK"],["183.2","OK"],["184.1","OK"],["185","OK"],["185.1","OK"],["186.1","OK"],["186.2","OK"],["187.1","OK"],["188","OK"],["188.1","OK"],["189.1","OK"],["189A.1","Critica"],["190.1","Com Avarias"],["190A","Adicionada"],["190A.1","Adicionada"],["191","Com Avarias"],["191.1","Com Avarias"],["192.1","Com Avarias"],["192A","Adicionada"],["193","OK"],["193.1","OK"],["194.1","OK"],["195","OK"],["195.1","OK"],["196.1","OK"],["196.2","OK"],["197.1","OK"],["197.2","OK"],["198.1","OK"],["199.1","OK"],["199.2","OK"],["200.1","OK"],["201.1","Com Avarias"],["201.2","Com Avarias"],["202.1","Com Avarias"]]],["Armazéns 20 / 21","sb",[["203","OK"],["203.1","OK"],["204.1","OK"],["204.2","OK"],["205.1","OK"],["206","OK"],["206.1","OK"],["207.1","OK"],["207.2","OK"],["208.1","OK"],["209","OK"],["209.1","OK"],["210.1","OK"],["210.2","OK"],["211.1","OK"],["212.1","Com Avarias"],["212A.1","Com Avarias"]]],["Armazéns 22 / 23","sb",[["213.1","OK"],["213A.1","OK"],["214.1","OK"],["215.1","OK"],["215.2","OK"],["216.1","OK"],["217","OK"],["217.1","Com Avarias"],["218.1","OK"],["218.2","OK"],["219.1","OK"],["220.1","OK"],["220.2","OK"],["221.1","OK"],["221.2","Com Avarias"],["222.1","OK"],["223","Com Avarias"],["223.1","Com Avarias"],["224.1","Com Avarias"]]],["Outerinho 1","ou",[["1","Regular"],["2","Regular"],["3","Com Avarias"],["4","Com Avarias"],["5","Com Avarias"],["6","Regular"],["7","Regular"],["8","Com Avarias"],["9","Crítica"],["10","Crítica"],["11","Crítica"],["12","Crítica"],["13","Regular"],["14","Regular"],["15","Regular"],["16","Regular"]]],["Outerinho 2","ou",[["17","Regular"],["18","Regular"],["19","Regular"],["20","Regular"],["21","Com Avarias"],["22","Com Avarias"],["23","Regular"],["24","Com Avarias"],["25","Regular"],["26","Regular"],["27","Regular"],["28","Regular"],["29","Com Avarias"],["30","Com Avarias"]]],["Outerinho 3","ou",[["31","Regular"],["32","Regular"],["33","Com Avarias"],["34","Regular"],["35","Regular"],["36","Regular"],["37","Regular"],["38","Regular"],["39","Regular"],["40","Regular"],["41","Regular"],["42","Regular"],["43","Regular"],["44","Regular"],["45","Regular"],["46","Regular"],["47","Regular"],["48","Regular"],["49","Regular"],["50","Regular"],["51","Regular"],["52","Regular"],["53","Regular"],["54","Regular"],["55","Com Avarias"],["56","Regular"],["57","Regular"]]],["Armazém 29","sb",[["275","OK"],["275.1","OK"],["276.1","OK"],["276.2","OK"],["277.1","OK"],["278","Sem Defensa"],["278.1","OK"],["279.1","OK"],["279.2","OK"],["280.1","OK"],["281.1","OK"],["281.2","OK"],["282.1","OK"],["283","OK"],["283A.1","OK"]]],["Armazém 30","sb",[["284.1","Com Avarias"],["284A.1","OK"],["285.1","OK"],["286","Com Avarias"],["286.1","OK"],["287.1","OK"],["287.2","OK"],["288.1","OK"],["288.2","OK"],["289.1","Crítica"],["290.1","OK"],["290.2","OK"],["291.1","OK"],["291.2","OK"],["292A","OK"]]],["Armazém 31","sb",[["293.1","OK"],["293.2","Com Avarias"],["294.1","OK"],["294.2","OK"],["295.1","OK"],["295.2","OK"],["296.1","OK"],["296.2","OK"],["297.1","OK"],["298.1","OK"],["298.2","OK"],["299.1","OK"],["299.2","OK"],["300.1","OK"],["300A.1","OK"],["301.1","OK"],["301.2","OK"],["302.1","OK"]]],["Armazém 32","sb",[["303.1","Com Avarias"],["304","Com Avarias"],["304.1","OK"],["305.1","OK"],["305.2","OK"],["306.1","OK"],["306.2","Crítica"],["307.1","OK"],["307.2","Com Avarias"],["308.1","OK"],["309.1","OK"],["309.2","OK"],["310.1","OK"],["311","Crítica"],["311.1","OK"],["312.1","OK"],["312.2","Com Avarias"]]],["Armazém 33","sb",[["313.1","OK"],["313.2","Com Avarias"],["314.1","OK"],["315.1","Com Avarias"],["315.2","OK"],["316.1","OK"],["316.2","OK"],["317.1","OK"],["318","Com Avarias"],["318.1","Com Avarias"],["319.1","Com Avarias"],["319.2","Crítica"],["320.1","Com Avarias"],["320.2","Com Avarias"],["321.1","OK"],["322","Com Avarias"],["322.1","Com Avarias"],["323.1","Crítica"],["323.2","Com Avarias"],["324.1","OK"],["324.2","Crítica"]]],["Armazéns 34 / 35","arm",[["334","Regular"],["335","Regular"],["336","Regular"],["337","Regular"],["338","Regular"],["339","Regular"],["340","Regular"],["341","Regular"],["342","Regular"],["343","Regular"],["344","Regular"],["345","Regular"],["346","Regular"],["347","Regular"],["348","Regular"],["349","Regular"],["350","Regular"],["351","Regular"],["352","Sem Defensa"]]],["Armazém 38","sb",[["379A.1","Com Avarias"],["379A.2","Com Avarias"],["380.1","Com Avarias"],["380.2","Com Avarias"],["380.3","OK"],["380.4","OK"],["381.1","OK"],["381.2","OK"],["382.1","OK"],["382.2","OK"],["382.3","OK"],["382.4","OK"],["383.1","OK"],["383.2","Com Avarias"],["383.3","OK"],["383.4","OK"],["384.1","Com Avarias"],["384.2","OK"],["385.1","OK"],["385.2","Com Avarias"],["385.3","Com Avarias"],["385.4","Crítica"],["386.1","OK"],["386.2","OK"],["387.1","OK"],["387.2","OK"],["387.3","OK"],["387.4","OK"],["388.1","Com Avarias"],["388.2","Com Avarias"],["388.3","OK"],["388.4","OK"],["389.1","OK"],["389.2","OK"],["390.1","OK"],["390.2","OK"],["390A.1","OK"],["390A.2","OK"]]],["Armazém 39","sb",[["391.1","OK"],["391.2","OK"],["392.1","Com Avarias"],["392.2","Crítica"],["392.3","Crítica"],["392.4","Crítica"],["393.1","Crítica"],["393.2","OK"],["393.3","OK"],["393.4","OK"],["394.1","OK"],["394.2","OK"],["395.1","OK"],["395.2","OK"],["395.3","OK"],["395.4","OK"],["396.1","OK"],["396.2","OK"],["396.3","OK"],["396.4","OK"],["397.1","OK"],["397.2","OK"],["398.1","OK"],["398.2","Crítica"],["398.3","OK"],["398.4","OK"],["399.1","OK"],["399.2","OK"],["400.1","OK"],["400.2","OK"],["400.3","OK"],["400.4","OK"],["401.1","OK"]]],["Ilha Barnabé","sb",[["439.1","OK"],["439.2","OK"],["440.1","OK"],["441.1","OK"],["442","OK"],["442.1","OK"],["443.1","OK"],["444.1","OK"],["444.2","OK"],["445.1","OK"],["446.1","OK"],["447.1","OK"],["447.2","OK"],["448.1","OK"],["449.1","OK"],["450","OK"],["450.1","OK"],["451.1","OK"],["452.1","OK"],["453","OK"]]],["Ilha Barnabé - Oeste","cn",[["11","Regular"],["12","Regular"],["13","Regular"],["14","Regular"],["15","Regular"],["16","Regular"],["17","Regular"],["18","Regular"],["19","Regular"],["20","Regular"]]]];
+const D=[["Alamoa - Píer de Barcaças","bc",[["PB01","Regular"],["PB02","Regular"],["PB03","Regular"],["PB04","Regular"],["PB05","Ruim"],["PB06","Regular"],["PB07","Regular"],["PB08","Regular"]]],["Alamoa - Píer 01","a1",[["12","Ruim"],["12.1","Ruim"],["13","Regular"]]],["Alamoa - Píer 02","a1",[["17","Regular"],["17.8","Ruim"],["19","Regular"]]],["Alamoa - Píer 03 e 04","a3",[["23","Regular"],["24","Bom"],["25","Regular"],["26","Regular"],["27","Bom"],["30","Bom"],["31","Regular"],["32","Ruim"],["33","Regular"],["34","Regular"]]],["Alamoa - Dolfin","dl",[["D1","Bom"],["D2","Regular"],["D3","CRÍTICA"],["D4","Regular"],["D5","Ruim"]]],["Saboó","sb",[["41","OK"],["41.1","Com Avarias"],["42.1","OK"],["42.2","OK"],["43.1","OK"],["43.2","Crítica"],["44.1","OK"],["45.1","OK"],["45.2","OK"],["46.1","OK"],["47","OK"],["47.1","OK"],["48.1","Crítica"],["49","OK"],["49A.1","OK"],["50.1","OK"],["50A.1","Crítica"],["51.1","OK"],["52.1","OK"],["52.2","OK"],["53.1","OK"],["54","Crítica"],["54.1","OK"],["55.1","OK"],["55A.1","OK"],["56A.1","OK"],["57.1","OK"],["57.2","OK"],["58.1","Crítica"],["59","Com Avarias"],["59.1","OK"],["60.1","OK"],["61.1","OK"],["61A.1","Com Avarias"],["62.1","OK"],["62.2","OK"],["63.1","OK"],["64.1","SEM DEFENSA"]]],["ARMAZÉM 12","cn",[["1","OK"],["2","OK"],["3","OK"],["4","OK"],["5","OK"],["6","OK"],["7","OK"],["8","OK"]]],["Armazéns 16 / 17 / 19","sb",[["182","S/ Defensa"],["182A.1","Com Avarias"],["183.1","OK"],["183.2","OK"],["184.1","OK"],["185","OK"],["185.1","OK"],["186.1","OK"],["186.2","OK"],["187.1","OK"],["188","OK"],["188.1","OK"],["189.1","OK"],["189A.1","Critica"],["190.1","Com Avarias"],["190A","Adicionada"],["191","Com Avarias"],["191.1","Com Avarias"],["192.1","Com Avarias"],["192A","Adicionada"],["193","OK"],["193.1","OK"],["194.1","OK"],["195","OK"],["195.1","OK"],["196.1","OK"],["196.2","OK"],["197.1","OK"],["197.2","OK"],["198.1","OK"],["199.1","OK"],["199.2","OK"],["200.1","OK"],["201.1","Com Avarias"],["201.2","Com Avarias"],["202.1","Com Avarias"]]],["Armazéns 20 / 21","sb",[["203","OK"],["203.1","OK"],["204.1","OK"],["204.2","OK"],["205.1","OK"],["206","OK"],["206.1","OK"],["207.1","OK"],["207.2","OK"],["208.1","OK"],["209","OK"],["209.1","OK"],["210.1","OK"],["210.2","OK"],["211.1","OK"],["212.1","Com Avarias"],["212A.1","Com Avarias"]]],["Armazéns 22 / 23","sb",[["213.1","OK"],["213A.1","OK"],["214.1","OK"],["215.1","OK"],["215.2","OK"],["216.1","OK"],["217","OK"],["217.1","Com Avarias"],["218.1","OK"],["218.2","OK"],["219.1","OK"],["220.1","OK"],["220.2","OK"],["221.1","OK"],["221.2","Com Avarias"],["222.1","OK"],["223","Com Avarias"],["223.1","Com Avarias"],["224.1","Com Avarias"]]],["Outerinho 1","ou",[["1","Regular"],["2","Regular"],["3","Com Avarias"],["4","Com Avarias"],["5","Com Avarias"],["6","Regular"],["7","Regular"],["8","Com Avarias"],["9","Crítica"],["10","Crítica"],["11","Crítica"],["12","Crítica"],["13","Regular"],["14","Regular"],["15","Regular"],["16","Regular"]]],["Outerinho 2","ou",[["17","Regular"],["18","Regular"],["19","Regular"],["20","Regular"],["21","Com Avarias"],["22","Com Avarias"],["23","Regular"],["24","Com Avarias"],["25","Regular"],["26","Regular"],["27","Regular"],["28","Regular"],["29","Com Avarias"],["30","Com Avarias"]]],["Outerinho 3","ou",[["31","Regular"],["32","Regular"],["33","Com Avarias"],["34","Regular"],["35","Regular"],["36","Regular"],["37","Regular"],["38","Regular"],["39","Regular"],["40","Regular"],["41","Regular"],["42","Regular"],["43","Regular"],["44","Regular"],["45","Regular"],["46","Regular"],["47","Regular"],["48","Regular"],["49","Regular"],["50","Regular"],["51","Regular"],["52","Regular"],["53","Regular"],["54","Regular"],["55","Com Avarias"],["56","Regular"],["57","Regular"]]],["Armazém 29","sb",[["275","OK"],["275.1","OK"],["276.1","OK"],["276.2","OK"],["277.1","OK"],["278","Sem Defensa"],["278.1","OK"],["279.1","OK"],["279.2","OK"],["280.1","OK"],["281.1","OK"],["281.2","OK"],["282.1","OK"],["283","OK"],["283A.1","OK"]]],["Armazém 30","sb",[["284.1","Com Avarias"],["284A.1","OK"],["285.1","OK"],["286","Com Avarias"],["286.1","OK"],["287.1","OK"],["287.2","OK"],["288.1","OK"],["288.2","OK"],["289.1","Crítica"],["290.1","OK"],["290.2","OK"],["291.1","OK"],["291.2","OK"],["292A","OK"]]],["Armazém 31","sb",[["293.1","OK"],["293.2","Com Avarias"],["294.1","OK"],["294.2","OK"],["295.1","OK"],["295.2","OK"],["296.1","OK"],["296.2","OK"],["297.1","OK"],["298.1","OK"],["298.2","OK"],["299.1","OK"],["299.2","OK"],["300.1","OK"],["300A.1","OK"],["301.1","OK"],["301.2","OK"],["302.1","OK"]]],["Armazém 32","sb",[["303.1","Com Avarias"],["304","Com Avarias"],["304.1","OK"],["305.1","OK"],["305.2","OK"],["306.1","OK"],["306.2","Crítica"],["307.1","OK"],["307.2","Com Avarias"],["308.1","OK"],["309.1","OK"],["309.2","OK"],["310.1","OK"],["311","Crítica"],["311.1","OK"],["312.1","OK"],["312.2","Com Avarias"]]],["Armazém 33","sb",[["313.1","OK"],["313.2","Com Avarias"],["314.1","OK"],["315.1","Com Avarias"],["315.2","OK"],["316.1","OK"],["316.2","OK"],["317.1","OK"],["318","Com Avarias"],["318.1","Com Avarias"],["319.1","Com Avarias"],["319.2","Crítica"],["320.1","Com Avarias"],["320.2","Com Avarias"],["321.1","OK"],["322","Com Avarias"],["322.1","Com Avarias"],["323.1","Crítica"],["323.2","Com Avarias"],["324.1","OK"],["324.2","Crítica"]]],["Armazéns 34 / 35","arm",[["334","Regular"],["335","Regular"],["336","Regular"],["337","Regular"],["338","Regular"],["339","Regular"],["340","Regular"],["341","Regular"],["342","Regular"],["343","Regular"],["344","Regular"],["345","Regular"],["346","Regular"],["347","Regular"],["348","Regular"],["349","Regular"],["350","Regular"],["351","Regular"],["352","Sem Defensa"]]],["Armazém 38","sb",[["379A.1","Com Avarias"],["379A.2","Com Avarias"],["380.1","Com Avarias"],["380.2","Com Avarias"],["380.3","OK"],["380.4","OK"],["381.1","OK"],["381.2","OK"],["382.1","OK"],["382.2","OK"],["382.3","OK"],["382.4","OK"],["383.1","OK"],["383.2","Com Avarias"],["383.3","OK"],["383.4","OK"],["384.1","Com Avarias"],["384.2","OK"],["385.1","OK"],["385.2","Com Avarias"],["385.3","Com Avarias"],["385.4","Crítica"],["386.1","OK"],["386.2","OK"],["387.1","OK"],["387.2","OK"],["387.3","OK"],["387.4","OK"],["388.1","Com Avarias"],["388.2","Com Avarias"],["388.3","OK"],["388.4","OK"],["389.1","OK"],["389.2","OK"],["390.1","OK"],["390.2","OK"],["390A.1","OK"],["390A.2","OK"]]],["Armazém 39","sb",[["391.1","OK"],["391.2","OK"],["392.1","Com Avarias"],["392.2","Crítica"],["392.3","Crítica"],["392.4","Crítica"],["393.1","Crítica"],["393.2","OK"],["393.3","OK"],["393.4","OK"],["394.1","OK"],["394.2","OK"],["395.1","OK"],["395.2","OK"],["395.3","OK"],["395.4","OK"],["396.1","OK"],["396.2","OK"],["396.3","OK"],["396.4","OK"],["397.1","OK"],["397.2","OK"],["398.1","OK"],["398.2","Crítica"],["398.3","OK"],["398.4","OK"],["399.1","OK"],["399.2","OK"],["400.1","OK"],["400.2","OK"],["400.3","OK"],["400.4","OK"],["401.1","OK"]]],["Ilha Barnabé","sb",[["439.1","OK"],["439.2","OK"],["440.1","OK"],["441.1","OK"],["442","OK"],["442.1","OK"],["443.1","OK"],["444.1","OK"],["444.2","OK"],["445.1","OK"],["446.1","OK"],["447.1","OK"],["447.2","OK"],["448.1","OK"],["449.1","OK"],["450","OK"],["450.1","OK"],["451.1","OK"],["452.1","OK"],["453","OK"]]],["Ilha Barnabé - Oeste","cn",[["11","Regular"],["12","Regular"],["13","Regular"],["14","Regular"],["15","Regular"],["16","Regular"],["17","Regular"],["18","Regular"],["19","Regular"],["20","Regular"]]]];
 const D_ORIG = D.map(s => s[0]); // nomes originais (renomear setor não quebra o diagrama fixo)
 /* Quantidades fixas (engessadas) por setor — o inspetor não edita.
    Chave = nome original do setor; valor = { descrição exata do material: quantidade }. */
@@ -627,6 +692,8 @@ const list = si => {
 const blank = () => ({
   photos: [],
   photoMeta: [],
+  photoBase: [],   // foto com a caixa de informações, sem as marcações (para editar depois)
+  photoShapes: [], // marcações (seta, círculo, traço) de cada foto
   condition: 'Selecionar',
   criticality: 'Selecionar',
   notes: '',
@@ -720,6 +787,8 @@ function normalizeRecord(v) {
   if (!v.partColors) v.partColors = {};
   if (!Array.isArray(v.extraMaterials)) v.extraMaterials = [];
   if (!Array.isArray(v.removedParts)) v.removedParts = [];
+  if (!Array.isArray(v.photoBase)) v.photoBase = [];
+  if (!Array.isArray(v.photoShapes)) v.photoShapes = [];
   if (typeof v.noDiagram !== 'boolean') v.noDiagram = !!v.noDiagram;
   for (const k of Object.keys(v.partNotes)) v.partNotes[k] = String(v.partNotes[k] || '').slice(0, 70);
   // Migrate old part values if needed
@@ -740,8 +809,15 @@ function normalizeRecord(v) {
   return v;
 }
 
+/* Logo do app (Copabo Infra · Inspeções APS), embutido: aparece mesmo offline ou com o arquivo aberto direto. */
+const APP_LOGO_SRC = 'data:image/jpeg;base64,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';
+
 function header() {
-  return `<header class="head"><div><div class="brand">CopaboInfra Inspeção Defensas</div><div class="sub">Sistema de inspeção de defensas</div></div><div class="sub">Modo local · ${navigator.onLine ? 'Conectado' : 'Offline'}</div></header>`;
+  return `<header class="head">
+    <div class="head-logo-wrap"><img class="head-logo" src="${APP_LOGO_SRC}" alt="Copabo Infra · Inspeções APS"></div>
+    <div class="head-title"><div class="head-name">Inspeção de Defensas</div><div class="sub head-tagline">Relatórios de condição em campo</div></div>
+    <div class="sub head-status ${navigator.onLine ? 'is-on' : 'is-off'}" title="${navigator.onLine ? 'Conectado' : 'Offline'}"><span>${navigator.onLine ? 'Conectado' : 'Offline'}</span></div>
+  </header>`;
 }
 
 function diag() {
@@ -772,6 +848,8 @@ function home() {
     </div>
     <div class="card">
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
+      <button class="btn secondary full" style="margin-top:8px" data-a="importfile">Anexar Inspeções</button>
+      <input class="hidden" type="file" id="importFile" accept=".json,.txt,application/json,text/plain">
       <button class="btn secondary full" style="margin-top:8px" data-a="settings">Configurações e materiais</button>
     </div>
     <p class="muted" style="text-align:center">${total} defensas cadastradas</p>
@@ -807,6 +885,7 @@ async function sector(si) {
     `<div class="topline"><button class="btn secondary" data-a="start">‹ Setores</button><h2>${esc(D[si][0])}</h2></div>
     <div class="sec-actions">
       <button class="btn rename" data-a="rensec" data-si="${si}">Renomear setor</button>
+      <button class="btn secondary" data-a="sharesector" data-si="${si}">Compartilhar setor</button>
       <button class="btn danger" data-a="clearsec" data-si="${si}">Limpar informações do setor</button>
       ${isCustom ? `<button class="btn danger" data-a="delsector" data-si="${si}">Excluir setor personalizado</button>` : ''}
     </div>
@@ -1028,10 +1107,16 @@ function paintDef() {
         <div class="photo-actions">
           <button class="btn secondary" data-a="choosephoto" data-j="${j}">Tirar foto</button>
         </div>
+        ${v.photoBase[j] ? `<button class="btn secondary full" data-a="editphoto" data-j="${j}">Editar marcações</button>` : ''}
         ${v.photos[j] ? `<button class="btn danger full" data-a="delphoto" data-j="${j}">Remover foto</button>` : ''}
         ${v.photoMeta[j] ? `<small class="muted">${esc(v.photoMeta[j].date)} · ${esc(v.photoMeta[j].location)}</small>` : ''}
       </div>`
     ).join('')}</div>
+    <div class="card">
+      <h2>Pré-definições</h2>
+      <div class="preset-row">${Object.keys(PRESETS).map(k => `<button type="button" class="btn secondary pick-mode" data-a="preset" data-preset="${k}">${esc(RESUMO_COND_BY_KEY[k].label)}</button>`).join('')}</div>
+      <p class="muted" style="margin:8px 0 0">Boa e Regular preenchem todos os materiais; Sem defensa deixa os materiais sem avaliação. A condição da defensa também é preenchida.</p>
+    </div>
     <div class="card">
       <h2>Componentes / materiais</h2>
       <p class="muted material-model">${modelKey ? `Modelo: ${esc(modelKey)}` : 'Modelo não definido'}</p>
@@ -1083,6 +1168,7 @@ function paintDef() {
     </div>
     <div class="actions">
       <button class="btn" data-a="pdfone">PDF desta defensa</button>
+      <button class="btn secondary" data-a="sharedef">Compartilhar defensa</button>
       <button class="btn danger" data-a="reset">Limpar informações</button>
       <button class="btn danger" data-a="remove">Remover defensa</button>
     </div>
@@ -1395,8 +1481,11 @@ function normalizePhotoOrientation(src, degrees) {
   return out;
 }
 
-function openEditor(src, info, j) {
+/* info.stampBaked = true: a foto já traz a caixa de informações (edição posterior das marcações).
+   Nesse modo a caixa, a data, o local e a data da inspeção não são alterados. */
+function openEditor(src, info, j, existingShapes = []) {
   const { si, id } = current;
+  const editing = !!info.stampBaked;
   if (info.rotationDegrees) src = normalizePhotoOrientation(src, info.rotationDegrees);
   const sc = Math.min(1, 2200 / Math.max(src.width, src.height));
   const W = Math.round(src.width * sc), H = Math.round(src.height * sc);
@@ -1404,11 +1493,11 @@ function openEditor(src, info, j) {
   base.width = W; base.height = H;
   base.getContext('2d').drawImage(src, 0, 0, W, H);
   const label = `${D[si][0]} · Defensa ${id}`;
-  const shapes = []; let tool = null, color = '#ff2a2a', cur = null;
+  const shapes = existingShapes.map(sh => JSON.parse(JSON.stringify(sh))); let tool = null, color = '#ff2a2a', cur = null;
   const lw = Math.max(10, Math.round(Math.min(W, H) / 48));
   const box = document.createElement('div');
   box.id = 'ed';
-  box.innerHTML = `<div class="ed-top"><b>Editar foto</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição</div>
+  box.innerHTML = `<div class="ed-top"><b>${editing ? 'Editar marcações' : 'Editar foto'}</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição</div>
     <canvas id="edC"></canvas>
     <div class="ed-tools">
       <button data-tool="arrow">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
@@ -1499,7 +1588,7 @@ function openEditor(src, info, j) {
   // Caixa de informações (data, hora, local): camada fixa, desenhada uma única vez.
   const stampCanvas = document.createElement('canvas');
   stampCanvas.width = W; stampCanvas.height = H;
-  drawStamp(stampCanvas.getContext('2d'), W, H, info, label);
+  if (!editing) drawStamp(stampCanvas.getContext('2d'), W, H, info, label);
   const render = (finalImage = false) => {
     ctx.clearRect(0,0,W,H); ctx.drawImage(base, 0, 0);
     ctx.drawImage(stampCanvas, 0, 0);
@@ -1696,15 +1785,31 @@ function openEditor(src, info, j) {
   });
   box.querySelector('#edUndo').onclick = () => { if (selected >= 0) { shapes.splice(selected, 1); selected = -1; } else shapes.pop(); render(); };
   box.querySelector('#edClear').onclick = () => { shapes.length = 0; selected = -1; render(); };
-  box.querySelector('#edCancel').onclick = () => { if (!shapes.length || confirm('Descartar esta foto?')) box.remove(); };
+  box.querySelector('#edCancel').onclick = () => {
+    const question = editing ? 'Descartar as alterações nas marcações?' : 'Descartar esta foto?';
+    if (editing || shapes.length ? confirm(question) : true) box.remove();
+  };
+  // Foto sem marcações (com a caixa de informações): guardada para permitir editar as marcações depois.
+  const baseWithStamp = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(base, 0, 0); g.drawImage(stampCanvas, 0, 0);
+    return c.toDataURL('image/jpeg', .92);
+  };
   box.querySelector('#edOk').onclick = async () => {
     const v = current.v, p = info.pos && info.pos.coords;
-    const previousSelection = selected;
     selected = -1;
     cur = null;
     render(true); // Não incorpora alças/borda de seleção na foto final.
     v.photos[j] = cv.toDataURL('image/jpeg', .92);
-    selected = previousSelection;
+    v.photoShapes[j] = shapes.map(sh => JSON.parse(JSON.stringify(sh)));
+    if (editing) {
+      if (v.photoMeta[j]) v.photoMeta[j].annotated = shapes.length > 0;
+      box.remove();
+      await saveCurrentNow();
+      paintDef();
+      return;
+    }
+    v.photoBase[j] = baseWithStamp();
     v.photoMeta[j] = {
       date: `${WD[info.now.getDay()]}, ${fmtD(info.now)} ${fmtT(info.now)}`,
       location: p ? `${p.latitude.toFixed(6)}, ${p.longitude.toFixed(6)} (±${Math.round(p.accuracy)} m)` : 'GPS indisponível',
@@ -1714,7 +1819,7 @@ function openEditor(src, info, j) {
     };
     if (info.realtime) v.inspectionDate = isoLocal(info.now);
     box.remove();
-    await put('records', key(current.si, current.id), v);
+    await saveCurrentNow();
     paintDef();
     if (!p) alert('Foto salva com data e horário, mas sem GPS. ' + (window.isSecureContext ? 'Autorize a localização e refaça a foto se precisar das coordenadas.' : 'O GPS só funciona em página HTTPS: abra o app por um link https://.'));
   };
@@ -1956,36 +2061,40 @@ async function loadPreviews() {
   }
 }
 
-/* Modelo original da planilha "Resumo Geral - Final.xlsx" (arquivo em assets/) */
-const RESUMO_XLSX_URL = 'assets/modelo-resumo-geral.xlsx';
 /* ================= PLANILHA "RESUMO GERAL" (XLSX) =================
-   Usa a planilha original como modelo (embutida) e troca só os valores das células.
-   Formatação, logos, mesclagens, larguras e fórmulas ficam intactos. Funciona offline. */
-const RESUMO_SHEETS = {
-  'PÍER BARCAÇA': 'Alamoa - Píer de Barcaças',
-  'ALAMOA 01': 'Alamoa - Píer 01',
-  'ALAMOA 02': 'Alamoa - Píer 02',
-  'ALAMOA 03 E 04': 'Alamoa - Píer 03 e 04',
-  'DOLFIN': 'Alamoa - Dolfin',
-  '41 a 64 (Saboó)': 'Saboó',
-  'ARMAZÉM 12': 'ARMAZÉM 12',
-  '182 a 202': 'Armazéns 16 / 17 / 19',
-  '203 a 212A': 'Armazéns 20 / 21',
-  '213A a 224': 'Armazéns 22 / 23',
-  '01 a 16 (Outerinho 01)': 'Outerinho 1',
-  '17 a 30 (Outerinho 02)': 'Outerinho 2',
-  '31 a 57 (Outerinho 03)': 'Outerinho 3',
-  '275 a 283A': 'Armazém 29',
-  '284 a 292A': 'Armazém 30',
-  '293 a 302': 'Armazém 31',
-  '303 a 312': 'Armazém 32',
-  '313 a 324': 'Armazém 33',
-  '326 a 352 (CONE)': 'Armazéns 34 / 35',
-  '379A a 390A': 'Armazém 38',
-  '391 a 401': 'Armazém 39',
-  '439 a 453 (Ilha Barnabé)': 'Ilha Barnabé',
-  '11 a 20 (Ilha Barnabé Oeste)': 'Ilha Barnabé - Oeste'
-};
+   Gerada do zero no aparelho (offline, sem bibliotecas):
+   - aba "Resumo": legenda única + totais por setor;
+   - uma aba por setor, em A4 retrato, ajustada à largura da folha; se passar de uma folha,
+     o cabeçalho do setor (linhas 1 a 6) se repete nas páginas seguintes;
+   - colunas: N° da Defensa | Condição | Data da inspeção | componentes;
+   - no fim de cada aba: soma de cada material do setor (quantidade instalada e itens avariados).
+   Defensas sem nada preenchido no app saem em branco. */
+const RESUMO_SHEETS = [
+  ['PÍER BARCAÇA', 'Alamoa - Píer de Barcaças', 'CONDIÇÃO', ['Painel Metálico', 'Elemento de Borracha', 'Correntes', 'Estrutura metálica', 'Fixações']],
+  ['ALAMOA 01', 'Alamoa - Píer 01', 'CONDIÇÃO', ['Painel Metálico', 'Elemento de Borracha', 'Correntes', 'Estrutura metálica', 'Fixações']],
+  ['ALAMOA 02', 'Alamoa - Píer 02', 'CONDIÇÃO', ['Painel Metálico', 'Elemento de Borracha', 'Correntes', 'Estrutura metálica', 'Fixações']],
+  ['ALAMOA 03 E 04', 'Alamoa - Píer 03 e 04', 'CONDIÇÃO', ['Painel Metálico', 'Adaptador metálico', 'Elemento de Borracha', 'Correntes', 'Fixações']],
+  ['DOLFIN', 'Alamoa - Dolfin', 'CONDIÇÃO', ['Painel Metálico', 'Elemento de Borracha', 'Correntes', 'Fixações']],
+  ['41 a 64 (Saboó)', 'Saboó', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['ARMAZÉM 12', 'ARMAZÉM 12', 'Itens para Substituir', ['Painel Metálico', 'Correntes', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Fixações']],
+  ['182 a 202', 'Armazéns 16 / 17 / 19', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['203 a 212A', 'Armazéns 20 / 21', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['213A a 224', 'Armazéns 22 / 23', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['01 a 16 (Outerinho 01)', 'Outerinho 1', 'Itens para Substituir', ['Painel Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Correntes / Fixações']],
+  ['17 a 30 (Outerinho 02)', 'Outerinho 2', 'Itens para Substituir', ['Painel Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Correntes / Fixações']],
+  ['31 a 57 (Outerinho 03)', 'Outerinho 3', 'Itens para Substituir', ['Painel Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Correntes / Fixações']],
+  ['275 a 283A', 'Armazém 29', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['284 a 292A', 'Armazém 30', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['293 a 302', 'Armazém 31', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['303 a 312', 'Armazém 32', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['313 a 324', 'Armazém 33', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['326 a 352 (CONE)', 'Armazéns 34 / 35', 'Itens para Substituir', ['Painel Metálico', 'Adaptador Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Fixações']],
+  ['379A a 390A', 'Armazém 38', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['391 a 401', 'Armazém 39', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['439 a 453 (Ilha Barnabé)', 'Ilha Barnabé', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
+  ['11 a 20 (Ilha Barnabé Oeste)', 'Ilha Barnabé - Oeste', 'Itens para Substituir', ['Painel Metálico', 'Correntes', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Fixações']]
+].map(([tab, sector, group, columns]) => ({ tab, sector, group, columns }));
+
 /* Coluna da planilha → palavras do nome do material (ordem = prioridade). */
 const RESUMO_COLS = [
   ['adaptador metalico', ['adaptador']],
@@ -2000,351 +2109,362 @@ const RESUMO_COLS = [
   ['correntes / fixacoes', ['corrente', 'ajustador', 'aiustador', 'esticador', 'manilha', 'chumbador', 'parafuso', 'porca', 'arruela', 'barra', 'suporte']],
   ['fixacoes', ['chumbador', 'parafuso', 'porca', 'arruela', 'barra roscada', 'manilha', 'suporte', 'grampo']]
 ];
+/* Abas cujas colunas são todas desta lista mostram a quantidade de itens a substituir (número) em vez de texto. */
 const RESUMO_NUMERIC = ['placa de polietileno', 'elemento de borracha', 'cunha de aco estruturada'];
-const RESUMO_DEF_COLORS = { 'bom': null, 'ok': null, 'regular': 'FFFF00', 'ruim': 'FFC000', 'com avarias': 'FFFF00', 'critica': 'FF0000', 's/ defensa': 'FF0000', 'sem defensa': 'FF0000' };
-const XNS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
-const rzNorm = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const rzId = t => String(t ?? '').trim().toUpperCase();
+/* Condição da defensa → rótulo, estilo da célula e texto da legenda (aba Resumo). */
+const RESUMO_CONDITIONS = [
+  { cond: 'BOA', label: 'Boa', style: 'cell', desc: 'Defensas em plenas condições de uso e/ou com pontos de atenção que não trazem riscos ao seu funcionamento (monitorar e programar manutenção preventiva).' },
+  { cond: 'REGULAR', label: 'Regular', style: 'yellow', desc: 'Defensas que apresentam pontos de atenção e requerem reparos pontuais para garantia de sua integridade.' },
+  { cond: 'COM AVARIAS', label: 'Com avarias', style: 'orange', desc: 'Defensas que apresentam danos consideráveis e podem entrar em colapso ao longo de sua utilização.' },
+  { cond: 'CRÍTICA', label: 'Crítica', style: 'red', desc: 'Defensas com danos severos (defensas colapsadas, borrachas totalmente avariadas, estruturas comprometidas etc.), comprometendo seu funcionamento.' },
+  { cond: 'SEM DEFENSA', label: 'Sem defensa', style: 'red', desc: 'Posição sem defensa (lançada ao mar por acidentes, avarias severas etc.) ou removida após danos severos.' }
+];
+const RESUMO_COND_BY_KEY = Object.fromEntries(RESUMO_CONDITIONS.map(c => [c.cond, c]));
+const MATERIAL_COLOR_STYLE = { y: 'matYellow', r: 'matRed', g: 'matGreen' };
 
-function rzB64(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const rzNorm = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const xmlEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+const toNumber = x => { const m = /^\s*0*(\d+)/.exec(String(x ?? '')); return m ? +m[1] : null; };
+
+/* ---------- ZIP (sem compressão) ---------- */
 const RZ_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function rzCrc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = RZ_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-
-function rzReadZip(u8) {
-  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('Modelo da planilha inválido.');
-  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
-  const out = [];
-  for (let k = 0; k < n; k++) {
-    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Modelo da planilha inválido.');
-    const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
-    const time = dv.getUint16(p + 12, true), date = dv.getUint16(p + 14, true);
-    const crc = dv.getUint32(p + 16, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
-    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-    const lho = dv.getUint32(p + 42, true);
-    const nameBytes = u8.slice(p + 46, p + 46 + nl);
-    const name = new TextDecoder().decode(nameBytes);
-    const ds = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
-    out.push({ name, nameBytes, flags, method, time, date, crc, csize, usize, raw: u8.slice(ds, ds + csize) });
-    p += 46 + nl + xl + cl;
-  }
-  return out;
-}
-async function rzInflate(e) {
-  if (e.method === 0) return e.raw;
-  if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador não consegue gerar a planilha. Atualize o iOS/Android ou o navegador.');
-  const st = new Blob([e.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(st).arrayBuffer());
-}
-function rzWriteZip(entries) {
-  const parts = [], central = []; let off = 0;
-  for (const e of entries) {
-    let method = e.method, crc = e.crc, csize = e.csize, usize = e.usize, data = e.raw;
-    if (e.newData) { method = 0; data = e.newData; crc = rzCrc32(data); csize = usize = data.length; }
-    const flags = e.flags & 0x0800;
+function zipStore(files) { // files: [[nome, Uint8Array | string]]
+  const enc = new TextEncoder(), parts = [], central = [];
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let off = 0;
+  for (const [name, content] of files) {
+    const data = typeof content === 'string' ? enc.encode(content) : content;
+    const nameBytes = enc.encode(name), crc = rzCrc32(data);
     const lh = new DataView(new ArrayBuffer(30));
-    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, flags, true); lh.setUint16(8, method, true);
-    lh.setUint16(10, e.time, true); lh.setUint16(12, e.date, true); lh.setUint32(14, crc, true);
-    lh.setUint32(18, csize, true); lh.setUint32(22, usize, true); lh.setUint16(26, e.nameBytes.length, true); lh.setUint16(28, 0, true);
-    parts.push(new Uint8Array(lh.buffer), e.nameBytes, data);
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nameBytes.length, true);
+    parts.push(new Uint8Array(lh.buffer), nameBytes, data);
     const ch = new DataView(new ArrayBuffer(46));
-    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, flags, true); ch.setUint16(10, method, true);
-    ch.setUint16(12, e.time, true); ch.setUint16(14, e.date, true); ch.setUint32(16, crc, true); ch.setUint32(20, csize, true); ch.setUint32(24, usize, true);
-    ch.setUint16(28, e.nameBytes.length, true); ch.setUint32(42, off, true);
-    central.push(new Uint8Array(ch.buffer), e.nameBytes);
-    off += 30 + e.nameBytes.length + data.length;
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nameBytes.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nameBytes);
+    off += 30 + nameBytes.length + data.length;
   }
   const cdSize = central.reduce((a, b) => a + b.length, 0);
   const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
   end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-const rzParse = s => new DOMParser().parseFromString(s, 'application/xml');
-const rzSer = doc => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + new XMLSerializer().serializeToString(doc.documentElement);
-const rzColNum = c => { let n = 0; for (const ch of c) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
-const rzColTxt = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
-const rzSplit = ref => { const m = /^([A-Z]+)(\d+)$/.exec(ref); return [rzColNum(m[1]), +m[2]]; };
+/* ---------- Estilos (índices usados nas células) ---------- */
+const XS = { title: 1, label: 2, value: 3, head: 4, cell: 5, yellow: 6, orange: 7, red: 8, matYellow: 9, matRed: 10, matGreen: 11, left: 12, section: 13, desc: 14, totalLabel: 15, totalNum: 16 };
+const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF123D59"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF123D59"/><name val="Arial"/></font></fonts>
+<fills count="10"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE6EE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC000"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF3A8"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC9C9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC8F0D0"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F5F7"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF8A99A3"/></left><right style="thin"><color rgb="FF8A99A3"/></right><top style="thin"><color rgb="FF8A99A3"/></top><bottom style="thin"><color rgb="FF8A99A3"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="17">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="7" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="8" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
 
-/* ---- estilos: troca só a cor de fundo, clonando o estilo original ---- */
-function rzStyles(doc) {
-  const fills = doc.getElementsByTagName('fills')[0], xfs = doc.getElementsByTagName('cellXfs')[0];
-  const kids = el => Array.from(el.children);
-  const cache = new Map();
-  const fillRgb = id => {
-    const f = kids(fills)[id]; const pf = f && f.getElementsByTagName('patternFill')[0];
-    if (!pf || pf.getAttribute('patternType') !== 'solid') return null;
-    const fg = pf.getElementsByTagName('fgColor')[0];
-    const rgb = fg && fg.getAttribute('rgb');
-    return rgb ? rgb.slice(-6).toUpperCase() : (fg ? 'THEME' : null);
-  };
-  const rgbOf = s => { const xf = kids(xfs)[+s || 0]; return xf ? fillRgb(+(xf.getAttribute('fillId') || 0)) : null; };
-  const findFill = rgb => {
-    const list = kids(fills);
-    if (!rgb) return 0;
-    for (let i = 0; i < list.length; i++) if (fillRgb(i) === rgb) return i;
-    const f = doc.createElementNS(XNS, 'fill'), pf = doc.createElementNS(XNS, 'patternFill');
-    pf.setAttribute('patternType', 'solid');
-    const fg = doc.createElementNS(XNS, 'fgColor'); fg.setAttribute('rgb', 'FF' + rgb);
-    const bg = doc.createElementNS(XNS, 'bgColor'); bg.setAttribute('indexed', '64');
-    pf.appendChild(fg); pf.appendChild(bg); f.appendChild(pf); fills.appendChild(f);
-    fills.setAttribute('count', String(fills.children.length));
-    return fills.children.length - 1;
-  };
-  const withFill = (s, rgb) => {
-    s = +s || 0;
-    if ((rgbOf(s) || null) === (rgb || null)) return s;
-    const k = s + '|' + rgb; if (cache.has(k)) return cache.get(k);
-    const xf = kids(xfs)[s].cloneNode(true);
-    xf.setAttribute('fillId', String(findFill(rgb)));
-    xf.setAttribute('applyFill', '1');
-    xfs.appendChild(xf); xfs.setAttribute('count', String(xfs.children.length));
-    const ni = xfs.children.length - 1; cache.set(k, ni); return ni;
-  };
-  return { rgbOf, withFill };
+/* ---------- Montagem de uma aba ---------- */
+class SheetBuilder {
+  constructor(colWidths) { this.widths = colWidths; this.rows = new Map(); this.merges = []; this.heights = new Map(); }
+  set(col, row, value, style) {
+    if (!this.rows.has(row)) this.rows.set(row, new Map());
+    this.rows.get(row).set(col, { value, style });
+  }
+  // Preenche um intervalo (bordas visíveis em todas as células) e mescla.
+  merge(c1, r1, c2, r2, value, style) {
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) this.set(c, r, r === r1 && c === c1 ? value : '', style);
+    if (c1 !== c2 || r1 !== r2) this.merges.push(`${colName(c1)}${r1}:${colName(c2)}${r2}`);
+  }
+  height(row, pt) { this.heights.set(row, pt); }
+  get lastRow() { return Math.max(0, ...this.rows.keys()); }
+  xml({ drawing } = {}) {
+    const rows = [...this.rows.keys()].sort((a, b) => a - b).map(r => {
+      const cells = [...this.rows.get(r).entries()].sort((a, b) => a[0] - b[0]).map(([c, { value, style }]) => {
+        const ref = colName(c) + r, s = ` s="${style || 0}"`;
+        if (value === '' || value == null) return `<c r="${ref}"${s}/>`;
+        if (typeof value === 'number') return `<c r="${ref}"${s}><v>${value}</v></c>`;
+        return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(value)}</t></is></c>`;
+      }).join('');
+      const h = this.heights.get(r);
+      return `<row r="${r}"${h ? ` ht="${h}" customHeight="1"` : ''}>${cells}</row>`;
+    }).join('');
+    const cols = this.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+<sheetViews><sheetView workbookViewId="0" showGridLines="0" view="pageLayout"/></sheetViews>
+<sheetFormatPr defaultRowHeight="15"/>
+<cols>${cols}</cols>
+<sheetData>${rows}</sheetData>
+${this.merges.length ? `<mergeCells count="${this.merges.length}">${this.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}
+<printOptions horizontalCentered="1"/>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>
+<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
+<headerFooter><oddFooter>&amp;R&amp;8Página &amp;P de &amp;N</oddFooter></headerFooter>
+${drawing ? '<drawing r:id="rId1"/>' : ''}
+</worksheet>`;
+  }
 }
 
-/* ---- leitura/escrita de células ---- */
-function rzSheet(doc, sst) {
-  const data = doc.getElementsByTagName('sheetData')[0];
-  const rows = new Map(); for (const r of Array.from(data.children)) rows.set(+r.getAttribute('r'), r);
-  const cell = (ref, create) => {
-    const [cn, rn] = rzSplit(ref);
-    let row = rows.get(rn);
-    if (!row) {
-      if (!create) return null;
-      row = doc.createElementNS(XNS, 'row'); row.setAttribute('r', String(rn));
-      const after = Array.from(rows.keys()).filter(k => k > rn).sort((a, b) => a - b)[0];
-      data.insertBefore(row, after ? rows.get(after) : null); rows.set(rn, row);
-    }
-    let before = null;
-    for (const c of Array.from(row.children)) {
-      if (c.getAttribute('r') === ref) return c;
-      if (!before && rzSplit(c.getAttribute('r'))[0] > cn) before = c;
-    }
-    if (!create) return null;
-    const c = doc.createElementNS(XNS, 'c'); c.setAttribute('r', ref);
-    const up = cell(rzColTxt(cn) + (rn - 1), false); if (up && up.getAttribute('s')) c.setAttribute('s', up.getAttribute('s'));
-    row.insertBefore(c, before); return c;
-  };
-  const text = ref => {
-    const c = cell(ref, false); if (!c) return '';
-    const t = c.getAttribute('t'); const v = c.getElementsByTagName('v')[0];
-    if (t === 's') return v ? (sst[+v.textContent] ?? '') : '';
-    if (t === 'inlineStr') { const is = c.getElementsByTagName('is')[0]; return is ? is.textContent : ''; }
-    return v ? v.textContent : '';
-  };
-  const isNum = ref => { const c = cell(ref, false); if (!c) return false; const t = c.getAttribute('t'); return (!t || t === 'n') && !!c.getElementsByTagName('v')[0] && !c.getElementsByTagName('f')[0]; };
-  const clear = c => { for (const k of Array.from(c.children)) if (k.localName === 'v' || k.localName === 'is') c.removeChild(k); c.removeAttribute('t'); };
-  const setText = (ref, val) => {
-    const c = cell(ref, true); if (c.getElementsByTagName('f')[0]) return;
-    clear(c); val = String(val ?? '');
-    if (!val) return;
-    c.setAttribute('t', 'inlineStr');
-    const is = doc.createElementNS(XNS, 'is'), t = doc.createElementNS(XNS, 't');
-    t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = val;
-    is.appendChild(t); c.appendChild(is);
-  };
-  const setNum = (ref, n) => {
-    const c = cell(ref, true); if (c.getElementsByTagName('f')[0]) return;
-    clear(c); if (n === '' || n == null) return;
-    const v = doc.createElementNS(XNS, 'v'); v.textContent = String(n); c.appendChild(v);
-  };
-  const maxRow = () => Math.max(0, ...rows.keys());
-  return { cell, text, isNum, setText, setNum, rows, maxRow };
+/* Logos no cabeçalho (desenho ancorado nas células). */
+const EMU_PX = 9525;
+const colPx = w => Math.floor(w * 7 + 5);
+function logosDrawing(widths, logos) {
+  const h = 38; // altura do logo em px
+  const pic = (id, rel, col, offPx, w, name) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${Math.max(0, Math.round(offPx)) * EMU_PX}</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>${8 * EMU_PX}</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(w) * EMU_PX}" cy="${h * EMU_PX}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="${name}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(w) * EMU_PX}" cy="${h * EMU_PX}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+  const w1 = h * logos[0].ratio, w2 = h * logos[1].ratio;
+  const last = widths.length - 1;
+  const rightOff = colPx(widths[last]) - w2 - 4;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${pic(2, 'rId1', 0, 4, w1, 'Logo Copabo Infra')}${pic(3, 'rId2', last, rightOff, w2, 'Logo Porto de Santos')}</xdr:wsDr>`;
 }
 
-function rzPeriod(dates) {
-  const fmt = d => d.split('-').reverse().join('/');
-  if (!dates.length) { const t = new Date(); return fmt(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`); }
-  dates.sort(); const a = dates[0], b = dates[dates.length - 1];
-  return a === b ? fmt(a) : `${fmt(a)} à ${fmt(b)}`;
+/* Cabeçalho comum: logos + título (linha 1) e local/período (linhas 2 e 3). */
+function writeSheetHeader(S, nCols, local, period) {
+  S.height(1, 46);
+  S.merge(1, 1, 2, 1, '', 0);
+  S.merge(3, 1, Math.max(3, nCols - 1), 1, 'RELATÓRIO DE CONDIÇÃO DE DEFENSAS', XS.title);
+  const mid = Math.max(2, Math.floor(nCols / 2));
+  S.merge(1, 2, mid, 2, 'Local da Inspeção', XS.label);
+  S.merge(mid + 1, 2, nCols, 2, 'Período da Inspeção', XS.label);
+  S.merge(1, 3, mid, 3, local, XS.value);
+  S.merge(mid + 1, 3, nCols, 3, period, XS.value);
+}
+
+function formatPeriod(dates) {
+  if (!dates.length) return '';
+  const sorted = [...dates].sort();
+  const a = fmtISO(sorted[0]), b = fmtISO(sorted[sorted.length - 1]);
+  return a === b ? a : `${a} a ${b}`;
+}
+
+/* Situação de uma coluna de componentes para uma defensa. */
+function componentCells(si, v, columns) {
+  const agg = new Map(columns.map(c => [rzNorm(c), { qty: 0, notes: [], good: 0, bad: 0, color: null }]));
+  for (const m of materialsOf(si, v)) {
+    const nm = rzNorm(m.name);
+    const col = RESUMO_COLS.find(([h, kws]) => agg.has(h) && kws.some(k => nm.includes(k)));
+    if (!col) continue;
+    const A = agg.get(col[0]);
+    const st = String(materialField(v, 'parts', m) || '').toUpperCase();
+    const note = String(materialField(v, 'partNotes', m) || '').trim();
+    const q = toNumber(materialField(v, 'partQty', m)) || 0;
+    const pc = materialField(v, 'partColors', m);
+    if (pc && MATERIAL_COLOR_STYLE[pc] && !A.color) A.color = pc;
+    A.qty += q;
+    if (st === 'BOM' && !note && !q) { A.good++; continue; }
+    if (!st && !note && !q) continue; // nada registrado: a célula fica em branco
+    A.bad++;
+    const piece = note || (q ? `${String(q).padStart(2, '0')} ${q > 1 ? 'itens avariados' : 'item avariado'}` : (st === 'RUIM' ? 'Ruim' : st === 'REGULAR' ? 'Regular' : 'OK'));
+    if (!A.notes.includes(piece)) A.notes.push(piece);
+  }
+  // Abas do modelo padrão (placa / elemento / cunha) mostram números; as demais, texto.
+  const numeric = columns.every(c => RESUMO_NUMERIC.includes(rzNorm(c)));
+  return columns.map(c => {
+    const A = agg.get(rzNorm(c));
+    const value = numeric ? (A.qty > 0 ? A.qty : '') : (A.notes.length ? A.notes.join(' / ') : (A.good && !A.bad ? 'OK' : ''));
+    return { value, style: A.color ? XS[MATERIAL_COLOR_STYLE[A.color]] : XS.cell };
+  });
+}
+
+/* Soma de cada material do setor: quantidade instalada e itens avariados. */
+function sectorMaterialTotals(si, records) {
+  const totals = new Map();
+  for (const { v } of records) {
+    const rec = v || normalizeRecord(blank());
+    const noFender = rec.condition === 'SEM DEFENSA';
+    for (const m of materialsOf(si, rec)) {
+      const key = rzNorm(m.name);
+      if (!totals.has(key)) totals.set(key, { name: m.name, installed: 0, hasInstalled: false, damaged: 0 });
+      const T = totals.get(key);
+      const fixed = fixedQty(si, m);
+      const base = m.src === 'base' ? (M[D[si][1]]?.i?.[m.idx]?.[0]) : null;
+      const inst = toNumber(fixed !== null ? fixed : (materialField(rec, 'partStockQty', m) ?? base));
+      if (inst !== null && !noFender) { T.installed += inst; T.hasInstalled = true; }
+      T.damaged += toNumber(materialField(rec, 'partQty', m)) || 0;
+    }
+  }
+  return [...totals.values()];
+}
+
+function buildSectorSheet(cfg, si, records) {
+  const nComp = cfg.columns.length;
+  const compW = Math.max(14, Math.min(26, Math.floor(62 / nComp)));
+  const widths = [11, 13, 12, ...Array(nComp).fill(compW)];
+  const nCols = widths.length;
+  const S = new SheetBuilder(widths);
+  const dates = records.map(r => r.v && r.v.inspectionDate).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || ''));
+  writeSheetHeader(S, nCols, D[si][0], formatPeriod(dates));
+  S.height(4, 6);
+  // Cabeçalho da tabela (linhas 5 e 6) — repetido em cada página impressa
+  S.merge(1, 5, 1, 6, 'N° da Defensa', XS.head);
+  S.merge(2, 5, 2, 6, 'Condição da Defensa', XS.head);
+  S.merge(3, 5, 3, 6, 'Data da Inspeção', XS.head);
+  S.merge(4, 5, nCols, 5, cfg.group, XS.head);
+  cfg.columns.forEach((c, i) => S.set(4 + i, 6, c, XS.head));
+  S.height(6, 30);
+  let r = 7, inspected = 0;
+  for (const { id, v } of records) {
+    const cond = v && RESUMO_COND_BY_KEY[v.condition];
+    if (cond) inspected++;
+    S.set(1, r, id, XS.cell);
+    S.set(2, r, cond ? cond.label : '', cond ? XS[cond.style] : XS.cell);
+    S.set(3, r, v ? fmtISO(v.inspectionDate || '') : '', XS.cell);
+    const comps = v ? componentCells(si, v, cfg.columns) : cfg.columns.map(() => ({ value: '', style: XS.cell }));
+    comps.forEach((c, i) => S.set(4 + i, r, c.value, c.style));
+    r++;
+  }
+  // Soma dos materiais do setor
+  const totals = sectorMaterialTotals(si, records);
+  r += 1;
+  const nameEnd = nCols - 2;
+  S.merge(1, r, nameEnd, r, 'Total de materiais do setor', XS.totalLabel);
+  S.set(nCols - 1, r, 'Quant. instalada', XS.head);
+  S.set(nCols, r, 'Itens avariados', XS.head);
+  S.height(r, 28); r++;
+  let sumInst = 0, sumDam = 0, anyInst = false;
+  for (const T of totals) {
+    S.merge(1, r, nameEnd, r, T.name, XS.left);
+    S.set(nCols - 1, r, T.hasInstalled ? T.installed : '', XS.cell);
+    S.set(nCols, r, T.damaged, XS.cell);
+    if (T.hasInstalled) { sumInst += T.installed; anyInst = true; }
+    sumDam += T.damaged; r++;
+  }
+  S.merge(1, r, nameEnd, r, 'Total', XS.totalLabel);
+  S.set(nCols - 1, r, anyInst ? sumInst : '', XS.totalNum);
+  S.set(nCols, r, sumDam, XS.totalNum);
+  return { S, widths, inspected, sumInst: anyInst ? sumInst : null, sumDam };
+}
+
+function buildSummarySheet(rows, period) {
+  const widths = [26, 10, 14, 8, 9, 11, 9, 11, 11, 11];
+  const nCols = widths.length;
+  const S = new SheetBuilder(widths);
+  writeSheetHeader(S, nCols, 'Todos os setores', period);
+  let r = 5;
+  S.merge(1, r, nCols, r, 'Legenda', XS.section); S.height(r, 22); r++;
+  for (const c of RESUMO_CONDITIONS) {
+    S.merge(1, r, 2, r, c.label, XS[c.style]);
+    S.merge(3, r, nCols, r, c.desc, XS.desc);
+    S.height(r, 30); r++;
+  }
+  r++;
+  S.merge(1, r, nCols, r, 'Totais por setor', XS.section); S.height(r, 22); r++;
+  ['Setor', 'Defensas', 'Inspecionadas', 'Boa', 'Regular', 'Com avarias', 'Crítica', 'Sem defensa', 'Quant. instalada', 'Itens avariados']
+    .forEach((h, i) => S.set(i + 1, r, h, i ? XS.head : XS.totalLabel));
+  S.height(r, 30); r++;
+  const grand = Array(9).fill(0); let anyInst = false;
+  for (const row of rows) {
+    S.set(1, r, row.sector, XS.left);
+    const vals = [row.total, row.inspected, ...RESUMO_CONDITIONS.map(c => row.byCond[c.cond]), row.sumInst ?? '', row.sumDam];
+    vals.forEach((v, i) => { S.set(i + 2, r, v, XS.cell); if (typeof v === 'number') grand[i] += v; });
+    if (row.sumInst !== null) anyInst = true;
+    r++;
+  }
+  S.set(1, r, 'Total', XS.totalLabel);
+  grand.forEach((v, i) => S.set(i + 2, r, i === 7 && !anyInst ? '' : v, XS.totalNum));
+  return { S, widths };
+}
+
+async function imageInfo(src) {
+  const resp = await fetch(src);
+  const bytes = new Uint8Array(await resp.arrayBuffer());
+  const img = await loadImg(src);
+  const ext = /jpe?g/i.test(resp.headers.get('content-type') || src.slice(0, 30)) ? 'jpeg' : 'png';
+  return { bytes, ext, ratio: img ? img.width / img.height : 3 };
 }
 
 async function buildResumoXlsx(onProg) {
   const prog = t => { try { onProg && onProg(t); } catch (_) {} };
-  const resp = await fetch(RESUMO_XLSX_URL);
-  if (!resp.ok) throw new Error('Modelo da planilha não encontrado. Abra o app com internet uma vez para baixá-lo.');
-  const entries = rzReadZip(new Uint8Array(await resp.arrayBuffer()));
-  const byName = new Map(entries.map(e => [e.name, e]));
-  const readTxt = async name => new TextDecoder().decode(await rzInflate(byName.get(name)));
-  const putTxt = (name, s) => { byName.get(name).newData = new TextEncoder().encode(s); };
-
-  const wbDoc = rzParse(await readTxt('xl/workbook.xml'));
-  const relsDoc = rzParse(await readTxt('xl/_rels/workbook.xml.rels'));
-  const rel = {}; for (const r of Array.from(relsDoc.getElementsByTagName('Relationship'))) rel[r.getAttribute('Id')] = r.getAttribute('Target');
-  const sstDoc = byName.has('xl/sharedStrings.xml') ? rzParse(await readTxt('xl/sharedStrings.xml')) : null;
-  const sst = sstDoc ? Array.from(sstDoc.getElementsByTagName('si')).map(si => Array.from(si.getElementsByTagName('t')).filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')) : [];
-  const stDoc = rzParse(await readTxt('xl/styles.xml'));
-  const ST = rzStyles(stDoc);
-
-  // Carrega todas as inspeções dos setores da planilha (para o período e os dados)
-  const recs = new Map(); const dates = [];
-  for (const sec of Object.values(RESUMO_SHEETS)) {
-    const si = D_ORIG.indexOf(sec); if (si < 0) continue;
+  await flushPendingSave();
+  const logos = [await imageInfo(LOGO1_SRC), await imageInfo(LOGO2_SRC)];
+  const sheets = [], summaryRows = [], allDates = [];
+  let totalRows = 0, totalInspected = 0;
+  for (let n = 0; n < RESUMO_SHEETS.length; n++) {
+    const cfg = RESUMO_SHEETS[n];
+    const si = D_ORIG.indexOf(cfg.sector);
+    if (si < 0) continue;
+    prog(`Aba ${n + 1} de ${RESUMO_SHEETS.length}: ${D[si][0]}`);
+    await new Promise(r => setTimeout(r, 0));
+    const records = [];
     for (const [id] of list(si)) {
       const raw = await get('records', key(si, id));
-      if (!raw) continue;
-      const v = normalizeRecord(raw); recs.set(si + '|' + id, v);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(v.inspectionDate || '')) dates.push(v.inspectionDate);
+      records.push({ id, v: raw ? normalizeRecord(raw) : null });
     }
+    records.forEach(({ v }) => { if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.inspectionDate || '')) allDates.push(v.inspectionDate); });
+    const built = buildSectorSheet(cfg, si, records);
+    sheets.push({ name: cfg.tab, ...built, printTitles: true });
+    const byCond = Object.fromEntries(RESUMO_CONDITIONS.map(c => [c.cond, records.filter(x => x.v && x.v.condition === c.cond).length]));
+    summaryRows.push({ sector: D[si][0], total: records.length, inspected: built.inspected, byCond, sumInst: built.sumInst, sumDam: built.sumDam });
+    totalRows += records.length; totalInspected += built.inspected;
   }
-  const period = rzPeriod(dates);
-  const contract = settings.contractNumber || 'SPA/12.2025';
-  const stats = { sheets: 0, rows: 0, inspected: 0, missing: [] };
+  sheets.unshift({ name: 'Resumo', ...buildSummarySheet(summaryRows, formatPeriod(allDates)), printTitles: false });
 
-  const sheetsEl = Array.from(wbDoc.getElementsByTagName('sheet'));
-  for (let n = 0; n < sheetsEl.length; n++) {
-    const sh = sheetsEl[n]; const title = sh.getAttribute('name');
-    const sec = RESUMO_SHEETS[title]; const si = sec ? D_ORIG.indexOf(sec) : -1;
-    if (si < 0) continue;
-    prog(`Aba ${n + 1} de ${sheetsEl.length}: ${title}`);
-    await new Promise(r => setTimeout(r, 0));
-    const rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
-    const path = 'xl/' + rel[rid].replace(/^\/?xl\//, '');
-    const doc = rzParse(await readTxt(path));
-    const S = rzSheet(doc, sst);
-    const maxC = 30, lastRow = S.maxRow();
-
-    // Cabeçalho (linha 2 = rótulos, linha 3 = valores)
-    for (let c = 1; c <= maxC; c++) {
-      const lab = rzNorm(S.text(rzColTxt(c) + 2)); if (!lab) continue;
-      const ref = rzColTxt(c) + 3;
-      if (lab === 'contratante') S.setText(ref, CONTRACTOR);
-      else if (lab.startsWith('contrato')) S.setText(ref, contract);
-      else if (lab.startsWith('local da inspecao')) S.setText(ref, D[si][0]);
-      else if (lab.startsWith('periodo da inspecao')) S.setText(ref, period);
-    }
-
-    // Blocos de defensas (linha 5: "N° da Defensa")
-    const starts = []; for (let c = 1; c <= maxC; c++) if (rzNorm(S.text(rzColTxt(c) + 5)).startsWith('n° da defensa') || rzNorm(S.text(rzColTxt(c) + 5)).startsWith('no da defensa')) starts.push(c);
-    // Legenda (para vocabulário e cores)
-    let legRow = 0, legCol = 0;
-    for (let r = 7; r <= lastRow && !legRow; r++) for (let c = 1; c <= maxC; c++) if (rzNorm(S.text(rzColTxt(c) + r)) === 'legendas') { legRow = r; legCol = c; break; }
-    const vocab = new Map(); // texto normalizado → { txt, rgb }
-    const addVocab = ref => { const t = S.text(ref).trim(); if (!t || t.length > 20) return; const c = S.cell(ref, false); vocab.set(rzNorm(t), { txt: t, rgb: ST.rgbOf(c && c.getAttribute('s')) }); };
-
-    const blocks = starts.map((idCol, b) => {
-      const end = (starts[b + 1] || maxC + 1) - 1;
-      const comps = [];
-      for (let c = idCol + 2; c <= end; c++) { const h = rzNorm(S.text(rzColTxt(c) + 6)); if (h) comps.push({ c, h }); }
-      const rowsB = []; for (let r = 7; r <= lastRow; r++) { const id = S.text(rzColTxt(idCol) + r).trim(); if (!id || (legRow && r >= legRow && idCol === legCol)) break; rowsB.push(r); }
-      return { idCol, condCol: idCol + 1, comps, rows: rowsB };
-    });
-    for (const B of blocks) for (const r of B.rows) addVocab(rzColTxt(B.condCol) + r);
-    if (legRow) for (let r = legRow + 1; r <= lastRow; r++) addVocab(rzColTxt(legCol) + r); // legenda vence
-    const has = w => vocab.has(w);
-    const word = cond => ({
-      'BOA': has('bom') ? 'Bom' : has('ok') ? 'OK' : 'Bom',
-      'REGULAR': 'Regular',
-      'COM AVARIAS': has('ruim') ? 'Ruim' : 'Com Avarias',
-      'CRÍTICA': (vocab.get('critica') || {}).txt === 'CRÍTICA' ? 'CRÍTICA' : 'Crítica',
-      'SEM DEFENSA': has('s/ defensa') ? 'S/ Defensa' : has('sem defensa') ? (vocab.get('sem defensa').txt) : 'S/ Defensa'
-    })[cond] || '';
-    const colorOf = w => { const k = rzNorm(w); const vv = vocab.get(k); if (vv && vv.rgb && vv.rgb !== 'THEME' && vv.rgb !== 'FFFFFF') return vv.rgb; if (vv && (!vv.rgb || vv.rgb === 'FFFFFF')) return null; return RESUMO_DEF_COLORS[k] ?? null; };
-    const STATUS_RGB = new Set(['FFFF00', 'FFC000', 'FF0000', ...Object.values(PCOL).map(h => h.slice(1).toUpperCase())]);
-    const appIds = new Map(list(si).map(([id, st]) => [rzId(id), [id, st]]));
-
-    for (const B of blocks) {
-      const numeric = B.comps.length > 0 && B.comps.every(x => RESUMO_NUMERIC.includes(x.h));
-      const idColored = B.rows.some(r => { const c = S.cell(rzColTxt(B.idCol) + r, false); const rgb = c && ST.rgbOf(c.getAttribute('s')); return rgb && rgb !== 'FFFFFF' && rgb !== 'THEME'; });
-      const writesOk = B.rows.some(r => B.comps.some(x => rzNorm(S.text(rzColTxt(x.c) + r)) === 'ok'));
-      for (const r of B.rows) {
-        const idTxt = S.text(rzColTxt(B.idCol) + r).trim();
-        const hit = appIds.get(rzId(idTxt));
-        if (!hit) { stats.missing.push(`${title}: ${idTxt}`); continue; }
-        const [appId, defStatus] = hit; stats.rows++;
-        const v = recs.get(si + '|' + appId) || null;
-        // Condição
-        const cw = (v && CRIT_AUTO[v.condition]) ? word(v.condition) : String(defStatus || '');
-        if (v && CRIT_AUTO[v.condition]) stats.inspected++;
-        const condRef = rzColTxt(B.condCol) + r;
-        S.setText(condRef, cw);
-        const crgb = cw ? colorOf(cw) : null;
-        const cc = S.cell(condRef, true); cc.setAttribute('s', String(ST.withFill(cc.getAttribute('s'), crgb)));
-        if (idColored) { const ic = S.cell(rzColTxt(B.idCol) + r, true); ic.setAttribute('s', String(ST.withFill(ic.getAttribute('s'), crgb))); }
-        // Componentes
-        const agg = new Map(B.comps.map(x => [x.h, { qty: 0, parts: [], good: 0, bad: 0, rgb: null }]));
-        if (v) {
-          for (const m of materialsOf(si, v)) {
-            const nm = rzNorm(m.name);
-            const col = RESUMO_COLS.find(([h, kws]) => agg.has(h) && kws.some(k => nm.includes(k)));
-            if (!col) continue;
-            const A = agg.get(col[0]);
-            const st = String(materialField(v, 'parts', m) || '').toUpperCase();
-            const note = String(materialField(v, 'partNotes', m) || '').trim();
-            const q = parseInt(materialField(v, 'partQty', m) ?? '', 10) || 0;
-            const pc = materialField(v, 'partColors', m);
-            if (pc && PCOL[pc] && !A.rgb) A.rgb = PCOL[pc].slice(1).toUpperCase();
-            A.qty += q;
-            if (st === 'BOM' && !note && !q) { A.good++; continue; }
-            if (!st && !note && !q) continue;
-            A.bad++;
-            const piece = note || (q ? `${String(q).padStart(2, '0')} ${q > 1 ? 'itens avariados' : 'item avariado'}` : (st === 'RUIM' ? 'Ruim' : st === 'REGULAR' ? 'Regular' : 'OK'));
-            if (!A.parts.includes(piece)) A.parts.push(piece);
-          }
-        }
-        for (const x of B.comps) {
-          const A = agg.get(x.h); const ref = rzColTxt(x.c) + r;
-          if (numeric) S.setNum(ref, A.qty > 0 ? A.qty : '');
-          else S.setText(ref, A.parts.length ? A.parts.join(' / ') : (A.good && writesOk ? 'OK' : ''));
-          const c = S.cell(ref, true); const cur = ST.rgbOf(c.getAttribute('s'));
-          if (A.rgb || (cur && STATUS_RGB.has(cur))) c.setAttribute('s', String(ST.withFill(c.getAttribute('s'), A.rgb)));
-        }
-      }
-    }
-
-    // Fórmulas: atualiza o valor guardado (Excel também recalcula ao abrir)
-    for (const f of Array.from(doc.getElementsByTagName('f'))) {
-      const c = f.parentNode; let v = c.getElementsByTagName('v')[0];
-      const m = /^\s*SUM\s*\(/i.test(f.textContent) ? f.textContent.match(/[A-Z]+\d+:[A-Z]+\d+/g) : null;
-      if (!m) { if (v) c.removeChild(v); continue; }
-      let sum = 0;
-      for (const rg of m) {
-        const [a, b] = rg.split(':'); const [c1, r1] = rzSplit(a), [c2, r2] = rzSplit(b);
-        for (let rr = r1; rr <= r2; rr++) for (let cc = c1; cc <= c2; cc++) { const ref = rzColTxt(cc) + rr; if (S.isNum(ref)) sum += +S.text(ref) || 0; }
-      }
-      if (!v) { v = doc.createElementNS(XNS, 'v'); c.appendChild(v); }
-      v.textContent = String(sum);
-    }
-    putTxt(path, rzSer(doc));
-    stats.sheets++;
-  }
-  // Recalcular ao abrir no Excel
-  const calc = wbDoc.getElementsByTagName('calcPr')[0];
-  if (calc) { calc.setAttribute('fullCalcOnLoad', '1'); putTxt('xl/workbook.xml', rzSer(wbDoc)); }
-  putTxt('xl/styles.xml', rzSer(stDoc));
-  const blob = rzWriteZip(entries);
+  prog('Montando o arquivo…');
+  const files = [];
+  const overrides = sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`).join('');
+  files.push(['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${overrides}</Types>`]);
+  files.push(['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
+  const sheetEls = sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('');
+  const titles = sheets.map((s, i) => s.printTitles ? `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xmlEsc(s.name).replace(/'/g, "''")}'!$1:$6</definedName>` : '').join('');
+  files.push(['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheetEls}</sheets>${titles ? `<definedNames>${titles}</definedNames>` : ''}<calcPr calcId="191029"/></workbook>`]);
+  files.push(['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+  files.push(['xl/styles.xml', XLSX_STYLES]);
+  files.push([`xl/media/logo1.${logos[0].ext}`, logos[0].bytes]);
+  files.push([`xl/media/logo2.${logos[1].ext}`, logos[1].bytes]);
+  sheets.forEach((s, i) => {
+    files.push([`xl/worksheets/sheet${i + 1}.xml`, s.S.xml({ drawing: true })]);
+    files.push([`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${i + 1}.xml"/></Relationships>`]);
+    files.push([`xl/drawings/drawing${i + 1}.xml`, logosDrawing(s.widths, logos)]);
+    files.push([`xl/drawings/_rels/drawing${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo1.${logos[0].ext}"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo2.${logos[1].ext}"/></Relationships>`]);
+  });
+  const blob = zipStore(files);
   const d = new Date();
   const name = `Resumo Geral - ${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}.xlsx`;
-  return { blob, name, stats };
+  return { blob, name, stats: { sheets: sheets.length, rows: totalRows, inspected: totalInspected } };
 }
 
 function xlsxDone(blob, name, stats) {
-  const url = URL.createObjectURL(blob);
-  const file = new File([blob], name, { type: blob.type });
-  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-  const kb = Math.round(blob.size / 1024);
-  const miss = stats.missing.length ? `<p class="muted" style="margin:0 0 10px;font-size:13px">Sem correspondência no app (mantidas como estavam): ${esc(stats.missing.join(', '))}</p>` : '';
-  const box = showPdfBox(`<b style="font-size:17px">Planilha pronta ✓</b>
-    <p class="muted" style="margin:6px 0 12px">${stats.sheets} abas · ${stats.rows} defensas · ${stats.inspected} inspecionadas · ${kb} KB</p>${miss}
-    ${canShare ? '<button class="btn full" id="xlShare">Compartilhar / Salvar em Arquivos</button>' : ''}
-    <button class="btn ${canShare ? 'secondary' : ''} full" style="margin-top:8px" id="xlDl">Baixar</button>
-    <button class="btn secondary full" style="margin-top:8px" id="xlClose">Fechar</button>`);
-  const $ = id => box.querySelector('#' + id);
-  if (canShare) $('xlShare').onclick = async () => {
-    try { await navigator.share({ files: [file], title: name }); }
-    catch (e) { if (e && e.name !== 'AbortError') alert('Não foi possível compartilhar: ' + (e.message || e)); }
-  };
-  $('xlDl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  $('xlClose').onclick = () => { closePdfBox(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  showFileReady({
+    prefix: 'xl', title: 'Planilha pronta ✓',
+    summary: `${stats.sheets} abas · ${stats.rows} defensas · ${stats.inspected} inspecionadas · ${Math.round(blob.size / 1024)} KB`,
+    files: [new File([blob], name, { type: blob.type })]
+  });
 }
 async function runResumoXlsx() {
-  showPdfBox('<b>Gerando planilha…</b><p class="muted" id="xlProg" style="margin:8px 0 0">Preparando…</p>');
+  showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Gerando planilha…</b><p class="muted" id="xlProg" style="margin:8px 0 0">Preparando…</p>');
   try {
     const { blob, name, stats } = await buildResumoXlsx(t => { const e = document.getElementById('xlProg'); if (e) e.textContent = t; });
     xlsxDone(blob, name, stats);
@@ -2369,7 +2489,7 @@ async function exportPage() {
     </div>
     <div class="card">
       <h2>Planilha resumo (Excel)</h2>
-      <p class="muted export-help">Gera a planilha “Resumo Geral” no mesmo modelo, com todas as abas preenchidas pelas inspeções do app: condição de cada defensa, situação dos componentes, contrato e período.</p>
+      <p class="muted export-help">Gera a planilha “Resumo Geral” em A4 retrato: uma aba por setor com condição, data de inspeção e componentes de cada defensa, soma dos materiais por setor e uma aba “Resumo” com a legenda e os totais.</p>
       <button class="btn full" data-a="xlsxresumo">Gerar planilha resumo</button>
     </div>`;
 }
@@ -2725,36 +2845,36 @@ function showPdfBox(html) {
   return b;
 }
 const closePdfBox = () => { const b = document.getElementById('pdfBox'); if (b) b.remove(); };
-let lastPdfUrl = null;
 
-function pdfDone(blob, name, nPages) {
-  if (lastPdfUrl) { try { URL.revokeObjectURL(lastPdfUrl); } catch (_) {} }
-  const url = lastPdfUrl = URL.createObjectURL(blob);
-  const file = new File([blob], name, { type: 'application/pdf' });
-  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-  const mb = (blob.size / 1048576).toFixed(1);
-  const box = showPdfBox(`<b style="font-size:17px">PDF pronto ✓</b>
-    <p class="muted" style="margin:6px 0 12px">${nPages} folha${nPages > 1 ? 's' : ''} A4 paisagem · ${mb} MB</p>
-    ${canShare ? '<button class="btn full" id="pdfShare">Compartilhar / Salvar em Arquivos</button>' : ''}
-    <button class="btn ${canShare ? 'secondary' : ''} full" style="margin-top:8px" id="pdfOpen">Abrir PDF</button>
-    <button class="btn secondary full" style="margin-top:8px" id="pdfDl">Baixar</button>
-    <button class="btn secondary full" style="margin-top:8px" id="pdfClose">Fechar</button>`);
-  const $ = id => box.querySelector('#' + id);
-  if (canShare) $('pdfShare').onclick = async () => {
-    try { await navigator.share({ files: [file], title: name }); }
+/* Tela "arquivo pronto": compartilhar, abrir (opcional), baixar e fechar.
+   files: alternativas do mesmo conteúdo; compartilha a primeira que o aparelho aceitar e baixa a primeira. */
+function showFileReady({ prefix, title, summary, note = '', files, canOpen = false }) {
+  const main = files[0];
+  const url = URL.createObjectURL(main);
+  const shareable = files.find(f => navigator.canShare && navigator.canShare({ files: [f] }));
+  const box = showPdfBox(`<b style="font-size:17px">${title}</b>
+    <p class="muted" style="margin:6px 0 12px">${summary}</p>${note ? `<p class="muted" style="margin:0 0 12px;font-size:13px">${note}</p>` : ''}
+    ${shareable ? `<button class="btn full" id="${prefix}Share">Compartilhar / Salvar em Arquivos</button>` : ''}
+    ${canOpen ? `<button class="btn ${shareable ? 'secondary' : ''} full" style="margin-top:8px" id="${prefix}Open">Abrir</button>` : ''}
+    <button class="btn ${shareable || canOpen ? 'secondary' : ''} full" style="margin-top:8px" id="${prefix}Dl">Baixar</button>
+    <button class="btn secondary full" style="margin-top:8px" id="${prefix}Close">Fechar</button>`);
+  const $ = id => box.querySelector('#' + prefix + id);
+  const openLink = attrs => { const a = document.createElement('a'); a.href = url; Object.assign(a, attrs); document.body.appendChild(a); a.click(); a.remove(); };
+  if (shareable) $('Share').onclick = async () => {
+    try { await navigator.share({ files: [shareable], title: shareable.name }); }
     catch (e) { if (e && e.name !== 'AbortError') alert('Não foi possível compartilhar: ' + (e.message || e)); }
   };
-  $('pdfOpen').onclick = () => {
-    const a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    document.body.appendChild(a); a.click(); a.remove();
-  };
-  $('pdfDl').onclick = () => {
-    const a = document.createElement('a');
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-  };
-  $('pdfClose').onclick = closePdfBox;
+  if (canOpen) $('Open').onclick = () => openLink({ target: '_blank', rel: 'noopener' });
+  $('Dl').onclick = () => openLink({ download: main.name });
+  $('Close').onclick = () => { closePdfBox(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+}
+
+function pdfDone(blob, name, nPages) {
+  showFileReady({
+    prefix: 'pdf', title: 'PDF pronto ✓', canOpen: true,
+    summary: `${nPages} folha${nPages > 1 ? 's' : ''} A4 paisagem · ${(blob.size / 1048576).toFixed(1)} MB`,
+    files: [new File([blob], name, { type: 'application/pdf' })]
+  });
 }
 
 /* Uma linha da tabela de materiais do PDF. */
@@ -2774,7 +2894,7 @@ function pdfMaterialRow(si, v, m) {
 }
 
 async function buildPrint(jobs) {
-  showPdfBox('<b>Gerando PDF…</b><p class="muted" id="pdfProg" style="margin:8px 0 0">Preparando…</p>');
+  showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Gerando PDF…</b><p class="muted" id="pdfProg" style="margin:8px 0 0">Preparando…</p>');
   const setProg = t => { const e = document.getElementById('pdfProg'); if (e) e.textContent = t; };
   try {
     const logo1 = trimWhite(await loadImg(LOGO1_SRC || await asset('logoCopabo')));
@@ -2875,6 +2995,190 @@ async function pdfToImage(file) {
   canvas.height = viewport.height;
   await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
   return canvas.toDataURL('image/png');
+}
+
+/* ===================== COMPARTILHAR INSPEÇÕES =====================
+   Gera um arquivo com as inspeções de uma defensa ou de um setor inteiro (fotos incluídas),
+   para outro inspetor importar no aparelho dele e continuar o trabalho de onde parou. */
+const SHARE_APP = 'copabo-defensas';
+const SHARE_VERSION = 1;
+const SECTOR_PRESET_NOTE = 'Materiais não avaliados por falta de defensa';
+
+const isImageData = x => typeof x === 'string' && /^data:image\/(png|jpe?g|webp);base64,/i.test(x);
+const cleanFileName = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+function recordHasContent(v) {
+  if (!v) return false;
+  return v.condition !== 'Selecionar' || countPhotos(v) > 0 || !!String(v.notes || '').trim() ||
+    Object.values(v.parts || {}).some(Boolean) || Object.values(v.partNotes || {}).some(Boolean) || Object.values(v.partQty || {}).some(x => !isBlank(x));
+}
+
+async function buildSharePackage(si, ids) {
+  await flushPendingSave();
+  const custom = (settings.customSectors || []).find(c => c.key === D[si][1] && c.name === D[si][0]) || null;
+  const ownDiagram = custom && !custom.diagramRef ? await get('settings', 'diagram_' + custom.key) : null;
+  const defensas = [];
+  for (const id of ids) {
+    const rec = await get('records', key(si, id));
+    defensas.push({ id, record: rec ? normalizeRecord(JSON.parse(JSON.stringify(rec))) : null });
+  }
+  return {
+    app: SHARE_APP, version: SHARE_VERSION, exportedAt: new Date().toISOString(),
+    from: settings.inspectorName || '',
+    sector: { name: D[si][0], original: si < D_ORIG.length ? D_ORIG[si] : null, key: D[si][1], custom, diagram: ownDiagram || null },
+    defensas
+  };
+}
+
+async function shareInspections(si, ids, label) {
+  showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Preparando arquivo…</b>');
+  try {
+    const pkg = await buildSharePackage(si, ids);
+    const filled = pkg.defensas.filter(d => recordHasContent(d.record)).length;
+    const text = JSON.stringify(pkg);
+    const base = `Inspecoes_${cleanFileName(D[si][0])}${ids.length === 1 ? '_' + cleanFileName(ids[0]) : ''}_${isoLocal(new Date())}`;
+    showFileReady({
+      prefix: 'sh', title: 'Arquivo de inspeções pronto ✓',
+      summary: `${esc(label)} · ${filled} de ${ids.length} defensa${ids.length > 1 ? 's' : ''} com dados · ${(text.length / 1048576).toFixed(1)} MB`,
+      note: 'Envie para o outro inspetor. No app dele: Início › Anexar Inspeções.',
+      // Alguns Android só compartilham arquivos .txt; o conteúdo é o mesmo.
+      files: [new File([text], base + '.json', { type: 'application/json' }), new File([text], base + '.txt', { type: 'text/plain' })]
+    });
+  } catch (err) {
+    closePdfBox();
+    alert('Não foi possível preparar o arquivo: ' + (err.message || err));
+  }
+}
+
+function parseSharePackage(text) {
+  let pkg;
+  try { pkg = JSON.parse(text); } catch (_) { throw new Error('O arquivo não é um arquivo de inspeções deste app.'); }
+  if (!pkg || pkg.app !== SHARE_APP || !pkg.sector || !Array.isArray(pkg.defensas)) throw new Error('O arquivo não é um arquivo de inspeções deste app.');
+  if (pkg.version > SHARE_VERSION) throw new Error('Este arquivo veio de uma versão mais nova do app. Atualize o app e tente de novo.');
+  return pkg;
+}
+
+/* Registro recebido: só campos conhecidos e imagens válidas. */
+function sanitizeIncomingRecord(raw) {
+  const v = normalizeRecord(JSON.parse(JSON.stringify(raw || {})));
+  for (const field of ['photos', 'photoBase']) v[field] = (v[field] || []).slice(0, L.length).map(x => isImageData(x) ? x : null);
+  v.photoMeta = (v.photoMeta || []).slice(0, L.length).map(x => (x && typeof x === 'object') ? x : null);
+  v.photoShapes = (v.photoShapes || []).slice(0, L.length).map(x => Array.isArray(x) ? x : null);
+  return v;
+}
+
+/* Encontra o setor do arquivo neste aparelho (cria o setor personalizado se ainda não existir). */
+async function resolveIncomingSector(sec) {
+  if (sec.original) {
+    const si = D_ORIG.indexOf(sec.original);
+    if (si < 0) throw new Error(`O setor "${sec.name}" não existe neste aparelho.`);
+    return si;
+  }
+  let si = D.findIndex(s => s[1] === sec.key);
+  if (si >= 0) return si;
+  const cs = sec.custom;
+  if (!cs || !cs.key || !cs.name || !Array.isArray(cs.materials)) throw new Error('O arquivo não traz os dados do setor personalizado.');
+  const name = D.some(s => s[0].toLowerCase() === String(cs.name).toLowerCase()) ? `${cs.name} (recebido)` : String(cs.name);
+  settings.customSectors = settings.customSectors || [];
+  settings.customSectors.push({ ...cs, name, defensas: (cs.defensas || []).map(String) });
+  await put('settings', 'customSectors', settings.customSectors);
+  if (isImageData(sec.diagram)) await put('settings', 'diagram_' + cs.key, sec.diagram);
+  applyCustomSectors();
+  si = D.findIndex(s => s[1] === cs.key);
+  if (si < 0) throw new Error('Não foi possível criar o setor recebido.');
+  return si;
+}
+
+/* Garante que a defensa apareça na lista do setor. */
+async function ensureDefensaListed(si, id) {
+  if (list(si).some(x => x[0] === id)) return;
+  if ((settings.removed?.[si] || []).includes(id)) {
+    settings.removed[si] = settings.removed[si].filter(x => x !== id);
+    await put('settings', 'removed', settings.removed);
+  }
+  if (list(si).some(x => x[0] === id)) return;
+  settings.extra = settings.extra || {};
+  settings.extra[si] = [...(settings.extra[si] || []), id];
+  await put('settings', 'extra', settings.extra);
+}
+
+function askConflictChoice(count, total) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-backdrop';
+    ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="max-width:380px">
+      <h2 style="margin-top:0">Defensas já preenchidas</h2>
+      <p>${count} das ${total} defensas do arquivo já têm dados neste aparelho. O que fazer com elas?</p>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        <button type="button" class="btn full" data-choice="replace">Usar as recebidas</button>
+        <button type="button" class="btn secondary full" data-choice="keep">Manter as deste aparelho</button>
+        <button type="button" class="btn secondary full" data-choice="cancel">Cancelar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-choice]').forEach(b => b.onclick = () => { ov.remove(); resolve(b.dataset.choice); });
+  });
+}
+
+async function importInspections(file) {
+  if (!file) return;
+  try {
+    const pkg = parseSharePackage(await file.text());
+    await flushPendingSave();
+    const si = await resolveIncomingSector(pkg.sector);
+    const items = pkg.defensas.filter(d => d && typeof d.id === 'string' && d.id.trim()).map(d => ({ id: d.id.trim(), record: d.record ? sanitizeIncomingRecord(d.record) : null }));
+    const withData = items.filter(d => recordHasContent(d.record));
+    const conflicts = [];
+    for (const d of withData) if (recordHasContent(await get('records', key(si, d.id)))) conflicts.push(d.id);
+    let choice = 'replace';
+    if (conflicts.length) choice = await askConflictChoice(conflicts.length, withData.length);
+    if (choice === 'cancel') return;
+    let written = 0;
+    for (const d of items) {
+      await ensureDefensaListed(si, d.id);
+      if (!recordHasContent(d.record)) continue;
+      if (choice === 'keep' && conflicts.includes(d.id)) continue;
+      await put('records', key(si, d.id), d.record);
+      written++;
+    }
+    const who = pkg.from ? ` de ${pkg.from}` : '';
+    alert(`Inspeções recebidas${who}: ${written} defensa${written === 1 ? '' : 's'} importada${written === 1 ? '' : 's'} em "${D[si][0]}".`);
+    sector(si);
+  } catch (err) {
+    alert('Não foi possível importar: ' + (err.message || err));
+  }
+}
+
+/* ===================== PRÉ-DEFINIÇÕES DA FICHA ===================== */
+const PRESETS = {
+  'BOA': { condition: 'BOA', part: 'BOM' },
+  'REGULAR': { condition: 'REGULAR', part: 'REGULAR' },
+  'SEM DEFENSA': { condition: 'SEM DEFENSA', part: '', notes: SECTOR_PRESET_NOTE }
+};
+
+async function applyPreset(name) {
+  const preset = PRESETS[name];
+  const v = current.v;
+  if (!preset || !v) return;
+  const mats = materialsOf(current.si, v);
+  const evaluated = mats.some(m => materialField(v, 'parts', m));
+  const replacesNotes = preset.notes && String(v.notes || '').trim() && v.notes !== preset.notes;
+  if ((evaluated || replacesNotes) && !confirm('Isto substitui a condição e a avaliação dos materiais desta defensa' + (replacesNotes ? ' e a observação geral' : '') + '. Continuar?')) return;
+  v.condition = preset.condition;
+  v.criticality = CRIT_AUTO[preset.condition];
+  for (const m of mats) {
+    v.parts[materialKey(m)] = preset.part;
+    delete v.parts[legacyMaterialKey(m)]; // a chave antiga não pode sobrepor o valor novo
+  }
+  if (preset.notes) v.notes = preset.notes;
+  else if (v.notes === SECTOR_PRESET_NOTE) v.notes = ''; // tira o texto automático do "Sem defensa"; texto do inspetor fica
+  await saveCurrentNow();
+  // Atualiza a tela no lugar, sem voltar ao topo.
+  for (const m of mats) { const sel = app.querySelector(`[data-part="${CSS.escape(materialKey(m))}"]`); if (sel) sel.value = preset.part; }
+  const condEl = document.getElementById('condition'); if (condEl) condEl.value = preset.condition;
+  const crit = document.getElementById('critAuto'); if (crit) crit.innerHTML = 'Criticidade (automática): <b>' + esc(CRIT_AUTO[preset.condition]) + '</b>';
+  const notesEl = document.getElementById('notes'); if (notesEl) notesEl.value = v.notes || '';
+  app.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === name));
 }
 
 /* ===================== AÇÕES DOS BOTÕES (data-a) =====================
@@ -3056,12 +3360,21 @@ const ACTIONS = {
   },
   delphoto: async b => {
     const j = +b.dataset.j;
-    current.v.photos[j] = null;
-    current.v.photoMeta[j] = null;
+    for (const field of ['photos', 'photoMeta', 'photoBase', 'photoShapes']) current.v[field][j] = null;
     await saveCurrentNow();
     paintDef();
   },
   pal: b => openPalette(b, b.dataset.j),
+  editphoto: async b => {
+    const j = +b.dataset.j;
+    const img = await loadImg(current.v.photoBase[j]);
+    if (!img) return alert('Não foi possível abrir a foto para edição.');
+    openEditor(img, { stampBaked: true }, j, current.v.photoShapes[j] || []);
+  },
+  preset: b => applyPreset(b.dataset.preset),
+  sharedef: async () => { await saveCurrent(); shareInspections(current.si, [current.id], `Defensa ${current.id}`); },
+  sharesector: b => { const si = Number(b.dataset.si); shareInspections(si, list(si).map(x => x[0]), `Setor ${D[si][0]}`); },
+  importfile: () => document.getElementById('importFile')?.click(),
   reset: async () => {
     if (!confirm('Limpar fotos, condição, observações, quantidades e cores desta defensa? Os materiais cadastrados serão mantidos.')) return;
     current.v = blankKeepingMaterialSetup(current.v);
@@ -3099,6 +3412,11 @@ app.addEventListener('pointerdown', e => {
 }, true);
 app.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'importFile') {
+    const f = t.files && t.files[0];
+    t.value = '';
+    return importInspections(f);
+  }
   if (t.dataset.photo !== undefined) {
     photoCapture(+t.dataset.photo, t.files[0], t.dataset.photoMode || 'portrait');
     t.value = '';
@@ -3523,6 +3841,24 @@ openDB().catch(() => { noDB = true; }).then(async () => {
 }).catch(e => {
   app.innerHTML = 'Não foi possível abrir o armazenamento local deste navegador.';
 });
+
+/* O selo "Conectado/Offline" do cabeçalho acompanha a conexão sem precisar trocar de tela. */
+function refreshConnectionBadge() {
+  const badge = document.querySelector('.head-status');
+  if (!badge) return;
+  const label = navigator.onLine ? 'Conectado' : 'Offline';
+  badge.classList.toggle('is-on', navigator.onLine);
+  badge.classList.toggle('is-off', !navigator.onLine);
+  badge.title = label;
+  badge.querySelector('span').textContent = label;
+}
+window.addEventListener('online', refreshConnectionBadge);
+window.addEventListener('offline', refreshConnectionBadge);
+
+/* Vibração curtíssima ao tocar um botão (onde o aparelho permite): confirma o toque com luva ou sob sol. */
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && navigator.vibrate && e.target.closest('.btn,#camShot')) { try { navigator.vibrate(8); } catch (_) {} }
+}, { passive: true });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js?v=40').then(reg => {
