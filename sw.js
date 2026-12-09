@@ -3,7 +3,7 @@
    - index.html: busca na internet primeiro (pega atualizações); sem internet, usa a cópia guardada.
    - assets/ (logos, diagramas, modelo da planilha): usa a cópia guardada; se não houver, baixa e guarda.
    Ao publicar uma versão nova, aumente VERSION (e o ?v= do registro no index.html). */
-const VERSION = 'v39';
+const VERSION = 'v41';
 const CACHE = 'copabo-defensas-' + VERSION;
 const REQUIRED = [
   './',
@@ -22,7 +22,18 @@ const REQUIRED = [
   './assets/diagrama-padrao.png'
 ];
 // Arquivos que podem existir no repositório (ícones, manifesto). Se faltarem, a instalação segue normalmente.
-const OPTIONAL = ['./manifest.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const OPTIONAL = [
+  './manifest.webmanifest',
+  './manifest.json',
+  './icons/favicon-32.png',
+  './icons/apple-touch-icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-1024.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
+  './icons/icon-maskable-1024.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
