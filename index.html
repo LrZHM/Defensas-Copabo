@@ -209,6 +209,34 @@ body.has-to-bottom.editing-field #toTop,body.has-to-bottom.editing-field #toBott
 /* Celular e tablet (toque ou tela até 1180 px): só os ícones flutuantes ↑ ↓, sem os botões de texto */
 @media (hover:none) and (pointer:coarse), (max-width:1180px){.nav-text-btn{display:none!important}}
 /* Botões do fim da ficha da defensa: 2 por linha, mesma largura e altura */
+/* Painel de defensas inspecionadas (tela inicial) */
+.insp-panel h2{margin:0 0 6px}
+.insp-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.insp-big b{font-size:30px;line-height:1.1;color:var(--navy)}
+.insp-big span{color:var(--muted)}
+.insp-pct{margin-left:auto;font-weight:800;font-size:18px;color:var(--green)}
+.insp-bar{height:12px;background:#e3eaef;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.insp-bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#16a36a);border-radius:99px;transition:width var(--t-mid,160ms) ease-out}
+.insp-opt{margin-top:12px}
+.insp-panel details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.insp-panel summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--blue)}
+.insp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid #eef2f4;font-size:14px}
+.insp-row .insp-bar{grid-column:1/-1;height:6px;margin:2px 0 0}
+.insp-row b{font-weight:600;overflow-wrap:anywhere}
+.insp-row span{color:var(--muted);white-space:nowrap}
+.insp-row.done span{color:var(--green);font-weight:700}
+/* Ficha: marca de relatório concluído */
+.inspected-card{border-left:4px solid var(--line)}
+.inspected-card.on{border-left-color:var(--green);background:#f3fbf6}
+.inspected-toggle{display:flex!important;gap:12px;align-items:center;margin:0!important;color:var(--ink)!important;cursor:pointer;min-height:44px}
+.inspected-toggle small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+/* Tela de revisão das defensas já preenchidas */
+.rev-sec{margin:14px 0 4px;font-size:16px;color:var(--navy)}
+.rev-item{display:flex!important;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0!important;color:var(--ink)!important;cursor:pointer;min-height:52px}
+.rev-item small{display:block;color:var(--muted);font-size:13px}
+.rev-item small.miss{color:var(--amber)}
+.rev-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.rev-confirm{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));margin-top:14px;box-shadow:0 6px 18px rgba(8,121,168,.35)}
 .def-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
 .def-actions .btn{width:100%;min-width:0;white-space:normal;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center}
 @media(max-width:520px){.def-actions .btn{font-size:14px;padding:10px 8px}}
@@ -653,7 +681,7 @@ const openDB = () => new Promise((resolve, reject) => {
 });
 
 /* Resumo exibido na lista do setor. */
-const recordSummary = v => ({ condition: normalizeCondition(v && v.condition), photos: countPhotos(v || {}) });
+const recordSummary = v => ({ condition: normalizeCondition(v && v.condition), photos: countPhotos(v || {}), inspected: !!(v && v.inspected) });
 
 /* Leitura nunca trava a tela: em caso de erro do IndexedDB devolve undefined (e registra no console). */
 const get = (store, key) => new Promise(resolve => {
@@ -945,10 +973,151 @@ function home() {
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
       <button class="btn secondary full" style="margin-top:8px" data-a="importfile">Anexar Inspeções</button>
       <input class="hidden" type="file" id="importFile" accept=".json,.txt,application/json,text/plain">
-      <button class="btn secondary full" style="margin-top:8px" data-a="settings">Configurações e materiais</button>
+      <button class="btn secondary full" style="margin-top:8px" data-a="settings">Configurações</button>
     </div>
+    <div class="card insp-panel" id="inspPanel"><h2>Defensas inspecionadas</h2><p class="muted" style="margin:0">Carregando…</p></div>
     <p class="muted" style="text-align:center">${total} defensas cadastradas</p>
     <div class="foot">Feito por: Lorenzo Hayama Marchetti</div>`;
+  fillInspectionPanel();
+}
+
+/* ===================== DEFENSAS INSPECIONADAS =====================
+   Uma defensa conta como inspecionada quando o relatório dela foi concluído:
+   - automaticamente, ao sair da ficha com tudo preenchido (data, condição, 3 fotos e materiais avaliados);
+   - pela tela "Revisar defensas inspecionadas" (botão no painel da tela inicial);
+   - ou pela caixa "Relatório concluído" na própria ficha.
+   O painel lê só os resumos (sem carregar fotos), então abre rápido mesmo com centenas de defensas. */
+async function inspectedFlags(si, ids) {
+  const keys = ids.map(id => key(si, id));
+  const sums = await getMany('summaries', keys);
+  const out = [];
+  for (let i = 0; i < keys.length; i++) {
+    let sm = sums[i];
+    if (!sm || typeof sm.inspected !== 'boolean') { // resumo antigo: recalcula uma vez
+      const rec = await get('records', keys[i]);
+      if (!rec) { out.push(false); continue; }
+      sm = recordSummary(rec);
+      await put('summaries', keys[i], sm);
+    }
+    out.push(!!sm.inspected);
+  }
+  return out;
+}
+async function inspectionStats() {
+  const rows = [];
+  for (const si of sectorDisplayOrder()) {
+    const ids = list(si).map(x => x[0]);
+    const flags = await inspectedFlags(si, ids);
+    rows.push({ si, name: D[si][0], total: ids.length, done: flags.filter(Boolean).length });
+  }
+  return { rows, total: rows.reduce((a, r) => a + r.total, 0), done: rows.reduce((a, r) => a + r.done, 0) };
+}
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+async function fillInspectionPanel() {
+  const el = document.getElementById('inspPanel');
+  if (!el) return;
+  const st = await inspectionStats();
+  if (!el.isConnected) return;
+  const wasOpen = !!el.querySelector('details[open]');
+  el.innerHTML = `<h2>Defensas inspecionadas</h2>
+    <div class="insp-big"><b>${st.done}</b><span>de ${st.total} defensas</span><span class="insp-pct">${st.done && !pct(st.done, st.total) ? '<1' : pct(st.done, st.total)}%</span></div>
+    <div class="insp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${st.total}" aria-valuenow="${st.done}" aria-label="Defensas inspecionadas"><span style="width:${pct(st.done, st.total)}%"></span></div>
+    <p class="muted" style="margin:2px 0 0">${st.total - st.done} pendente${st.total - st.done === 1 ? '' : 's'} · atualizado agora</p>
+    <button type="button" class="btn secondary full insp-opt" data-a="inspreview">Revisar defensas inspecionadas</button>
+    <details${wasOpen ? ' open' : ''}><summary>Ver por setor</summary>
+      ${st.rows.map(r => `<div class="insp-row ${r.total && r.done === r.total ? 'done' : ''}"><b>${esc(r.name)}</b><span>${r.done}/${r.total}${r.total && r.done === r.total ? ' ✓' : ''}</span><div class="insp-bar"><span style="width:${pct(r.done, r.total)}%"></span></div></div>`).join('')}
+    </details>`;
+}
+/* "Tempo real": ao voltar para o app, o painel é refeito com os dados atuais. */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fillInspectionPanel(); });
+
+/* Impressão digital leve da ficha (sem as fotos): serve para saber se o inspetor mexeu nela nesta visita. */
+const recordFingerprint = v => JSON.stringify([v.condition, v.inspectionDate, v.notes, v.parts, v.partNotes, v.partQty, v.partStockQty,
+  v.partColors, v.extraMaterials, v.removedParts, v.noDiagram, v.noQuantity, (v.photos || []).map(x => x ? x.length : 0), (v.photoMeta || []).map(x => x && x.date)]);
+const onDefScreen = () => !!(current && current.v && app.querySelector('#inspectedChk'));
+
+function setInspected(v, on) {
+  v.inspected = !!on;
+  if (on) v.inspectedAt = new Date().toISOString(); else delete v.inspectedAt;
+}
+
+
+/* Ao sair da ficha (sem perguntar nada): completa → marca como inspecionada.
+   Incompleta → fica como está (o inspetor decide na ficha ou em "Revisar defensas inspecionadas"). */
+async function finishDefVisit() {
+  if (!onDefScreen()) return;
+  const { si, id, v } = current;
+  if (!v || current.manualInspect) return;                 // o inspetor já decidiu pela caixa nesta visita
+  if (recordFingerprint(v) === current.fingerprint) return; // nada mudou nesta visita
+  if (!recordHasContent(v)) return;
+  const missing = missingInfo(si, v);
+  if (!missing.length) {
+    if (!v.inspected) { setInspected(v, true); await saveCurrentNow(); }
+  }
+  current.fingerprint = recordFingerprint(v);
+}
+/* App indo para segundo plano com a ficha completa: já conta como inspecionada (sem perguntar). */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') finishDefVisit(); });
+
+/* Tela de revisão: o inspetor confirma quais das defensas já preenchidas contam como inspecionadas.
+   - Na primeira abertura desta versão aparece sozinha; as completas vêm marcadas.
+   - Depois, abre pelo botão "Revisar defensas inspecionadas" do painel; as marcações mostram o estado atual. */
+const INSPECTED_REVIEW_FLAG = 'inspectedReview_v1';
+async function inspectedReview({ fromMenu = false } = {}) {
+  ensureToTop(false); ensureToBottom(false);
+  app.innerHTML = header() + '<div class="card"><b><span class="spinner" aria-hidden="true"></span>Verificando as inspeções salvas…</b></div>';
+  const groups = [];
+  for (const si of sectorDisplayOrder()) {
+    const items = [];
+    for (const [id] of list(si)) {
+      const rec = await get('records', key(si, id));
+      if (!rec) continue;
+      const v = normalizeRecord(rec);
+      if (!recordHasContent(v)) { await put('summaries', key(si, id), recordSummary(v)); continue; }
+      const miss = missingInfo(si, v);
+      items.push({ id, miss, cond: v.condition, photos: countPhotos(v), on: fromMenu ? !!v.inspected : !miss.length });
+    }
+    if (items.length) groups.push({ si, items });
+  }
+  if (!groups.length) {
+    await put('settings', INSPECTED_REVIEW_FLAG, true);
+    if (fromMenu) alert('Nenhuma defensa preenchida ainda.');
+    return home();
+  }
+  const n = groups.reduce((a, g) => a + g.items.length, 0);
+  app.innerHTML = header() + `
+    ${fromMenu ? '<div class="topline"><button class="btn secondary" data-a="home">‹ Início</button></div>' : ''}
+    <h1>${fromMenu ? 'Revisar defensas inspecionadas' : 'Defensas já preenchidas'}</h1>
+    <p class="muted">${fromMenu
+      ? `Marque quais das ${n} defensas preenchidas contam como <b>inspecionadas</b>. Nas incompletas aparece o que falta.`
+      : `Esta versão tem um painel de defensas inspecionadas. Confirme quais das ${n} defensas que você já preencheu devem contar como <b>inspecionadas</b>. As completas já vêm marcadas; nas incompletas aparece o que falta. Você pode mudar depois pelo botão “Revisar defensas inspecionadas” na tela inicial.`}</p>
+    <div class="rev-tools"><button type="button" class="btn secondary" id="revAll">Marcar todas</button><button type="button" class="btn secondary" id="revNone">Desmarcar todas</button></div>
+    ${groups.map(g => `<h2 class="rev-sec">${esc(D[g.si][0])}</h2>` + g.items.map(it => `
+      <label class="rev-item"><input type="checkbox" class="rev-chk" data-si="${g.si}" data-id="${esc(it.id)}" ${it.on ? 'checked' : ''}>
+        <span style="min-width:0"><b>Defensa ${esc(it.id)}</b>
+        <small>${esc(it.cond === 'Selecionar' ? 'Sem condição' : it.cond)} · ${it.photos}/${L.length} fotos</small>
+        ${it.miss.length ? `<small class="miss">Falta: ${esc(it.miss.join(' · '))}</small>` : '<small style="color:var(--green)">Completa</small>'}</span>
+      </label>`).join('')).join('')}
+    <button type="button" class="btn full rev-confirm" id="revOk">Confirmar</button>`;
+  const chks = () => [...app.querySelectorAll('.rev-chk')];
+  const okBtn = document.getElementById('revOk');
+  const count = () => { okBtn.textContent = `Confirmar (${chks().filter(c => c.checked).length} de ${n} inspecionadas)`; };
+  count();
+  app.querySelectorAll('.rev-chk').forEach(c => c.onchange = count);
+  document.getElementById('revAll').onclick = () => { chks().forEach(c => c.checked = true); count(); };
+  document.getElementById('revNone').onclick = () => { chks().forEach(c => c.checked = false); count(); };
+  okBtn.onclick = async () => {
+    okBtn.disabled = true; okBtn.textContent = 'Salvando…';
+    for (const c of chks()) {
+      const k = key(+c.dataset.si, c.dataset.id);
+      const rec = await get('records', k);
+      if (!rec || !!rec.inspected === c.checked) continue; // só grava o que mudou
+      setInspected(rec, c.checked);
+      await put('records', k, rec);
+    }
+    await put('settings', INSPECTED_REVIEW_FLAG, true);
+    home();
+  };
 }
 
 function sectors() {
@@ -1180,6 +1349,8 @@ async function openDef(si, id) {
   if (typeof current.v.noQuantity !== 'boolean') current.v.noQuantity = !!(cs && cs.noQuantity);
   applyQtyDefault(si, current.v);
   if (isNew && cs && cs.noDiagramDefault) current.v.noDiagram = true;
+  current.fingerprint = recordFingerprint(current.v);
+  current.manualInspect = false;
   paintDef();
   requestAnimationFrame(() => { goTop(); setTimeout(goTop, 80); });
 }
@@ -1262,6 +1433,10 @@ function paintDef() {
       <p class="muted" id="critAuto" style="margin:8px 0 0">Criticidade (automática): <b>${esc(CRIT_AUTO[v.condition] || '—')}</b></p>
       <label>Observações gerais (máx. 220 caracteres)</label>
       <textarea id="notes" maxlength="220" placeholder="Descreva as condições encontradas (máx. 220 caracteres)">${esc(v.notes || '')}</textarea>
+    </div>
+    <div class="card inspected-card ${v.inspected ? 'on' : ''}">
+      <label class="inspected-toggle"><input type="checkbox" id="inspectedChk" ${v.inspected ? 'checked' : ''}>
+        <span><b>Relatório concluído</b><small>Conta como defensa inspecionada no painel da tela inicial.</small></span></label>
     </div>
     <div class="actions def-actions">
       <button class="btn" data-a="pdfone">PDF desta defensa</button>
@@ -2106,7 +2281,7 @@ function settingsPage() {
   const inspector = settings.inspectorName || '';
   const contract = settings.contractNumber || 'SPA/12.2025';
   app.innerHTML = header() +
-    `<div class="topline"><button class="btn secondary" data-a="home">‹ Início</button><h2>Configurações e materiais</h2></div>
+    `<div class="topline"><button class="btn secondary" data-a="home">‹ Início</button><h2>Configurações</h2></div>
     <p class="muted">Adicione os arquivos oficiais. Eles serão armazenados localmente neste aparelho e permanecem entre sessões.</p>
     <div class="card">
       <label>Contrato n°</label>
@@ -3507,6 +3682,7 @@ const ACTIONS = {
   add: () => addDefensa(current.si),
   remove: () => removeDefensa(current.si, current.id),
   xlsxresumo: () => runResumoXlsx(),
+  inspreview: () => inspectedReview({ fromMenu: true }),
   printall: async () => {
     const jobs = await collectBatchJobs();
     if (!jobs.length) return alert('Nenhuma inspeção atende ao filtro.');
@@ -3515,12 +3691,14 @@ const ACTIONS = {
   }
 };
 
+const LEAVE_DEF_ACTIONS = new Set(['sector', 'home', 'start', 'settings', 'export']);
 app.addEventListener('click', async e => {
   const btn = e.target.closest('[data-a]');
   if (!btn) return;
   const action = ACTIONS[btn.dataset.a];
   if (!action) return;
   if (pendingSaves.size) await flushPendingSave(); // nada digitado se perde ao trocar de tela
+  if (LEAVE_DEF_ACTIONS.has(btn.dataset.a)) await finishDefVisit();
   await action(btn, e);
 });
 
@@ -3576,6 +3754,12 @@ app.addEventListener('change', async e => {
   if (t.id === 'noDiagram' && current.v) {
     current.v.noDiagram = !!t.checked;
     await put('records', key(current.si, current.id), current.v);
+  }
+  if (t.id === 'inspectedChk' && current.v) {
+    setInspected(current.v, t.checked);
+    current.manualInspect = true;
+    t.closest('.inspected-card')?.classList.toggle('on', t.checked);
+    await saveCurrentNow();
   }
   if (t.id === 'noMaterialQty' && current.v) {
     current.v.noQuantity = !!t.checked;
@@ -4075,7 +4259,8 @@ openDB().catch(() => { noDB = true; }).then(async () => {
       if (typeof BERCO_INFO !== 'undefined' && BERCO_INFO[i]) BERCO_INFO[i].berco = settings.sectorRenames[k];
     }
   });
-  home();
+  if (await get('settings', INSPECTED_REVIEW_FLAG)) home();
+  else await inspectedReview();
 }).catch(e => {
   app.innerHTML = 'Não foi possível abrir o armazenamento local deste navegador.';
 });
