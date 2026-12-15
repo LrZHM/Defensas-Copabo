@@ -1,25 +1,21 @@
 /* Service worker do App de Inspeção de Defensas (Copabo Infra).
    Guarda o app e as imagens no aparelho para funcionar offline.
-   - index.html: busca na internet primeiro (pega atualizações); sem internet, usa a cópia guardada.
-   - assets/ (logos, diagramas, modelo da planilha): usa a cópia guardada; se não houver, baixa e guarda.
+   - index.html: busca na internet primeiro (pega atualizações). Sem internet, com erro do servidor ou com a
+     internet muito lenta (mais de NAV_TIMEOUT_MS), abre a cópia guardada e termina de baixar a nova em segundo plano.
+   - ícones e demais arquivos: usa a cópia guardada; se não houver, baixa e guarda. Um endereço com ?v= novo
+     (ex.: icons/icon-192.png?v=4) é buscado na internet, para ícone/manifesto atualizado não ficar preso na cópia
+     antiga; sem internet, serve a cópia guardada do mesmo arquivo.
+   - A instalação não falha inteira se um arquivo faltar: usa a cópia da versão anterior (se houver) e tenta de
+     novo na próxima abertura com internet.
    Ao publicar uma versão nova, aumente VERSION (e o ?v= do registro no index.html). */
-const VERSION = 'v41';
+const VERSION = 'v45';
 const CACHE = 'copabo-defensas-' + VERSION;
+const PREFIX = 'copabo-defensas-';
+const NAV_TIMEOUT_MS = 4000;
+const PAGE = './index.html';
 const REQUIRED = [
   './',
-  './index.html',
-  './assets/logo-copabo-infra.png',
-  './assets/logo-porto-de-santos.png',
-  './assets/modelo-resumo-geral.xlsx',
-  './assets/diagrama-alamoa-01-02.jpg',
-  './assets/diagrama-alamoa-03-04.png',
-  './assets/diagrama-alamoa-dolfin.png',
-  './assets/diagrama-pier-barcacas.png',
-  './assets/diagrama-armazem-12.png',
-  './assets/diagrama-armazens-34-35.png',
-  './assets/diagrama-ilha-barnabe-oeste.png',
-  './assets/diagrama-outerinho.png',
-  './assets/diagrama-padrao.png'
+  './index.html'
 ];
 // Arquivos que podem existir no repositório (ícones, manifesto). Se faltarem, a instalação segue normalmente.
 const OPTIONAL = [
@@ -35,11 +31,38 @@ const OPTIONAL = [
   './icons/icon-maskable-1024.png'
 ];
 
+// Resposta de erro (404...) não lida prende a conexão; com várias presas, os downloads seguintes ficam parados.
+const discard = res => { try { if (res.body) res.body.cancel().catch(() => {}); } catch (_) {} };
+
+// Cópia guardada por uma versão anterior deste app (ainda existe durante a instalação da nova).
+async function previousCopy(url) {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    const hit = await (await caches.open(name)).match(url);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+// Baixa um arquivo para o cache novo; se falhar, reaproveita a cópia da versão anterior. Devolve true se guardou.
+async function store(cache, url) {
+  try {
+    const res = await fetch(new Request(url, { cache: 'reload' }));
+    if (res.ok) { await cache.put(url, res); return true; }
+    discard(res);
+  } catch (_) {}
+  const old = await previousCopy(url);
+  if (old) { await cache.put(url, old); return true; }
+  return false;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(REQUIRED.map(u => new Request(u, { cache: 'reload' })));
-    await Promise.all(OPTIONAL.map(u => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    const got = await Promise.all(REQUIRED.map(u => store(cache, u)));
+    // Sem a página não há app offline: aí sim a instalação falha (e a versão anterior, se houver, continua valendo).
+    if (!got[REQUIRED.indexOf(PAGE)] && !got[REQUIRED.indexOf('./')]) throw new Error('index.html indisponível');
+    await Promise.all(OPTIONAL.map(u => store(cache, u)));
     await self.skipWaiting();
   })());
 });
@@ -48,11 +71,24 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     // Apaga só versões antigas DESTE app (outros apps no mesmo endereço github.io não são afetados).
     for (const name of await caches.keys()) {
-      if (name.startsWith('copabo-defensas-') && name !== CACHE) await caches.delete(name);
+      if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name);
     }
     await self.clients.claim();
   })());
 });
+
+// Completa o que faltou na instalação (arquivo ausente ou internet caída na hora). Uma vez por execução do SW.
+let toppedUp = false;
+async function topUp() {
+  if (toppedUp) return;
+  toppedUp = true;
+  const cache = await caches.open(CACHE);
+  for (const u of REQUIRED) {
+    if (!(await cache.match(u))) {
+      try { const res = await fetch(new Request(u, { cache: 'reload' })); if (res.ok) await cache.put(u, res); else discard(res); } catch (_) {}
+    }
+  }
+}
 
 self.addEventListener('fetch', event => {
   const req = event.request;
@@ -63,25 +99,47 @@ self.addEventListener('fetch', event => {
 
   const isPage = req.mode === 'navigate' || url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
   if (isPage) {
+    const cacheP = caches.open(CACHE);
+    const net = fetch(req, { cache: 'no-store' });
+    // Guarda a cópia sem segurar a resposta (a página começa a abrir enquanto baixa). Mesmo que a cópia antiga
+    // seja servida antes, a versão nova termina de baixar e fica para a próxima abertura.
+    const stored = net.then(async fresh => {
+      if (!fresh.ok) return false;
+      const copy = fresh.clone();
+      await (await cacheP).put(PAGE, copy);
+      return true;
+    });
+    event.waitUntil(stored.then(ok => ok && topUp()).catch(() => {}));
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
+      const cache = await cacheP;
+      const saved = (await cache.match(PAGE)) || (await cache.match('./'));
+      if (!saved) return net.catch(() => Response.error()); // primeira visita: só a internet
+      let timer;
+      const slow = new Promise(r => { timer = setTimeout(() => r(null), NAV_TIMEOUT_MS); });
       try {
-        const fresh = await fetch(req, { cache: 'no-store' });
-        if (fresh.ok) cache.put('./index.html', fresh.clone());
-        return fresh;
+        const res = await Promise.race([net, slow]);
+        if (res && (res.ok || res.type === 'opaqueredirect')) return res;
+        return saved; // internet lenta demais ou erro do servidor (404/5xx durante publicação): usa a cópia
       } catch (_) {
-        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
-      }
+        return saved; // sem internet
+      } finally { clearTimeout(timer); }
     })());
     return;
   }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const hit = await cache.match(req);
     if (hit) return hit;
-    const fresh = await fetch(req);
-    if (fresh.ok) cache.put(req, fresh.clone());
-    return fresh;
+    try {
+      const fresh = await fetch(req);
+      if (fresh.ok) { event.waitUntil(cache.put(req, fresh.clone())); return fresh; }
+      return (await cache.match(req, { ignoreSearch: true })) || fresh;
+    } catch (err) {
+      // Offline: mesmo arquivo com outro ?v= (ex.: icons/icon-192.png?v=3 guardado como icons/icon-192.png).
+      const loose = await cache.match(req, { ignoreSearch: true });
+      if (loose) return loose;
+      throw err;
+    }
   })());
 });
