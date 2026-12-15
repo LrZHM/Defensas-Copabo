@@ -747,8 +747,31 @@ const txDone = (t, resolve, reject) => {
   t.onerror = t.onabort = () => reject(t.error || new DOMException('Gravação cancelada pelo navegador', 'AbortError'));
 };
 
-/* Resumo exibido na lista do setor. */
-const recordSummary = v => ({ condition: normalizeCondition(v && v.condition), photos: countPhotos(v || {}), inspected: !!(v && v.inspected) });
+/* Resumo exibido na lista do setor. Com a chave, guarda também o que falta na defensa ("review"), para a tela
+   "Revisar defensas inspecionadas" não precisar ler as fotos de todas as inspeções. */
+const recordSummary = (v, k) => {
+  const out = { condition: normalizeCondition(v && v.condition), photos: countPhotos(v || {}), inspected: !!(v && v.inspected) };
+  const si = k == null ? NaN : Number(String(k).split('|')[0]);
+  if (v && Number.isInteger(si) && D[si]) {
+    try {
+      const n = normalizeRecord(v);
+      out.review = { sig: materialsSignature(si), has: recordHasContent(n), miss: missingInfo(si, n) };
+    } catch (_) { /* sem "review": a tela de revisão lê a inspeção inteira, como antes */ }
+  }
+  return out;
+};
+/* Identifica a lista de materiais do modelo do setor: se ela mudar (app atualizado), o "review" guardado é refeito. */
+const materialsSignatureCache = new Map();
+function materialsSignature(si) {
+  const mk = D[si] && D[si][1];
+  if (!materialsSignatureCache.has(mk)) {
+    const names = (M[mk]?.i || []).map(p => p[1]).join('\u0001');
+    let h = 0;
+    for (let i = 0; i < names.length; i++) h = (h * 31 + names.charCodeAt(i)) | 0;
+    materialsSignatureCache.set(mk, `${mk}:${(M[mk]?.i || []).length}:${h}`);
+  }
+  return materialsSignatureCache.get(mk);
+}
 
 /* Leitura estrita: erro vira exceção (nunca "não existe"). Usada onde "vazio" levaria a apagar ou mover dados. */
 const readReq = (store, make) => withDB(() => new Promise((resolve, reject) => {
@@ -769,14 +792,14 @@ const put = (store, key, val) => new Promise((resolve, reject) => {
   const withSummary = store === 'records';
   if (!db) {
     mem[store].set(key, val);
-    if (withSummary) mem.summaries.set(key, recordSummary(val));
+    if (withSummary) mem.summaries.set(key, recordSummary(val, key));
     return resolve();
   }
   withDB(() => new Promise((res, rej) => {
     const t = db.transaction(withSummary ? ['records', 'summaries'] : store, 'readwrite');
     txDone(t, res, rej);
     t.objectStore(store).put(val, key);
-    if (withSummary) t.objectStore('summaries').put(recordSummary(val), key);
+    if (withSummary) t.objectStore('summaries').put(recordSummary(val, key), key);
   })).then(resolve, reject);
 });
 
@@ -784,14 +807,14 @@ const put = (store, key, val) => new Promise((resolve, reject) => {
 const putRecords = entries => new Promise((resolve, reject) => {
   if (!entries.length) return resolve();
   if (!db) {
-    for (const [k, v] of entries) { mem.records.set(k, v); mem.summaries.set(k, recordSummary(v)); }
+    for (const [k, v] of entries) { mem.records.set(k, v); mem.summaries.set(k, recordSummary(v, k)); }
     return resolve();
   }
   withDB(() => new Promise((res, rej) => {
     const t = db.transaction(['records', 'summaries'], 'readwrite');
     txDone(t, res, rej);
     const rs = t.objectStore('records'), ss = t.objectStore('summaries');
-    for (const [k, v] of entries) { rs.put(v, k); ss.put(recordSummary(v), k); }
+    for (const [k, v] of entries) { rs.put(v, k); ss.put(recordSummary(v, k), k); }
   })).then(resolve, reject);
 });
 
@@ -799,7 +822,7 @@ const putRecords = entries => new Promise((resolve, reject) => {
 const moveRecord = (from, to) => new Promise((resolve, reject) => {
   if (!db) {
     const v = mem.records.get(from);
-    if (v !== undefined) { mem.records.set(to, v); mem.summaries.set(to, recordSummary(v)); mem.records.delete(from); mem.summaries.delete(from); }
+    if (v !== undefined) { mem.records.set(to, v); mem.summaries.set(to, recordSummary(v, to)); mem.records.delete(from); mem.summaries.delete(from); }
     return resolve();
   }
   withDB(() => new Promise((res, rej) => {
@@ -809,7 +832,7 @@ const moveRecord = (from, to) => new Promise((resolve, reject) => {
     const r = rs.get(from);
     r.onsuccess = () => {
       if (r.result === undefined) return;
-      rs.put(r.result, to); ss.put(recordSummary(r.result), to);
+      rs.put(r.result, to); ss.put(recordSummary(r.result, to), to);
       rs.delete(from); ss.delete(from);
     };
   })).then(resolve, reject);
@@ -858,7 +881,7 @@ async function sectorSummaries(si, ids) {
     if (found[i]) continue;
     if (!saved.has(keys[i])) { found[i] = recordSummary(undefined); continue; }
     const rec = await get('records', keys[i]);
-    found[i] = recordSummary(rec);
+    found[i] = recordSummary(rec, keys[i]);
     if (rec) await put('summaries', keys[i], found[i]); // grava só o resumo que faltava
   }
   return found;
@@ -1147,7 +1170,7 @@ async function inspectedFlags(si, ids) {
     if (!sm || typeof sm.inspected !== 'boolean') { // resumo antigo: recalcula uma vez
       const rec = await get('records', keys[i]);
       if (!rec) { out.push(false); continue; }
-      sm = recordSummary(rec);
+      sm = recordSummary(rec, keys[i]);
       await put('summaries', keys[i], sm);
     }
     out.push(!!sm.inspected);
@@ -1230,13 +1253,26 @@ async function inspectedReview({ fromMenu = false } = {}) {
   ensureToTop(false); ensureToBottom(false);
   app.innerHTML = header() + '<div class="card"><b><span class="spinner" aria-hidden="true"></span>Verificando as inspeções salvas…</b></div>';
   const groups = [];
-  for (const si of sectorDisplayOrder()) {
+  const secs = sectorDisplayOrder().map(si => ({ si, ids: list(si).map(x => x[0]) }));
+  // Lê só os resumos (numa transação); a inspeção inteira só é lida quando o resumo é antigo ou não serve mais.
+  const sums = await quickSummaries([].concat(...secs.map(({ si, ids }) => ids.map(id => key(si, id))))) || [];
+  let pos = 0;
+  for (const { si, ids } of secs) {
     const items = [];
-    for (const [id] of list(si)) {
+    for (const id of ids) {
+      const sm = sums[pos++];
+      if (sm === null) continue; // nunca preenchida
+      const rv = sm && sm.review;
+      if (rv && rv.sig === materialsSignature(si) && Array.isArray(rv.miss) && typeof sm.inspected === 'boolean') {
+        if (!rv.has) continue;
+        items.push({ id, miss: rv.miss, cond: sm.condition, photos: sm.photos, on: fromMenu ? sm.inspected : !rv.miss.length });
+        continue;
+      }
       const rec = await get('records', key(si, id));
       if (!rec) continue;
       const v = normalizeRecord(rec);
-      if (!recordHasContent(v)) { await put('summaries', key(si, id), recordSummary(v)); continue; }
+      await put('summaries', key(si, id), recordSummary(rec, key(si, id))); // atualiza o resumo para a próxima vez
+      if (!recordHasContent(v)) continue;
       const miss = missingInfo(si, v);
       items.push({ id, miss, cond: v.condition, photos: countPhotos(v), on: fromMenu ? !!v.inspected : !miss.length });
     }
@@ -1783,9 +1819,11 @@ function hitShape(s, x, y, lw, tolPx) {
   return false;
 }
 
+/* Tamanho da caixa de informações: menor divisor = caixa maior (era 42). Vale para a câmera ao vivo e para a foto salva. */
+const STAMP_DIVISOR = 30;
 function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
   const d = info.now, p = info.pos && info.pos.coords, land = layoutLandscape === null ? W >= H * 1.15 : !!layoutLandscape;
-  const u = Math.max(12, Math.round(Math.min(W, H) / 42)), pd = Math.round(u * .72);
+  const u = Math.max(12, Math.round(Math.min(W, H) / STAMP_DIVISOR)), pd = Math.round(u * .72);
   const F = (size, bold = false) => `${bold ? 'bold ' : ''}${Math.round(size)}px system-ui,Arial,sans-serif`;
   const wrap = (text, font, maxWidth, maxLines = 5) => {
     ctx.font = font;
@@ -1888,6 +1926,16 @@ function normalizePhotoOrientation(src, degrees) {
 
 /* info.stampBaked = true: a foto já traz a caixa de informações (edição posterior das marcações).
    Nesse modo a caixa, a data, o local e a data da inspeção não são alterados. */
+/* Refaz os dados da caixa de informações guardados na foto (null se a foto é de versão antiga ou os dados não servem). */
+function stampInfoFromMeta(st) {
+  if (!st || typeof st !== 'object' || !Number.isFinite(st.t) || typeof st.label !== 'string') return null;
+  const ok = Number.isFinite(st.lat) && Number.isFinite(st.lon);
+  return {
+    info: { now: new Date(st.t), addr: typeof st.addr === 'string' ? st.addr : '',
+      pos: ok ? { coords: { latitude: st.lat, longitude: st.lon, accuracy: Number.isFinite(st.acc) ? st.acc : NaN } } : null },
+    label: st.label.slice(0, 200)
+  };
+}
 function openEditor(src, info, j, existingShapes = []) {
   // Toque duplo em "Editar marcações" abria dois editores empilhados.
   if (document.getElementById('ed')) { if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close(); return; }
@@ -1998,19 +2046,21 @@ function openEditor(src, info, j, existingShapes = []) {
     }
     return null;
   };
-  // Caixa de informações (data, hora, local): camada fixa, desenhada uma única vez e já composta sobre a base
-  // (mesmos pixels de antes, sem um 2º canvas do tamanho da foto e sem um drawImage extra a cada movimento).
-  if (!editing) {
-    const stampCanvas = document.createElement('canvas');
+  // Caixa de informações (data, hora, local): camada própria, desenhada uma vez e sempre POR CIMA das marcações.
+  // Foto nova: dados vêm da captura. Editar marcações depois: refeita com os dados guardados na foto (fotos antigas,
+  // sem esses dados, continuam com a caixa só na base, como antes).
+  const stampData = editing ? stampInfoFromMeta(info.stamp) : { info, label };
+  let stampCanvas = null;
+  if (stampData) {
+    stampCanvas = document.createElement('canvas');
     stampCanvas.width = W; stampCanvas.height = H;
-    drawStamp(stampCanvas.getContext('2d'), W, H, info, label);
-    base.getContext('2d').drawImage(stampCanvas, 0, 0);
-    freeCanvas(stampCanvas);
+    drawStamp(stampCanvas.getContext('2d'), W, H, stampData.info, stampData.label);
   }
   const render = (finalImage = false) => {
     ctx.clearRect(0,0,W,H); ctx.drawImage(base, 0, 0);
     shapes.forEach((sh, i) => drawShapeWithHandles(sh, !finalImage && i === selected));
     if (cur) drawShape(ctx, cur, lw);
+    if (stampCanvas) ctx.drawImage(stampCanvas, 0, 0);
   };
   render();
   let activeId = null, startX = 0, startY = 0;
@@ -2217,9 +2267,13 @@ function openEditor(src, info, j, existingShapes = []) {
     if (editing || shapes.length ? confirm(question) : true) closeEditor();
   };
   // Foto sem marcações (com a caixa de informações): guardada para permitir editar as marcações depois.
-  const baseWithStamp = () => base.toDataURL('image/jpeg', .92); // a base já traz a caixa de informações
+  const baseWithStamp = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(base, 0, 0); if (stampCanvas) g.drawImage(stampCanvas, 0, 0);
+    const url = c.toDataURL('image/jpeg', .92); freeCanvas(c); return url;
+  };
   // Fecha o editor e devolve já a memória dos canvas do tamanho da foto (o iOS limita a memória total de canvas).
-  const closeEditor = () => { box.remove(); freeCanvas(base); freeCanvas(cv); };
+  const closeEditor = () => { box.remove(); freeCanvas(base); freeCanvas(cv); freeCanvas(stampCanvas); };
   box.querySelector('#edOk').onclick = async () => {
     const v = current.v, p = info.pos && info.pos.coords;
     selected = -1;
@@ -2240,7 +2294,8 @@ function openEditor(src, info, j, existingShapes = []) {
       location: p ? `${p.latitude.toFixed(6)}, ${p.longitude.toFixed(6)}${Number.isFinite(p.accuracy) ? ` (±${Math.round(p.accuracy)} m)` : ''}` : (info.attached ? 'Foto anexada (sem GPS no arquivo)' : 'GPS indisponível'),
       address: info.addr || '', lat: p?.latitude, lon: p?.longitude,
       realtime: !!info.realtime, attached: !!info.attached, annotated: shapes.length > 0,
-      mode: info.photoMode || 'portrait'
+      mode: info.photoMode || 'portrait',
+      stamp: { t: info.now.getTime(), lat: p?.latitude, lon: p?.longitude, acc: p?.accuracy, addr: info.addr || '', label }
     };
     if (info.realtime) v.inspectionDate = isoLocal(info.now);
     else if (info.attached && info.dateFromPhoto && !v.inspectionDate) v.inspectionDate = isoLocal(info.now); // data em que a foto foi tirada
@@ -4469,7 +4524,7 @@ const ACTIONS = {
     const j = +b.dataset.j;
     const img = await loadImg(current.v.photoBase[j]);
     if (!img) return alert('Não foi possível abrir a foto para edição.');
-    openEditor(img, { stampBaked: true }, j, current.v.photoShapes[j] || []);
+    openEditor(img, { stampBaked: true, stamp: current.v.photoMeta[j] && current.v.photoMeta[j].stamp }, j, current.v.photoShapes[j] || []);
   },
   preset: b => applyPreset(b.dataset.preset),
   sharedef: async () => { await saveCurrent(); shareInspections(current.si, [current.id], `Defensa ${current.id}`); },
@@ -4852,7 +4907,7 @@ function shiftSectorIndexesAfter(si, sets = {}, dels = []) {
     for (const { k, idx, id } of moves) {
       const v = mem.records.get(k);
       mem.records.delete(k); mem.summaries.delete(k);
-      if (idx > si && v !== undefined) { mem.records.set(key(idx - 1, id), v); mem.summaries.set(key(idx - 1, id), recordSummary(v)); }
+      if (idx > si && v !== undefined) { mem.records.set(key(idx - 1, id), v); mem.summaries.set(key(idx - 1, id), recordSummary(v, key(idx - 1, id))); }
     }
     for (const [k, v] of Object.entries(allSets)) mem.settings.set(k, v);
     for (const k of dels) mem.settings.delete(k);
@@ -4878,7 +4933,7 @@ function shiftSectorIndexesAfter(si, sets = {}, dels = []) {
         const g = rs.get(k);
         g.onsuccess = () => {
           rs.delete(k);
-          if (g.result !== undefined) { rs.put(g.result, key(idx - 1, id)); ss.put(recordSummary(g.result), key(idx - 1, id)); }
+          if (g.result !== undefined) { rs.put(g.result, key(idx - 1, id)); ss.put(recordSummary(g.result, key(idx - 1, id)), key(idx - 1, id)); }
           next(i + 1);
         };
       };
@@ -5106,7 +5161,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js?v=45').then(reg => {
+  navigator.serviceWorker.register('./sw.js?v=47').then(reg => {
     try { reg.update(); } catch (_) {}
   }).catch(() => {});
 }

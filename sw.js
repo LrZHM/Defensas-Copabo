@@ -8,7 +8,7 @@
    - A instalação não falha inteira se um arquivo faltar: usa a cópia da versão anterior (se houver) e tenta de
      novo na próxima abertura com internet.
    Ao publicar uma versão nova, aumente VERSION (e o ?v= do registro no index.html). */
-const VERSION = 'v45';
+const VERSION = 'v47';
 const CACHE = 'copabo-defensas-' + VERSION;
 const PREFIX = 'copabo-defensas-';
 const NAV_TIMEOUT_MS = 4000;
