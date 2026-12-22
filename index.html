@@ -1167,7 +1167,7 @@ const D = [
     ["330", ""], ["331", ""], ["332", ""], ["333", ""]
   ]],
   ["Armazém 19", "sb", [
-    ["192.1", "Com Avarias"], ["192A", "Adicionada"], ["193", "OK"], ["193.1", "OK"], ["194.1", "OK"], ["195", "OK"], ["195.1", "OK"],
+    ["192.1", "Com Avarias"], ["193", "OK"], ["193.1", "OK"], ["194.1", "OK"], ["195", "OK"], ["195.1", "OK"],
     ["196.1", "OK"], ["196.2", "OK"], ["197.1", "OK"], ["197.2", "OK"], ["198.1", "OK"], ["199.1", "OK"], ["199.2", "OK"], ["200.1", "OK"],
     ["201.1", "Com Avarias"], ["201.2", "Com Avarias"], ["202.1", "Com Avarias"], ["203", "OK"]
   ]]
@@ -5634,6 +5634,22 @@ async function resolveIncomingSector(sec, version = SHARE_VERSION) {
 }
 
 /* Garante que a defensa apareça na lista do setor. */
+/* Defensas que saíram do cadastro. Só deixam de aparecer: inspeção que exista nelas continua guardada no aparelho e volta
+   se a defensa for adicionada de novo com o mesmo nome. */
+const RETIRED = { flag: 'retired19_done', sector: 'Armazém 19', ids: ['192A', '202A'] };
+const isRetired = (si, id) => D_ORIG[si] === RETIRED.sector && RETIRED.ids.includes(id);
+/* Uma única vez: tira também as que foram adicionadas à mão ou vieram num pacote. */
+async function retireDefensasOnce() {
+  if (await getStrict('settings', RETIRED.flag)) return;
+  const si = D_ORIG.indexOf(RETIRED.sector), added = settings.extra[si] || [];
+  if (added.some(id => isRetired(si, id))) {
+    const extra = { ...settings.extra, [si]: added.filter(id => !isRetired(si, id)) };
+    await put('settings', 'extra', extra);
+    settings.extra = extra;
+  }
+  await put('settings', RETIRED.flag, true);
+}
+
 async function ensureDefensaListed(si, id) {
   if (list(si).some(x => x[0] === id)) return;
   if ((settings.removed?.[si] || []).includes(id)) {
@@ -6095,6 +6111,7 @@ async function importInspections(file) {
       const d = prepare(raw);
       if (!d) continue;
       places.add(d.si);
+      if (isRetired(d.si, d.id) && !recordHasContent(d.record)) continue; // arquivo antigo não traz de volta defensa que saiu do cadastro
       await ensureDefensaListed(d.si, d.id);
       if (!recordHasContent(d.record)) continue;
       if (choice === 'keep' && found.conflicts.has(key(d.si, d.id))) continue;
@@ -7256,6 +7273,7 @@ openDB().catch(() => { noDB = true; }).then(async () => {
     document.getElementById('migRetry').onclick = () => location.reload();
     return;
   }
+  try { await retireDefensasOnce(); } catch (err) { console.warn('Lista do Armazém 19 será atualizada na próxima abertura.', err); }
   applyCustomSectors();
   Object.keys(settings.defensaRenames || {}).forEach(k => {
     const si = +k, renames = settings.defensaRenames[k] || {};
@@ -7389,7 +7407,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '69';
+const APP_VERSION = '70';
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js?v=' + APP_VERSION).then(reg => {
     try { reg.update(); } catch (_) {}
