@@ -41,18 +41,19 @@
   --t-nav:200ms;
   --ease-out:cubic-bezier(.2,.8,.2,1);
   /* Escala de texto (6 tamanhos) */
-  --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-lg:18px; --fs-xl:22px; --fs-2xl:30px;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:16px; --fs-xl:19px; --fs-2xl:26px;
   /* Cantos: pequeno (campos, botões de ferramenta), médio (botões, linhas), grande (cartões, janelas), pílula */
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
   /* Espaçamento: múltiplos de 4 px (4, 8, 12, 16, 20, 24); 1 e 2 px só em linhas finas */
   /* Tons de condição (escala de criticidade do relatório): a tela e o PDF leem daqui */
   --cond-0-bg:#e9f6ef;
   --cond-0-line:#a9d8bd;
-  --cond-1-bg:#b9dbff;
-  --cond-1-line:#7fb4ea;
-  --cond-2-bg:#fff3a8;
-  --cond-2-text:#5c4300;
-  --cond-2-line:#e2cf5c;
+  --cond-1-bg:#fff6bf;
+  --cond-1-text:#5c4300;
+  --cond-1-line:#e6d478;
+  --cond-2-bg:#ffc27a;
+  --cond-2-text:#4a2600;
+  --cond-2-line:#e39a45;
   --cond-3-bg:#a50f15;
   --cond-3-text:#ffffff;
   /* Cores de destaque da observação de cada material (tela e PDF) */
@@ -72,7 +73,7 @@
 }
 *{box-sizing:border-box}
 html,body{touch-action:pan-x pan-y;-webkit-touch-callout:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Arial,sans-serif}
 #app{max-width:850px;margin:auto;padding:16px}
 .head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--navy);color:white;padding:16px;border-radius:var(--r-lg);margin-bottom:16px}
 .head-title{text-align:center;min-width:0}
@@ -172,7 +173,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
   }
   #app>*{flex:0 0 auto}
   .head{padding:16px;gap:12px;margin-bottom:20px}
-  h1{font-size:clamp(21px,5.5vw,25px)}
+  h1{font-size:clamp(18px,4.8vw,21px)}
   .card{padding:16px;margin:12px 0}
   .btn{min-height:44px;padding:12px 16px;touch-action:manipulation}
   input,select,textarea{font-size:var(--fs-md);min-height:44px}
@@ -305,7 +306,7 @@ label{font-size:var(--fs-sm)}
 h2{font-size:var(--fs-lg)}
 
 /* Botões: teclas de painel */
-.btn{min-height:48px;padding:12px 16px;border-radius:var(--r-md);font:700 15px/1.2 system-ui,-apple-system,Arial,sans-serif;letter-spacing:.1px;
+.btn{min-height:48px;padding:12px 16px;border-radius:var(--r-md);font:700 14px/1.2 system-ui,-apple-system,Arial,sans-serif;letter-spacing:.1px;
   box-shadow:inset 0 -3px 0 var(--edge);transition:transform var(--t-fast) ease-out,box-shadow var(--t-fast) ease-out,background-color var(--t-mid),color var(--t-mid),border-color var(--t-mid);
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 var(--edge)}
@@ -417,7 +418,7 @@ input[type=date]{text-align:left}input[type=date]::-webkit-date-and-time-value{t
 #app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* Cor da condição = mesma escala de criticidade do PDF */
 .pill.g0{background:var(--cond-0-bg);color:var(--green);border-color:var(--cond-0-line)}
-.pill.g1{background:var(--cond-1-bg);color:var(--navy);border-color:var(--cond-1-line)}
+.pill.g1{background:var(--cond-1-bg);color:var(--cond-1-text);border-color:var(--cond-1-line)}
 .pill.g2{background:var(--cond-2-bg);color:var(--cond-2-text);border-color:var(--cond-2-line)}
 .pill.g3{background:var(--cond-3-bg);color:var(--cond-3-text);border-color:var(--cond-3-bg)}
 .pill.open{background:#fff;color:var(--blue)}
@@ -441,7 +442,7 @@ input[type=date]{text-align:left}input[type=date]::-webkit-date-and-time-value{t
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg button{font:inherit;font-size:var(--fs-sm);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .seg button[aria-pressed=true][data-seg-val=BOM]{background:var(--green);border-color:var(--green);color:#fff}
-.seg button[aria-pressed=true][data-seg-val=REGULAR]{background:var(--cond-1-bg);border-color:var(--navy);color:var(--navy)}
+.seg button[aria-pressed=true][data-seg-val=REGULAR]{background:var(--cond-1-bg);border-color:var(--cond-1-line);color:var(--cond-1-text)}
 .seg button[aria-pressed=true][data-seg-val=RUIM]{background:var(--red);border-color:var(--red);color:#fff}
 /* Fotos: espaço vazio mais baixo */
 .photo .no-photo{height:96px;display:grid;place-items:center}
@@ -585,7 +586,7 @@ h2,.card>h2:first-child{font-weight:700;letter-spacing:-.2px;color:var(--ink)}
   .btn.secondary:hover{border-color:#b9c6cf;filter:none;background:#fbfcfd}
 }
 /* Botões */
-.btn:not(.secondary):not(.danger):not(.rename):not(.pick-mode){background:linear-gradient(180deg,#0b86ba 0%,var(--blue) 100%);box-shadow:0 1px 2px rgba(6,106,148,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn:not(.secondary):not(.danger):not(.rename):not(.pick-mode){background:linear-gradient(180deg,#0a7eae 0%,#07719d 100%);box-shadow:0 1px 2px rgba(6,106,148,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 .btn:not(.secondary):not(.danger):not(.rename):not(.pick-mode):active{background:var(--blue-deep);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
 .btn.secondary{border-color:rgba(18,61,89,.14);box-shadow:0 1px 1px rgba(18,61,89,.04)}
 .btn.pick-mode.on{box-shadow:0 1px 2px rgba(6,106,148,.35),inset 0 1px 0 rgba(255,255,255,.14)}
@@ -600,6 +601,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(8,121,168,.16)
 /* Avaliação Bom/Regular/Ruim e etiquetas */
 .seg{box-shadow:inset 0 1px 2px rgba(18,61,89,.07)}
 .seg button[aria-pressed=true]{box-shadow:0 1px 3px rgba(18,61,89,.22)}
+.seg button[aria-pressed=true][data-seg-val=REGULAR]{box-shadow:inset 0 0 0 1.5px var(--cond-1-line),0 1px 3px rgba(18,61,89,.18)}
 .pill{font-weight:700;letter-spacing:.1px}
 /* Janelas, caixa "PDF pronto" e aviso rápido */
 .modal{border-radius:var(--r-lg);box-shadow:var(--shadow-3)}
@@ -631,7 +633,7 @@ h1 + p.muted{margin:0 2px 16px;font-size:var(--fs-sm)}
 .btn.cta{min-height:60px;font-size:var(--fs-lg);border-radius:var(--r-lg);letter-spacing:.1px;box-shadow:0 8px 20px -10px rgba(6,106,148,.65),inset 0 1px 0 rgba(255,255,255,.16)}
 /* Andamento em destaque */
 .insp-panel h2{font-size:var(--fs-sm);font-weight:700;color:var(--muted);margin:0 0 4px;letter-spacing:.1px}
-.insp-big b{font-size:44px;font-weight:800;letter-spacing:-1px}
+.insp-big b{font-size:36px;font-weight:800;letter-spacing:-1px}
 .insp-big .insp-pct{font-weight:800;color:var(--navy)}
 .insp-bar{height:10px}
 /* Menu como lista agrupada: uma caixa, linhas separadas por fio fino, seta à direita */
@@ -647,7 +649,7 @@ h1 + p.muted{margin:0 2px 16px;font-size:var(--fs-sm)}
 .item .pill.open{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .item::after{content:'';width:8px;height:8px;border-right:2px solid #9aa8b2;border-bottom:2px solid #9aa8b2;transform:rotate(-45deg);flex:0 0 auto;margin:0 4px 0 2px}
 .item b{font-size:var(--fs-lg);font-weight:700;letter-spacing:-.2px}
-.item .handle{color:#a3b0b9}
+.item .handle{color:#7d8b95}
 #items + p.muted,.sector-hint{font-size:var(--fs-sm)}
 
 /* Topo da ficha: setor discreto em cima, defensa em destaque */
@@ -701,6 +703,47 @@ h1 + p.muted{margin:0 2px 16px;font-size:var(--fs-sm)}
   .rp-row .rp-name{padding-left:8px;padding-right:8px}
   .fld input.qty[data-partqty]{width:auto;flex:1 1 0;min-width:0;max-width:72px} /* não passa mais da borda do cartão */
 }
+
+/* v63: setores que abrem e fecham na escolha de defensas */
+.picking .rp-sec{display:flex;align-items:center;gap:12px;padding:0;border-top:1px solid var(--line)}
+.picking .rp-group:first-child .rp-sec{border-top:0}
+.rp-toggle{flex:1 1 auto;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;padding:8px 0;border:0;background:transparent;font:inherit;color:var(--navy);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rp-toggle b{flex:1 1 auto;min-width:0}
+.rp-count{flex:0 0 auto;font-size:var(--fs-xs);color:var(--muted)}
+.rp-toggle::after{content:'';width:8px;height:8px;border-right:2px solid #9aa8b2;border-bottom:2px solid #9aa8b2;transform:rotate(45deg);margin:0 8px 4px 0;flex:0 0 auto;transition:transform var(--t-mid)}
+.rp-toggle[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
+.rp-group.closed .rp-row{display:none}
+/* v63: defensa anterior e próxima, lado a lado no fim da ficha */
+.def-neighbors{display:flex;gap:12px;margin:4px 0 12px}
+.def-neighbors .next-def{flex:1 1 0;min-width:0;margin:0;min-height:56px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.def-neighbors span{font-size:var(--fs-sm);font-weight:600}
+.def-neighbors b{font-size:var(--fs-md);overflow-wrap:anywhere}
+.picking .rp-sec .rp-sec-hit{flex:0 0 46px;min-width:46px;min-height:52px;margin:0 -12px 0 0}
+.rp-toggle b,.item b{overflow-wrap:anywhere}
+.item>span:not(.handle):not(.pill){min-width:0}
+.tl-title:focus{outline:none}
+@media(max-width:350px){.item{gap:8px}.item .handle{padding-right:4px}.item .pill{font-size:var(--fs-xs);padding:4px 8px}}
+/* iPhone: campo com menos de 16 px pode dar zoom ao tocar */
+@supports (-webkit-touch-callout:none){input,select,textarea,.component textarea,.component .obs textarea{font-size:16px}}
+
+/* v64: zoom nas fotos */
+.photo .photo-open{position:relative;display:block;width:100%;margin:0;padding:0;border:0;background:none;border-radius:var(--r-md);cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.photo-open img{display:block}
+.photo-open>span{position:absolute;right:8px;bottom:8px;padding:4px 12px;border-radius:var(--r-pill);background:rgba(13,48,73,.86);color:#fff;font-size:var(--fs-xs);font-weight:600}
+#photoView{position:fixed;inset:0;z-index:var(--z-overlay);display:flex;flex-direction:column;background:#000;color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.pv-top,.pv-bar{position:relative;z-index:var(--z-raised);display:flex;align-items:center;gap:12px;padding:8px 16px;background:#000}
+.pv-top b{flex:1 1 auto;min-width:0;font-size:var(--fs-md);overflow-wrap:anywhere}
+.pv-bar{justify-content:center}
+.pv-top button,.pv-bar button,#edFit{min-width:56px;min-height:48px;padding:8px 16px;border:1px solid #5b666d;border-radius:var(--r-md);background:#22282c;color:#fff;font:600 14px/1.2 system-ui,-apple-system,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.pv-bar button{font-size:20px}
+.pv-bar #pvFit{min-width:80px;font-size:14px}
+#photoView button:focus-visible,#edFit:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.pv-stage{flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.pv-stage img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+#ed{overflow:hidden}
+.ed-top,.ed-tools,.ed-bar{position:relative;z-index:var(--z-raised)}
+#edFit{padding:8px 12px;-webkit-tap-highlight-color:transparent}
+#edFit.off{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1932,16 +1975,25 @@ function bindReorder(si) {
 }
 
 
+/* Ficha ainda não preenchida, com as opções do setor personalizado (sem diagrama, sem quantidade). */
+function blankFor(si) {
+  const v = normalizeRecord(blank()), cs = (settings.customSectors || []).find(c => c.key === D[si][1]);
+  if (typeof v.noQuantity !== 'boolean') v.noQuantity = !!(cs && cs.noQuantity);
+  if (cs && cs.noDiagramDefault) v.noDiagram = true;
+  return v;
+}
+
 async function openDef(si, id) {
   const raw = await get('records', key(si, id));
-  const v = normalizeRecord(raw || blank());
+  const v = raw ? normalizeRecord(raw) : blankFor(si);
   const cs = (settings.customSectors || []).find(c => c.key === D[si][1]);
   if (typeof v.noQuantity !== 'boolean') v.noQuantity = !!(cs && cs.noQuantity);
   applyQtyDefault(si, v);
-  if (!raw && cs && cs.noDiagramDefault) v.noDiagram = true;
   // Troca "current" de uma vez, com a ficha pronta: enquanto o banco responde, a tela antiga segue coerente.
   current = { si, id, v, fingerprint: recordFingerprint(v), manualInspect: false };
   paintDef();
+  const title = app.querySelector('.tl-title');
+  if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); } // o leitor de tela anuncia a defensa aberta
   requestAnimationFrame(() => { goTop(); setTimeout(goTop, 80); });
 }
 
@@ -1968,10 +2020,20 @@ function refreshDefStatus() {
   [...el.children].forEach((c, i) => { if (before.length && before[i] !== c.textContent) c.classList.add('bump'); });
 }
 
+/* Botões para a defensa anterior e a próxima, na ordem da lista do setor. */
+function defNeighborsHtml(si, id) {
+  const ids = list(si).map(x => x[0]), at = ids.indexOf(id);
+  const pv = at > 0 ? ids[at - 1] : undefined, nx = at >= 0 ? ids[at + 1] : undefined;
+  if (pv === undefined && nx === undefined) return '';
+  const btn = (to, action, text, html) => to === undefined ? '' :
+    `<button type="button" class="btn secondary next-def" data-a="${action}" data-id="${esc(to)}" aria-label="${text}: ${esc(to)}">${html}</button>`;
+  return `<div class="def-neighbors">${btn(pv, 'prevdef', 'Defensa anterior', `<span>‹ Anterior</span><b>${esc(pv)}</b>`)}${btn(nx, 'nextdef', 'Próxima defensa', `<span>Próxima ›</span><b>${esc(nx)}</b>`)}</div>`;
+}
+
 /* Uma foto do registro fotográfico (j: 0 lado esquerdo, 1 frontal, 2 lado direito, 3 e 4 frontais a mais da Alamoa) com seus botões. */
 function defPhotoHtml(v, label, j) {
   return `<div class="photo">
-        ${v.photos[j] ? `<img src="${esc(v.photos[j])}" alt="${esc(label)}">` : `<div class="no-photo">Sem fotografia</div>`}
+        ${v.photos[j] ? `<button type="button" class="photo-open" data-a="viewphoto" data-j="${j}" aria-label="Ampliar foto: ${esc(label)}"><img src="${esc(v.photos[j])}" alt="${esc(label)}"><span aria-hidden="true">Ampliar</span></button>` : `<div class="no-photo">Sem fotografia</div>`}
         <b>${label}${j >= L.length ? ' <span class="opt">(opcional)</span>' : ''}</b>
         <input class="hidden" type="file" accept="image/*" capture="environment" id="photo${j}" data-photo="${j}">
         <div class="photo-actions">
@@ -2074,8 +2136,7 @@ function paintDef() {
       <label class="inspected-toggle"><input type="checkbox" id="inspectedChk" ${v.inspected ? 'checked' : ''}>
         <span><b>Defensa inspecionada</b><small>Conta no painel “Defensas inspecionadas” da tela inicial.</small></span></label>
     </div>
-    ${(() => { const ids = list(si).map(x => x[0]), nx = ids[ids.indexOf(id) + 1];
-      return nx !== undefined ? `<button type="button" class="btn secondary full next-def" data-a="nextdef" data-id="${esc(nx)}">Próxima defensa: ${esc(nx)} ›</button>` : ''; })()}
+    ${defNeighborsHtml(si, id)}
     <div class="actions def-actions">
       <button class="btn" data-a="pdfone">PDF desta defensa</button>
       <button class="btn secondary" data-a="sharedef">Compartilhar defensa</button>
@@ -2356,6 +2417,99 @@ function stampInfoFromMeta(st) {
 }
 /* info.stampBaked = true: a foto já traz a caixa de informações (edição posterior das marcações).
    Nesse modo a caixa, a data, o local e a data da inspeção não são alterados. */
+/* ===================== ZOOM NAS FOTOS ===================== */
+/* Amplia um elemento (foto ou canvas) só na tela, com transform: não mexe na imagem guardada.
+   sizeOf devolve o tamanho natural da imagem, para o arraste parar na borda dela e não na margem vazia. */
+function makeZoom(el, sizeOf, onChange = () => {}) {
+  const MAX = 6;
+  let z = 1, x = 0, y = 0;
+  el.style.transformOrigin = '0 0';
+  const frame = () => { const r = el.getBoundingClientRect(); return { left: r.left - x, top: r.top - y, w: r.width / z, h: r.height / z }; };
+  const limit = (pos, box, img) => {
+    const lead = (box - img) / 2 * z, size = img * z;
+    return size <= box ? (box - size) / 2 - lead : Math.min(-lead, Math.max(box - size - lead, pos));
+  };
+  const apply = f => {
+    const [iw, ih] = sizeOf(), k = Math.min(f.w / iw, f.h / ih) || 1;
+    if (z <= 1.01) { z = 1; x = 0; y = 0; }
+    else { x = limit(x, f.w, iw * k); y = limit(y, f.h, ih * k); }
+    el.style.transform = z === 1 ? '' : `translate(${x}px,${y}px) scale(${z})`;
+    onChange(z);
+  };
+  return {
+    get z() { return z; },
+    /* Multiplica o zoom mantendo parado o ponto (cx, cy) da tela; dx, dy arrastam junto. */
+    by(ratio, cx, cy, dx = 0, dy = 0) {
+      const f = frame(), nz = Math.max(1, Math.min(MAX, z * ratio)), px = cx - f.left, py = cy - f.top, k = nz / z;
+      x = px - (px - x) * k + dx; y = py - (py - y) * k + dy; z = nz;
+      apply(f);
+    },
+    step(ratio) { const f = frame(); this.by(ratio, f.left + f.w / 2, f.top + f.h / 2); },
+    reset() { const f = frame(); z = 1; apply(f); },
+    refit() { apply(frame()); }
+  };
+}
+/* Distância e ponto médio entre dois dedos. */
+const pinchOf = ([a, b]) => ({ d: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+
+/* Foto da ficha em tela cheia: pinça ou −/＋ amplia, um dedo arrasta, toque duplo amplia e volta. Só visualiza. */
+function openPhotoView(j) {
+  const src = current.v && current.v.photos[j];
+  if (!src || document.getElementById('photoView')) return;
+  const box = document.createElement('div');
+  box.id = 'photoView';
+  box.innerHTML = `<div class="pv-top"><b>${esc(photoLabel(j))} · Defensa ${esc(current.id)}</b><button type="button" id="pvClose">Fechar</button></div>
+    <div class="pv-stage"><img src="${esc(src)}" alt="${esc(photoLabel(j))}" draggable="false"></div>
+    <div class="pv-bar"><button type="button" id="pvOut" aria-label="Diminuir zoom">−</button><button type="button" id="pvFit" aria-label="Ver a foto inteira">100%</button><button type="button" id="pvIn" aria-label="Aumentar zoom">＋</button></div>`;
+  document.body.appendChild(box);
+  const $ = id => box.querySelector(id), img = $('img'), stage = $('.pv-stage');
+  const zoom = makeZoom(img, () => [img.naturalWidth || 1, img.naturalHeight || 1], z => { $('#pvFit').textContent = Math.round(z * 100) + '%'; });
+  const fingers = new Map();
+  let last = null, tap = null, moved = false;
+  stage.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (fingers.size >= 2) return;
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!fingers.size) moved = false;
+    fingers.set(e.pointerId, e);
+    last = fingers.size === 2 ? pinchOf([...fingers.values()]) : null;
+    if (last) moved = true;
+  });
+  stage.addEventListener('pointermove', e => {
+    const before = fingers.get(e.pointerId);
+    if (!before) return;
+    if (!last && !moved && Math.hypot(e.clientX - before.clientX, e.clientY - before.clientY) < 8) return; // tremor do dedo não conta como arraste
+    moved = true;
+    fingers.set(e.pointerId, e);
+    if (last) { const now = pinchOf([...fingers.values()]); zoom.by(now.d / last.d, last.x, last.y, now.x - last.x, now.y - last.y); last = now; }
+    else if (zoom.z > 1) zoom.by(1, 0, 0, e.clientX - before.clientX, e.clientY - before.clientY);
+  });
+  const lift = e => {
+    if (!fingers.delete(e.pointerId)) return;
+    last = null;
+    if (fingers.size || moved || e.type === 'pointercancel') { tap = null; return; }
+    if (tap && e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40) {
+      tap = null;
+      if (zoom.z > 1) zoom.reset(); else zoom.by(2.5, e.clientX, e.clientY);
+    } else tap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  };
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('wheel', e => { e.preventDefault(); zoom.by(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
+  const refit = () => zoom.refit();
+  const close = () => { window.removeEventListener('resize', refit); box.remove(); };
+  window.addEventListener('resize', refit);
+  $('#pvOut').onclick = () => zoom.step(1 / 1.5);
+  $('#pvIn').onclick = () => zoom.step(1.5);
+  $('#pvFit').onclick = () => zoom.reset();
+  $('#pvClose').onclick = close;
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === '+' || e.key === '=') zoom.step(1.5);
+    else if (e.key === '-') zoom.step(1 / 1.5);
+  });
+}
+
 function openEditor(src, info, j, existingShapes = []) {
   // Toque duplo em "Editar marcações" abria dois editores empilhados.
   if (document.getElementById('ed')) { if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close(); return; }
@@ -2378,20 +2532,23 @@ function openEditor(src, info, j, existingShapes = []) {
   const lw = Math.max(10, Math.round(Math.min(W, H) / 48));
   const box = document.createElement('div');
   box.id = 'ed';
-  box.innerHTML = `<div class="ed-top"><b>${editing ? 'Editar marcações' : 'Editar foto'}</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição</div>
+  box.innerHTML = `<div class="ed-top"><b>${editing ? 'Editar marcações' : 'Editar foto'}</b> · escolha Seta e arraste para desenhar · arraste a seta para mover, puxe a bolinha da cauda para girar · círculo: ajuste tamanho e posição · dois dedos na foto: zoom</div>
     <canvas id="edC"></canvas>
     <div class="ed-tools">
       <button data-tool="arrow">➜ Seta</button><button data-tool="circle">◯ Círculo</button><button data-tool="pen">✎ Livre</button>
       ${['#ff2a2a', '#ffd400', '#22c55e', '#ffffff'].map((c, i) => `<button class="col ${i ? '' : 'on'}" data-col="${c}" style="background:${c}" aria-label="Cor"></button>`).join('')}
       <button id="edUndo">Desfazer</button><button id="edClear">Limpar</button>
     </div>
-    <div class="ed-bar"><button class="btn secondary" id="edCancel">Descartar</button><button class="btn" id="edOk">Salvar foto</button></div>`;
+    <div class="ed-bar"><button class="btn secondary" id="edCancel">Descartar</button><button type="button" id="edFit" class="off">Foto inteira</button><button class="btn" id="edOk">Salvar foto</button></div>`;
   document.body.appendChild(box);
   const cv = box.querySelector('#edC'), ctx = cv.getContext('2d');
   cv.style.touchAction = 'none';
   // Evita que o navegador trate o toque na foto como gesto (isso travava o próximo toque nos botões e o arraste).
   ['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.preventDefault(), { passive: false }));
   cv.width = W; cv.height = H;
+  // Zoom só na tela: canvasMetrics mede o canvas já ampliado, então desenhar e mover marcações continua no ponto certo.
+  const zoom = makeZoom(cv, () => [W, H], z => box.querySelector('#edFit').classList.toggle('off', z === 1));
+  let pinchLast = null, beforeTouch = null;
   let selected = -1, mode = null, lastX = 0, lastY = 0;
   const canvasMetrics = () => {
     const r = cv.getBoundingClientRect(), scale = Math.min(r.width / W, r.height / H) || 1;
@@ -2517,20 +2674,24 @@ function openEditor(src, info, j, existingShapes = []) {
         pinchTarget='shape';
         pinchShapeStart={...shapes[selected]};
       } else {
-        activePointers.delete(e.pointerId);
-        return;
+        // Dois dedos fora de um círculo: zoom. O que o primeiro dedo começou (traço ou empurrão na marcação) é desfeito.
+        pinchTarget='view'; pinchLast=pinchOf(pair); cur=null;
+        if (beforeTouch && shapes[beforeTouch.i]) shapes[beforeTouch.i]=beforeTouch.shape;
+        render();
       }
       pinchActive=true; mode='pinch'; activeId=e.pointerId;
       return;
     }
+    if (activePointers.size > 2) { activePointers.delete(e.pointerId); return; }
     if (activeId !== null) return;
-    activeId = e.pointerId;
+    activeId = e.pointerId; beforeTouch = null;
     const [x, y] = pt(e), tp = tolFor(e);
     lastX = x; lastY = y; startX = x; startY = y;
 
     // 1. Se já existe seta ou círculo selecionado, prioriza suas alças de redimensionamento ou o corpo da forma.
     if (selected >= 0 && shapes[selected]) {
       const shSel = shapes[selected];
+      beforeTouch = { i: selected, shape: JSON.parse(JSON.stringify(shSel)) };
       const hdl = pickShapeHandle(shSel, x, y, tp);
       if (hdl) {
         mode = hdl;
@@ -2550,12 +2711,14 @@ function openEditor(src, info, j, existingShapes = []) {
       const hdl = pickShapeHandle(shCand, x, y, tp);
       if (hdl) {
         selected = i;
+        beforeTouch = { i, shape: JSON.parse(JSON.stringify(shCand)) };
         mode = hdl;
         render();
         return;
       }
       if (hitShape(shCand, x, y, lw, tp * 1.25)) {
         selected = i;
+        beforeTouch = { i, shape: JSON.parse(JSON.stringify(shCand)) };
         mode = 'move';
         render();
         return;
@@ -2572,6 +2735,11 @@ function openEditor(src, info, j, existingShapes = []) {
     if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId,e);
     if (pinchActive && activePointers.size >= 2) {
       e.preventDefault();
+      if (pinchTarget === 'view') {
+        const now=pinchOf([...activePointers.values()]);
+        zoom.by(now.d/pinchLast.d, pinchLast.x, pinchLast.y, now.x-pinchLast.x, now.y-pinchLast.y);
+        pinchLast=now; return;
+      }
       const pair=[...activePointers.values()], a=pt(pair[0]), b=pt(pair[1]);
       const dist=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));
       const ratio=dist/pinchStartDistance;
@@ -2636,6 +2804,7 @@ function openEditor(src, info, j, existingShapes = []) {
     if (e) activePointers.delete(e.pointerId);
     if (pinchActive) {
       if (activePointers.size < 2) {
+        if (pinchTarget === 'view') { pinchActive=false; pinchTarget=null; pinchLast=null; activeId=null; mode=null; render(); return; } // o dedo que ficou não desenha nem move
         pinchActive=false; pinchTarget=null; pinchShapeStart=null; activeId=null; mode=null;
         if (activePointers.size === 1) {
           const remaining=[...activePointers.values()][0], q=pt(remaining);
@@ -2679,6 +2848,10 @@ function openEditor(src, info, j, existingShapes = []) {
     box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('on', x === b));
     if (selected >= 0 && shapes[selected]) { shapes[selected].c = color; render(); }
   });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom.by(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); render(); }, { passive: false });
+  box.querySelector('#edFit').onclick = () => { zoom.reset(); render(); };
+  const refit = () => zoom.refit();
+  window.addEventListener('resize', refit);
   box.querySelector('#edUndo').onclick = () => { if (selected >= 0) { shapes.splice(selected, 1); selected = -1; } else shapes.pop(); render(); };
   box.querySelector('#edClear').onclick = () => { shapes.length = 0; selected = -1; render(); };
   box.querySelector('#edCancel').onclick = () => {
@@ -2692,7 +2865,7 @@ function openEditor(src, info, j, existingShapes = []) {
     const url = c.toDataURL('image/jpeg', .92); freeCanvas(c); return url;
   };
   // Fecha o editor e devolve já a memória dos canvas do tamanho da foto (o iOS limita a memória total de canvas).
-  const closeEditor = () => { box.remove(); freeCanvas(base); freeCanvas(cv); freeCanvas(stampCanvas); };
+  const closeEditor = () => { window.removeEventListener('resize', refit); box.remove(); freeCanvas(base); freeCanvas(cv); freeCanvas(stampCanvas); };
   box.querySelector('#edOk').onclick = async () => {
     const v = current.v, p = info.pos && info.pos.coords;
     selected = -1;
@@ -3541,7 +3714,7 @@ async function exportPage() {
       <details id="rpBox" class="rp-box"><summary><span id="rpTitle"></span></summary>
         <p class="muted rp-help" id="rpHelp"></p>
         <input id="rpSearch" type="search" placeholder="🔍 Pesquisar defensa ou setor…" autocomplete="off" aria-label="Pesquisar defensa ou setor">
-        <div class="rp-tools"><button type="button" class="btn secondary" id="rpAll">Marcar todas</button><button type="button" class="btn secondary" id="rpNone">Desmarcar todas</button></div>
+        <div class="rp-tools"><button type="button" class="btn secondary" id="rpAll">Marcar preenchidas</button><button type="button" class="btn secondary" id="rpNone">Desmarcar todas</button></div>
         <div id="rpList"></div>
         <button type="button" class="btn secondary full hidden" id="rpReset">Voltar aos nomes originais</button>
       </details>
@@ -3565,7 +3738,8 @@ const forgetReportChoices = () => { reportPick.clear(); reportNames.clear(); };
 const REPORT_NAME_MAX = 40;
 const defensaReportLabel = (si, id) => { const b = BERCO_INFO[si]; return b && b.sigla ? `${id}-${b.sigla}` : id; };
 
-/* Defensas com inspeção no escopo escolhido, na ordem das telas: [{ si, rows: [{ id, k, cond, photos, extraPhotos }] }]. */
+/* Defensas do escopo escolhido, na ordem das telas: [{ si, rows: [{ id, k, filled, cond, photos, extraPhotos }] }].
+   Em "defensas específicas" vêm todas, inclusive as nunca preenchidas; nos outros escopos, só as que entram no PDF. */
 async function reportCandidates(scope, includeIncomplete) {
   const pick = scope === 'pick';
   const secs = sectorDisplayOrder().filter(i => pick || scope === 'all' || +scope === i).map(si => ({ si, ids: list(si).map(x => x[0]) }));
@@ -3578,10 +3752,10 @@ async function reportCandidates(scope, includeIncomplete) {
     for (const id of ids) {
       const k = key(si, id);
       let sm = sums[pos++];
-      if (sm === null) continue; // nunca preenchida
-      if (!sm || !sm.review) { const rec = await get('records', k); if (!rec) continue; sm = recordSummary(rec, k); }
-      if (pick ? !(sm.review && sm.review.has) : !(includeIncomplete || sm.photos >= L.length)) continue;
-      rows.push({ id, k, cond: sm.condition, photos: sm.photos, extraPhotos: sm.extraPhotos });
+      if (sm !== null && (!sm || !sm.review)) { const rec = await get('records', k); sm = rec ? recordSummary(rec, k) : null; }
+      if (!pick && (sm === null || !(includeIncomplete || sm.photos >= L.length))) continue;
+      const filled = !!(sm && sm.review && sm.review.has);
+      rows.push({ id, k, filled, cond: sm ? sm.condition : 'Selecionar', photos: sm ? sm.photos : 0, extraPhotos: sm ? sm.extraPhotos : 0 });
     }
     if (rows.length) out.push({ si, rows });
   }
@@ -3601,11 +3775,16 @@ function bindReportPicker() {
     $('rpReset').classList.toggle('hidden', !r);
     listEl.querySelectorAll('.rp-sec-chk').forEach(c => {
       const own = [...listEl.querySelectorAll(`.rp-chk[data-si="${c.dataset.si}"]`)], on = own.filter(x => x.checked).length;
+      c.closest('.rp-group').querySelector('.rp-count').textContent = on ? `${on} de ${own.length} marcada${on > 1 ? 's' : ''}` : `${own.length} defensa${own.length > 1 ? 's' : ''}`;
       c.checked = on > 0 && on === own.length; c.indeterminate = on > 0 && on < own.length;
     });
   };
+  const openSecs = new Set(); // setores abertos na lista de "defensas específicas"
+  const shutInSearch = new Set(); // setores que o usuário fechou durante a pesquisa atual
   const applySearch = () => {
     const q = norm(search.value.trim());
+    // pesquisando, abre os setores com resultado; sem pesquisa, volta ao que o usuário abriu
+    listEl.querySelectorAll('.rp-toggle').forEach(b => { const on = q ? !shutInSearch.has(b.dataset.si) : openSecs.has(b.dataset.si); b.setAttribute('aria-expanded', String(on)); b.closest('.rp-group').classList.toggle('closed', !on); });
     let any = false;
     listEl.querySelectorAll('.rp-group').forEach(g => {
       let n = 0;
@@ -3618,7 +3797,7 @@ function bindReportPicker() {
     const mine = ++turn, pick = isPick();
     incEl.closest('label').classList.toggle('hidden', pick);
     box.classList.toggle('picking', pick);
-    $('rpHelp').textContent = pick ? 'Marque as defensas que entram no PDF. O nome ao lado é o que sai no relatório e pode ser editado.'
+    $('rpHelp').textContent = pick ? 'Toque no setor para ver as defensas e marque as que entram no PDF. O nome ao lado é o que sai no relatório e pode ser editado.'
       : 'O nome editado sai só no relatório. No app a defensa continua com o nome atual.';
     updateTexts();
     if (!box.open) return;
@@ -3626,27 +3805,32 @@ function bindReportPicker() {
     const groups = await reportCandidates(scopeEl.value, incEl.checked);
     if (mine !== turn || !listEl.isConnected) return; // o usuário já mudou o filtro ou a tela
     listEl.innerHTML = groups.map(({ si, rows }) => `<div class="rp-group">
-        <div class="rp-sec">${pick ? `<label><input type="checkbox" class="rp-sec-chk" data-si="${si}"> <b>${esc(D[si][0])}</b></label>` : `<b>${esc(D[si][0])}</b>`}</div>
+        <div class="rp-sec">${pick ? `<label class="rp-sec-hit"><input type="checkbox" class="rp-sec-chk" data-si="${si}" aria-label="Marcar todo o setor ${esc(D[si][0])}"></label>
+          <button type="button" class="rp-toggle" data-si="${si}" aria-expanded="false"><b>${esc(D[si][0])}</b><small class="rp-count"></small></button>` : `<b>${esc(D[si][0])}</b>`}</div>
         ${rows.map(r => `<div class="rp-row" data-s="${esc(norm(r.id + ' ' + D[si][0]))}">
-          <label>${pick ? `<input type="checkbox" class="rp-chk" data-si="${si}" data-k="${esc(r.k)}" ${reportPick.has(r.k) ? 'checked' : ''}>` : ''}
-            <span><b>${esc(r.id)}</b><small>${r.cond === 'Selecionar' ? 'Sem condição' : esc(r.cond)} · ${photosText(r.photos, r.extraPhotos)}</small></span></label>
+          <label>${pick ? `<input type="checkbox" class="rp-chk" data-si="${si}" data-k="${esc(r.k)}" data-filled="${r.filled ? 1 : 0}" ${reportPick.has(r.k) ? 'checked' : ''}>` : ''}
+            <span><b>${esc(r.id)}</b><small>${r.filled ? `${r.cond === 'Selecionar' ? 'Sem condição' : esc(r.cond)} · ${photosText(r.photos, r.extraPhotos)}` : 'Não preenchida'}</small></span></label>
           <input type="text" class="rp-name${reportNames.has(r.k) ? ' changed' : ''}" data-k="${esc(r.k)}" data-def="${esc(defensaReportLabel(si, r.id))}" maxlength="${REPORT_NAME_MAX}" autocomplete="off"
             value="${esc(reportNames.get(r.k) ?? defensaReportLabel(si, r.id))}" aria-label="Nome da defensa ${esc(r.id)} no relatório">
         </div>`).join('')}</div>`).join('') + '<p class="muted hidden" id="rpNoRes">Nenhuma defensa encontrada.</p>'
       || '';
-    if (!groups.length) listEl.innerHTML = `<p class="muted">${pick ? 'Nenhuma defensa preenchida ainda.' : 'Nenhuma inspeção atende ao filtro.'}</p>`;
+    if (!groups.length) listEl.innerHTML = `<p class="muted">Nenhuma inspeção atende ao filtro.</p>`;
+    if (pick) for (const k of reportPick) openSecs.add(k.split('|')[0]); // o que já está marcado aparece aberto
     updateTexts(); applySearch();
   };
   scopeEl.addEventListener('change', () => { if (isPick()) box.open = true; render(); });
   incEl.addEventListener('change', render);
   box.addEventListener('toggle', render);
-  search.addEventListener('input', applySearch);
+  search.addEventListener('input', () => { shutInSearch.clear(); applySearch(); });
   const setPicked = (chk, on) => { chk.checked = on; if (on) reportPick.add(chk.dataset.k); else reportPick.delete(chk.dataset.k); };
   const visible = c => !c.closest('.rp-row').classList.contains('hidden');
   listEl.addEventListener('change', e => {
     const t = e.target;
     if (t.classList.contains('rp-chk')) setPicked(t, t.checked);
-    else if (t.classList.contains('rp-sec-chk')) listEl.querySelectorAll(`.rp-chk[data-si="${t.dataset.si}"]`).forEach(c => { if (visible(c)) setPicked(c, t.checked); });
+    else if (t.classList.contains('rp-sec-chk')) {
+      const shown = [...listEl.querySelectorAll(`.rp-chk[data-si="${t.dataset.si}"]`)].filter(visible), on = shown.some(c => !c.checked);
+      shown.forEach(c => setPicked(c, on)); // na pesquisa, vale só para as defensas que aparecem
+    }
     else if (t.classList.contains('rp-name') && !t.value.trim()) t.value = t.dataset.def; // vazio: volta ao nome padrão
     updateTexts();
   });
@@ -3658,7 +3842,14 @@ function bindReportPicker() {
     t.classList.toggle('changed', reportNames.has(t.dataset.k));
     updateTexts();
   });
-  $('rpAll').onclick = () => { listEl.querySelectorAll('.rp-chk').forEach(c => { if (visible(c)) setPicked(c, true); }); updateTexts(); };
+  $('rpAll').onclick = () => { listEl.querySelectorAll('.rp-chk').forEach(c => { if (visible(c) && c.dataset.filled === '1') { setPicked(c, true); openSecs.add(c.dataset.si); } }); updateTexts(); applySearch(); };
+  listEl.addEventListener('click', e => {
+    const b = e.target.closest('.rp-toggle');
+    if (!b) return;
+    const set = search.value.trim() ? shutInSearch : openSecs;
+    if (set.has(b.dataset.si)) set.delete(b.dataset.si); else set.add(b.dataset.si);
+    applySearch();
+  });
   $('rpNone').onclick = () => { reportPick.clear(); listEl.querySelectorAll('.rp-chk').forEach(c => { c.checked = false; }); updateTexts(); };
   $('rpReset').onclick = () => { reportNames.clear(); render(); };
   render();
@@ -4196,7 +4387,7 @@ async function buildPrint(jobs, opts = null) {
     // lê a inspeção e carrega as fotos de uma página (a próxima é preparada enquanto a atual vira JPEG)
     const prep = async n => {
       const { si, id } = jobs[n];
-      const v = applyQtyDefault(si, normalizeRecord(jobs[n].v || await get('records', key(si, id))));
+      const v = applyQtyDefault(si, normalizeRecord(jobs[n].v || await get('records', key(si, id)) || blankFor(si)));
       const slots = photoSlots(si).filter(j => j < L.length || v.photos[j]); // foto opcional só entra se existir
       const imgs = await Promise.all(slots.map(j => loadImg(v.photos[j])));
       return { v, imgs, slots };
@@ -5176,6 +5367,7 @@ async function removeDefensa(si, id) {
     await put('settings', 'extra', settings.extra);
   }
   pendingSaves.delete(key(si, id));
+  reportPick.delete(key(si, id)); reportNames.delete(key(si, id));
   await del('records', key(si, id));
   sector(si);
 }
@@ -5189,7 +5381,7 @@ async function collectBatchJobs() {
     for (const [id] of list(i)) {
       const k = key(i, id);
       if (scope === 'pick' && !reportPick.has(k)) continue;
-      const v = await get('records', k);
+      const v = await get('records', k) || (scope === 'pick' ? blankFor(i) : undefined); // escolhida sem nada preenchido: folha em branco com os materiais
       // guarda só o que falta (para o aviso); a inspeção é lida de novo, uma por vez, ao desenhar a página
       // (defensa escolhida uma a uma entra mesmo incompleta: o aviso de informações faltando mostra o que falta)
       if (v && (scope === 'pick' || includeIncomplete || countPhotos(v) >= L.length)) jobs.push({ si: i, id, name: reportNames.get(k), missing: missingInfo(i, v) });
@@ -5273,6 +5465,7 @@ const ACTIONS = {
   rmmatsel: () => openRemoveMaterialsDialog(),
   delsector: b => deleteCustomSector(Number(b.dataset.si)),
   rendef: () => renameDefensa(current.si, current.id),
+  prevdef: b => openDef(current.si, b.dataset.id),
   nextdef: b => openDef(current.si, b.dataset.id), // salva e fecha a visita (como o "‹ Setor") e abre a seguinte da lista
   moremenu: b => {
     const panel = document.getElementById('moreMenu');
@@ -5300,6 +5493,7 @@ const ACTIONS = {
     await saveCurrentNow();
     paintDef();
   },
+  viewphoto: b => openPhotoView(+b.dataset.j),
   pal: b => openPalette(b, b.dataset.j),
   editphoto: async b => {
     const j = +b.dataset.j;
@@ -5337,7 +5531,7 @@ const ACTIONS = {
   })
 };
 
-const LEAVE_DEF_ACTIONS = new Set(['sector', 'home', 'start', 'settings', 'export', 'nextdef']);
+const LEAVE_DEF_ACTIONS = new Set(['sector', 'home', 'start', 'settings', 'export', 'prevdef', 'nextdef']);
 app.addEventListener('click', async e => {
   const btn = e.target.closest('[data-a]');
   if (!btn) return;
@@ -6118,7 +6312,7 @@ window.addEventListener('offline', refreshConnectionBadge);
 
 /* ===================== INTERAÇÃO (v50) ===================== */
 /* Telas que trocam a página inteira: animam com direção (avança/volta). */
-const NAV_ACTIONS = new Set(['home', 'start', 'sector', 'def', 'addsector', 'settings', 'export', 'inspreview', 'nextdef']);
+const NAV_ACTIONS = new Set(['home', 'start', 'sector', 'def', 'addsector', 'settings', 'export', 'inspreview', 'prevdef', 'nextdef']);
 const isBackButton = b => /^\s*(‹|Voltar)/.test(b.textContent || '');
 let navTimer = 0;
 function markNav(dir) {
@@ -6150,7 +6344,7 @@ document.addEventListener('pointerdown', e => {
 
 /* Voltar do aparelho (botão/gesto do Android, gesto do Safari): volta uma tela dentro do app em vez de sair.
    Mantém uma entrada extra no histórico enquanto a tela tem botão "‹ Voltar"; na tela inicial, o voltar sai normalmente. */
-const OVERLAY_SEL = '.modal-backdrop,#pdfBox,#ed,#cam';
+const OVERLAY_SEL = '.modal-backdrop,#pdfBox,#ed,#cam,#photoView';
 const overlayOpen = () => [...document.querySelectorAll(OVERLAY_SEL)].some(el => el.getClientRects().length > 0);
 const backButton = () => app.querySelector('.topline > .btn[data-a]:first-child');
 /* trapPushed: a entrada extra foi criada nesta abertura do app (só então é seguro desfazê-la com history.back(),
@@ -6168,6 +6362,8 @@ window.addEventListener('popstate', () => {
   if (skipPop) { skipPop--; armBack(); return; } // foi o próprio app tirando a entrada extra; se o usuário já avançou de tela, arma de novo
   const pal = document.getElementById('pal');
   const panel = document.getElementById('moreMenu');
+  const viewer = document.getElementById('photoView');
+  if (viewer) { viewer.querySelector('#pvClose').click(); armBack(); return; } // foto ampliada: o voltar só fecha a foto
   if (overlayOpen() || pal || (panel && !panel.classList.contains('hidden'))) {
     if (pal) closePalette();
     if (panel && !panel.classList.contains('hidden')) { panel.classList.add('hidden'); app.querySelector('[data-a=moremenu]')?.setAttribute('aria-expanded', 'false'); }
@@ -6184,7 +6380,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '62';
+const APP_VERSION = '64';
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js?v=' + APP_VERSION).then(reg => {
     try { reg.update(); } catch (_) {}
@@ -6226,7 +6422,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
    Não faz nada com elementos que já têm nome/papel: se a tela já vier certa, isto não altera nada. */
 (function(){
   const NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|OPTION)$/;
-  const OVERLAYS = '.modal-backdrop,#pdfBox,#ed,#cam';
+  const OVERLAYS = '.modal-backdrop,#pdfBox,#ed,#cam,#photoView';
   const COLOR_NAMES = { '#ff2a2a': 'Cor vermelha', '#ffd400': 'Cor amarela', '#22c55e': 'Cor verde', '#ffffff': 'Cor branca' };
   const openedFrom = new WeakMap();
   let uid = 0, pending = false, toRestore = null;
