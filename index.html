@@ -2839,6 +2839,7 @@ function paintDef() {
   const { si, id, v } = current;
   const modelKey = D[si][1];
   closePalette(); // a paleta aberta apontava para a tela anterior
+  const keepY = onDefScreen() ? window.scrollY : 0; // redesenho da mesma ficha: fica onde estava (openDef vai ao topo sozinho)
   app.innerHTML = header() +
     `<div class="topline"><button class="btn secondary" data-a="sector" data-si="${si}">‹ Setor</button><b class="tl-title"><span class="tl-sec">${esc(D[si][0])}<span class="tl-dot"> · </span></span>Defensa ${esc(id)}</b>
       <button type="button" class="btn secondary more-btn" data-a="moremenu" aria-expanded="false" aria-controls="moreMenu" aria-label="Mais opções da defensa" title="Mais opções">⋯</button></div>
@@ -2901,7 +2902,8 @@ function paintDef() {
   if (endBtn) endBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); goBottom(); };
   ensureToTop(true);
   ensureToBottom(true);
-  requestAnimationFrame(() => { goTop(); setTimeout(goTop, 50); setTimeout(updateToBottom, 120); });
+  window.scrollTo(0, keepY);
+  requestAnimationFrame(() => { window.scrollTo(0, keepY); updateToTop(); setTimeout(updateToBottom, 120); });
 }
 
 function closePalette() {
@@ -3751,7 +3753,7 @@ async function startLive(j, photoMode = 'portrait') {
   const shotBtn = box.querySelector('#camShot');
   const validateOrientation = () => {
     const ok = orientationMatches();
-    shotBtn.disabled = !ok || switching;
+    shotBtn.disabled = switching; // na posição errada o toque explica o que fazer
     shotBtn.style.opacity = ok ? '1' : '.35';
     return ok;
   };
@@ -6571,6 +6573,7 @@ const ACTIONS = {
   reset: async () => {
     if (!confirm('Limpar fotos, condição, observações, quantidades e cores desta defensa? Os materiais cadastrados serão mantidos.')) return;
     current.v = blankKeepingMaterialSetup(current.v);
+    current.manualInspect = false;
     await saveCurrentNow();
     paintDef();
   },
@@ -7448,10 +7451,16 @@ function setMoreMenu(open) {
   app.querySelector('[data-a=moremenu]')?.setAttribute('aria-expanded', String(open));
 }
 /* Menu ⋯ fecha ao tocar fora dele. */
-document.addEventListener('pointerdown', e => {
+let menuTimer = 0;
+const tapOutsideMenu = e => {
   const panel = document.getElementById('moreMenu');
-  if (!panel || panel.classList.contains('hidden') || e.target.closest('#moreMenu,[data-a=moremenu]')) return;
-  setMoreMenu(false);
+  return !!panel && !panel.classList.contains('hidden') && !e.target.closest('#moreMenu,[data-a=moremenu]');
+};
+/* Só fecha depois que o toque já escolheu o alvo: fechar no pointerdown subia a página e o toque caía na linha de baixo. */
+document.addEventListener('click', e => { clearTimeout(menuTimer); if (tapOutsideMenu(e)) setMoreMenu(false); }, true);
+document.addEventListener('pointerup', e => { // iPhone: tocar em área vazia não gera click
+  clearTimeout(menuTimer);
+  if (tapOutsideMenu(e)) menuTimer = setTimeout(() => setMoreMenu(false), 350);
 }, true);
 
 /* Voltar do aparelho (botão/gesto do Android, gesto do Safari): volta uma tela dentro do app em vez de sair.
@@ -7462,6 +7471,7 @@ const backButton = () => app.querySelector('.topline > .btn[data-a]:first-child'
 /* trapPushed: a entrada extra foi criada nesta abertura do app (só então é seguro desfazê-la com history.back(),
    que fica dentro da mesma página; depois de recarregar, voltar a uma entrada antiga poderia recarregar o app). */
 let trapPushed = false, skipPop = 0;
+try { history.scrollRestoration = 'manual'; } catch (_) {} // o voltar que só fecha menu/foto/janela não pode levar a página ao topo
 function armBack() {
   try {
     const trap = !!(history.state && history.state.appBack);
@@ -7480,6 +7490,8 @@ window.addEventListener('popstate', () => {
   const panel = document.getElementById('moreMenu');
   const viewer = document.getElementById('photoView');
   if (viewer) { viewer.querySelector('#pvClose').click(); armBack(); return; } // foto ampliada: o voltar só fecha a foto
+  const dialog = [...document.querySelectorAll('.modal-backdrop')].pop();
+  if (dialog && dialog.onclick) { dialog.onclick({ target: dialog }); armBack(); return; } // janela que fecha ao tocar fora: o voltar também fecha
   if (overlayOpen() || pal || (panel && !panel.classList.contains('hidden'))) {
     if (pal) closePalette();
     if (panel && !panel.classList.contains('hidden')) setMoreMenu(false);
