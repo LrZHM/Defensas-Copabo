@@ -20,7 +20,6 @@ const REQUIRED = [
 // Arquivos que podem existir no repositório (ícones, manifesto). Se faltarem, a instalação segue normalmente.
 const OPTIONAL = [
   './manifest.webmanifest',
-  './manifest.json',
   './icons/favicon-32.png',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
@@ -85,7 +84,7 @@ async function topUp() {
   if (toppedUp) return;
   toppedUp = true;
   const cache = await caches.open(CACHE);
-  for (const u of REQUIRED) {
+  for (const u of REQUIRED.concat(OPTIONAL)) {
     if (!(await cache.match(u))) {
       try { const res = await fetch(new Request(u, { cache: 'reload' })); if (res.ok) await cache.put(u, res); else discard(res); } catch (_) {}
     }

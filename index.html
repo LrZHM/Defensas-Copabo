@@ -4040,7 +4040,7 @@ function settingsPage() {
     <button class="btn full" data-a="home" style="margin-top:8px">Voltar ao início</button>`;
   loadPreviews();
   const contractInput = document.getElementById('contractNumber');
-  contractInput.addEventListener('change', async () => {
+  contractInput.addEventListener('input', async () => {
     const val = contractInput.value.trim(); // vazio fica vazio: o PDF avisa antes de sair sem contrato
     settings.contractNumber = val;
     await put('settings', 'contractNumber', val);
@@ -4055,7 +4055,7 @@ function settingsPage() {
     document.getElementById('photoModeHint')?.remove();
   });
   const nameInput = document.getElementById('inspectorName');
-  nameInput.addEventListener('change', async () => {
+  nameInput.addEventListener('input', async () => {
     const name = nameInput.value.trim();
     settings.inspectorName = name;
     await put('settings', 'inspectorName', name);
@@ -5701,10 +5701,10 @@ async function resolveIncomingSector(sec, version = SHARE_VERSION) {
   const taken = n => D.some(s => s[0].toLowerCase() === n.toLowerCase());
   let name = cs.name;
   for (let n = 1; taken(name); n++) name = `${cs.name} (recebido${n > 1 ? ' ' + n : ''})`;
-  settings.customSectors = settings.customSectors || [];
-  settings.customSectors.push({ ...cs, name });
-  await put('settings', 'customSectors', settings.customSectors);
+  const customSectors = [...(settings.customSectors || []), { ...cs, name }];
   if (isImageData(sec.diagram)) await put('settings', 'diagram_' + cs.key, sec.diagram);
+  await put('settings', 'customSectors', customSectors);
+  settings.customSectors = customSectors; // só depois de gravar: tentar de novo não cria o setor em dobro
   applyCustomSectors();
   si = D.findIndex(s => s[1] === cs.key);
   if (si < 0) throw new Error('Não foi possível criar o setor recebido.');
@@ -7518,6 +7518,22 @@ document.addEventListener('pointerdown', e => {
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
 const APP_VERSION = '73';
+/* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
+   Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
+try {
+  const tabs = new BroadcastChannel('copabo-defensas-abas');
+  let stale = false;
+  const refresh = () => { if (stale && !pendingSaves.size && !overlayOpen() && document.visibilityState === 'visible') location.reload(); };
+  tabs.onmessage = () => { stale = true; flushQuietly(); };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+  document.addEventListener('pointerdown', refresh, true);
+  tabs.postMessage('aberta');
+} catch (_) { /* navegador sem BroadcastChannel: segue como antes */ }
+/* Gravação que falhou sem ninguém avisar (assinatura, nome, contrato, formato das fotos). */
+window.addEventListener('unhandledrejection', e => {
+  if (e.reason && e.reason.name === 'QuotaExceededError' && !warnedErrors.has(e.reason)) alert('Não foi possível salvar: ' + errorText(e.reason) + '. Libere espaço e tente de novo.');
+});
 /* Pede ao navegador para não apagar as inspeções quando faltar espaço no aparelho (sem suporte ou recusado: segue como antes). */
 try { navigator.storage?.persist?.().catch(() => {}); } catch (_) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
