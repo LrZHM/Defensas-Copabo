@@ -4138,7 +4138,7 @@ const RESUMO_COLS = [
 function customResumoSheets() {
   const used = new Set(['resumo', 'history', ...RESUMO_SHEETS.map(c => c.tab.toLowerCase())]);
   return D.slice(D_ORIG.length).map((s, i) => {
-    const base = s[0].replace(/[\[\]:*?\/\\\u0000-\u001F]/g, ' ').replace(/^['\s]+|['\s]+$/g, '').slice(0, 26).trim() || 'Setor';
+    const base = s[0].replace(/[\[\]:*?\/\\\u0000-\u001F]/g, ' ').replace(/^['\s]+/, '').slice(0, 26).replace(/['\s]+$/, '') || 'Setor';
     let tab = base;
     for (let n = 2; used.has(tab.toLowerCase()); n++) tab = `${base} (${n})`;
     used.add(tab.toLowerCase());
@@ -4258,6 +4258,13 @@ class SheetBuilder {
     if (c1 !== c2 || r1 !== r2) this.merges.push(`${colName(c1)}${r1}:${colName(c2)}${r2}`);
   }
   height(row, pt) { this.heights.set(row, pt); }
+  // O Excel não ajusta sozinho a altura de linha com células mescladas: texto que quebra em 2 ou mais linhas saía cortado.
+  fitMerged(row, c1, c2, text) {
+    const px = this.widths.slice(c1 - 1, c2).reduce((a, w) => a + w * 7, 0) * 0.95 - 6;
+    SheetBuilder.ctx = SheetBuilder.ctx || document.createElement('canvas').getContext('2d');
+    const n = wrapLines(SheetBuilder.ctx, text, '13.34px Arial, Helvetica, sans-serif', px).length;
+    if (n > 1) this.height(row, Math.min(409, n * 13 + 2));
+  }
   get lastRow() { return Math.max(0, ...this.rows.keys()); }
   xml({ drawing } = {}) {
     const rows = [...this.rows.keys()].sort((a, b) => a - b).map(r => {
@@ -4316,6 +4323,7 @@ function writeSheetHeader(S, nCols, local, period, titleOnly = false) {
   S.merge(1, 2, mid, 2, 'Local da Inspeção', XS.label);
   S.merge(mid + 1, 2, nCols, 2, 'Período da Inspeção', XS.label);
   S.merge(1, 3, mid, 3, local, XS.value);
+  S.fitMerged(3, 1, mid, local);
   S.merge(mid + 1, 3, nCols, 3, period, XS.value);
 }
 
@@ -4422,6 +4430,7 @@ function buildSectorSheet(cfg, si, records) {
   let sumInst = 0, sumDam = 0, anyInst = false;
   for (const T of totals) {
     S.merge(1, r, nameEnd, r, T.name, XS.left);
+    S.fitMerged(r, 1, nameEnd, T.name);
     S.set(nCols - 1, r, T.hasInstalled ? T.installed : '', XS.cell);
     S.set(nCols, r, T.damaged, XS.cell);
     if (T.hasInstalled) { sumInst += T.installed; anyInst = true; }
@@ -4956,15 +4965,15 @@ function renderPage(ctx, d) {
   const useDiag = !d.noDiagram;
   const leftW = useDiag ? 84 : 0, gap = useDiag ? 3 : 0, rightX = X0 + leftW + gap, rightW = CW - leftW - gap;
 
-  const notesFit = w => {
+  const notesFit = (w, maxLines = 8) => {
     const txt = 'Observações: ' + d.notes;
     // muitas linhas curtas (lista): vira texto corrido para nada ser cortado
-    const flat = wrapLines(ctx, txt, FONT(1.8), mm(w)).length > 8 ? txt.replace(/\s*\n\s*/g, ' / ') : txt;
+    const flat = wrapLines(ctx, txt, FONT(1.8), mm(w)).length > maxLines ? txt.replace(/\s*\n\s*/g, ' / ') : txt;
     return fitWrap(ctx, flat, w, 8, 2.4, 1.8, false);
   };
   let tableH = mainH;
   if (!useDiag && d.notes) { // sem diagrama: as observações ficam numa faixa embaixo da tabela
-    const nf = notesFit(rightW - 4), nh = nf.lines.length * nf.fs * 1.2 + 2, ny = mainY + mainH - nh;
+    const nf = notesFit(rightW - 4, 2), nh = nf.lines.length * nf.fs * 1.2 + 2, ny = mainY + mainH - nh;
     R(rightX, ny, rightW, nh, '#fafafa', '#ccc', 0.15);
     nf.lines.forEach((ln, k) => T(ln, rightX + 2, ny + 1 + k * nf.fs * 1.2, nf.fs));
     tableH = mainH - nh - 1.5;
