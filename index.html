@@ -206,8 +206,7 @@ input[type=date]::-webkit-datetime-edit { padding: 0 }
   #app:has(#contractNumber)>*, #app:has(#exportScope)>* { grid-column: 1/-1; min-width: 0 }
   #app:has(#contractNumber)>.card, #app:has(#exportScope)>.card { grid-column: auto; margin: 0 0 16px }
   #app:has(#contractNumber)>.btn.full { grid-column: auto; margin-right: 0 }
-  #app:has(#contractNumber)>.btn[data-a=suggest] { margin-top: 0 }
-  #app:has(#contractNumber)>.btn[data-a=shareapp], #app:has(#contractNumber)>.btn[data-a=home] { grid-column: 1 }
+  #app:has(#contractNumber)>.btn[data-a=importfile], #app:has(#contractNumber)>.btn[data-a=home] { grid-column: 1 }
 }
 @media (min-width:761px) and (max-width:1180px) {
   #cam .cam-bar, #ed .ed-bar { padding: 16px 24px }
@@ -941,7 +940,7 @@ h1 + p.muted { margin: 0 0 16px }
 #edFit.off { visibility: hidden }
 
 /* v65: tela inicial inteira na tela do celular, sem rolar. A altura do aparelho decide o aperto:
-   alta = menu em lista; média e baixa = menu em 2 colunas; deitado = tudo em 2 colunas.
+   alta = menu em lista; baixa = menu em 2 colunas; deitado = tudo em 2 colunas.
    Se não couber (letra do sistema muito grande, aviso de compatibilidade), a página volta a rolar: nada fica cortado. */
 .insp-opts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px }
 .insp-opts .btn { min-height: 48px; padding: 8px; white-space: normal; line-height: 1.2 }
@@ -958,7 +957,7 @@ h1 + p.muted { margin: 0 0 16px }
   .home { display: flex; flex-direction: column; gap: 12px }
   .home>* { margin: 0 }
   .home>.home-note { margin: -8px 0 0; line-height: 1.35 }
-  .home .menu-list { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 200px }
+  .home .menu-list { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 256px }
   .home .menu-list .btn.secondary { flex: 1 1 auto }
   .home .home-foot { margin-top: auto; font-size: var(--fs-xs); line-height: 1.35 }
   .home-foot p, .home-foot .data-ver { margin: 0; font-size: var(--fs-xs) }
@@ -983,12 +982,12 @@ h1 + p.muted { margin: 0 0 16px }
   .home .insp-opts .btn { min-height: 44px }
   .home .menu-list .btn.secondary { min-height: 44px; padding: 0 12px }
 }
-/* Tela muito baixa: os 3 itens do menu viram uma faixa de 3 colunas */
-@media(max-width:760px) and (max-height:600px) and (orientation:portrait),(max-height:360px) and (orientation:landscape) {
-  .home .menu-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); min-height: 56px; max-height: 72px }
-  .home .menu-list .btn.secondary { justify-content: center; min-height: 48px; padding: 4px; font-size: var(--fs-sm); line-height: 1.25; text-align: center; white-space: normal; overflow-wrap: break-word }
-  .home .menu-list .btn.secondary + .btn.secondary, .home .menu-list .hidden + .btn.secondary { border-top: 0; border-left: 1px solid var(--line) }
-  .home .menu-list .btn.secondary::after { display: none }
+/* Tela baixa: os 4 itens do menu em 2 colunas */
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) {
+  .home .menu-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(44px,1fr); max-height: 128px }
+  .home .menu-list .btn.secondary { line-height: 1.2; white-space: normal }
+  .home .menu-list .btn.secondary:nth-child(2) { border-top: 0 }
+  .home .menu-list .btn.secondary:nth-child(even) { border-left: 1px solid var(--line) }
 }
 @media(max-height:500px) and (orientation:landscape) {
   .home {
@@ -1046,7 +1045,7 @@ h1 + p.muted { margin: 0 0 16px }
   .btn.cta { font-size: var(--fs-md); padding-left: 8px; padding-right: 8px }
 }
 @media(max-width:350px) and (max-height:600px) {
-  .home .menu-list .btn.secondary { font-size: var(--fs-xs); padding: 4px 2px }
+  .home .menu-list .btn.secondary { font-size: var(--fs-sm); padding: 0 8px 0 12px }
 }
 </style>
 </head>
@@ -2207,8 +2206,8 @@ function home() {
     </div>
     <nav class="card menu-list" aria-label="Mais ações">
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
-      <button class="btn secondary full" data-a="importfile">Anexar Inspeções</button>
-      <input class="hidden" type="file" id="importFile" accept=".html,.htm,.json,.txt,text/html,application/json,text/plain">
+      <button class="btn secondary full" data-a="shareapp">Compartilhar Dados</button>
+      <button class="btn secondary full" data-a="suggest">Enviar sugestões</button>
       <button class="btn secondary full" data-a="settings">Configurações</button>
     </nav>
     <div class="card insp-panel" id="inspPanel"><h2>Defensas inspecionadas</h2><p class="muted" style="margin:0">Carregando…</p></div>
@@ -3997,8 +3996,8 @@ function settingsPage() {
         .filter(([k, names]) => names.length).map(([k, names]) =>
         `<label id="lbl-diag-${esc(k)}">Diagrama ${esc(k.toUpperCase())} <span class="muted">(${esc(names.join(', '))})</span></label><input type="file" accept="image/*,.pdf,application/pdf" data-diagram="${esc(k)}" aria-labelledby="lbl-diag-${esc(k)}"><img id="preview-${esc(k)}" class="setting-img">`
       ).join(''); return _d ? '<div class="card"><h2>Diagramas</h2>' + _d + '</div>' : ''; })()}
-    <button class="btn secondary full" data-a="shareapp">Enviar / guardar cópia</button>
-    <button class="btn secondary full" data-a="suggest">Enviar sugestão</button>
+    <button class="btn secondary full" data-a="importfile">Anexar Dados</button>
+    <input class="hidden" type="file" id="importFile" accept=".html,.htm,.json,.txt,text/html,application/json,text/plain">
     <button class="btn full" data-a="home" style="margin-top:8px">Voltar ao início</button>`;
   loadPreviews();
   const contractInput = document.getElementById('contractNumber');
@@ -5472,7 +5471,7 @@ async function shareInspections(si, ids, label) {
     showFileReady({
       prefix: 'sh', title: 'Arquivo de inspeções pronto ✓',
       summary: `${esc(label)} · ${filled} de ${ids.length} defensa${ids.length > 1 ? 's' : ''} com dados · ${(blob.size / 1048576).toFixed(1)} MB`,
-      note: 'Envie para o outro inspetor. No app dele: Início › Anexar Inspeções.',
+      note: 'Envie para o outro inspetor. No app dele: Configurações › Anexar Dados.',
       // Alguns Android só compartilham arquivos .txt; o conteúdo é o mesmo.
       files: [new File([blob], base + '.json', { type: 'application/json' }), new File([blob], base + '.txt', { type: 'text/plain' })]
     });
@@ -5784,7 +5783,7 @@ function fullCoverHtml({ version, from, now, n, nInspected }) {
     <ol>
       <li>Salve o arquivo no celular (Arquivos, Downloads ou Drive).</li>
       <li>Abra o app de Inspeção de Defensas.</li>
-      <li>Toque em <b>Anexar Inspeções</b> e escolha este arquivo.</li>
+      <li>Em <b>Configurações</b>, toque em <b>Anexar Dados</b> e escolha este arquivo.</li>
     </ol>
   </div>
   <div class="aviso">Este arquivo guarda as inspeções, fotos, setores e defensas da versão v${version}. Não edite nem renomeie a extensão do arquivo. Ao receber, os dados do aparelho são substituídos por esta versão.</div>
@@ -5797,7 +5796,7 @@ async function openShareAppMenu() {
   const next = (settings.dataVersion || 0) + 1, pending = await countUncopied();
   if (document.querySelector('.modal-backdrop')) return; // toque duplo no botão
   askChoice({
-    title: 'Enviar / guardar cópia', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
+    title: 'Compartilhar Dados', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
     body: `<p style="margin:0 0 8px">${pending === null ? 'Não foi possível conferir se há inspeções sem cópia. Por segurança, gere uma.' : !pending ? 'Nenhuma inspeção pendente de cópia.' : !readHint(HINT_COPY) && settings.dataVersion ? `<b>Nenhuma cópia registrada desde a atualização do app.</b> Gere uma para garantir ${pending === 1 ? 'a inspeção' : `as ${pending} inspeções`} deste celular.`
         : `<b>${pending === 1 ? '1 inspeção está' : pending + ' inspeções estão'} só neste celular.</b> Se ele for perdido, ${pending === 1 ? 'ela se perde' : 'elas se perdem'}.`}</p>
       <p class="muted" style="margin:0 0 12px">${dataVersionText()}</p>`,
@@ -5855,7 +5854,7 @@ async function shareFullApp() {
       prefix: 'full', title: unread.length ? `Cópia incompleta: falta${unread.length > 1 ? 'm' : ''} ${unread.length}`
         : `Versão v${version} pronta ✓`,
       summary: `${plural(n, 'defensa')} com dados · ${(blob.size / 1048576).toFixed(1)} MB`,
-      note: (unread.length ? `<b>Não foi possível ler: ${unread.slice(0, 5).map(k => esc(recordLabel(k))).join('; ')}${unread.length > 5 ? '…' : ''}.</b> Feche o app, abra de novo e gere outra cópia. ` : '') + 'Para guardar uma cópia, salve o arquivo fora deste celular (e-mail, Drive ou computador). Para passar a outro inspetor, envie o arquivo: no app dele, Início › Anexar Inspeções.',
+      note: (unread.length ? `<b>Não foi possível ler: ${unread.slice(0, 5).map(k => esc(recordLabel(k))).join('; ')}${unread.length > 5 ? '…' : ''}.</b> Feche o app, abra de novo e gere outra cópia. ` : '') + 'Para guardar uma cópia, salve o arquivo fora deste celular (e-mail, Drive ou computador). Para passar a outro inspetor, envie o arquivo: no app dele, Configurações › Anexar Dados.',
       onSaved: () => { markCopied(unread); },
       files: [new File([blob], base + '.html', { type: 'text/html' }), new File([blob], base + '.txt', { type: 'text/plain' })]
     });
@@ -6040,7 +6039,7 @@ async function importFullBackup(file) {
    e um pacote grande não precisa caber inteiro na memória. */
 async function importInspections(file) {
   if (!file) return;
-  if (await isFullBackupFile(file)) return importFullBackup(file); // escolheu um pacote completo em "Anexar Inspeções"
+  if (await isFullBackupFile(file)) return importFullBackup(file); // escolheu um pacote completo em "Anexar Dados"
   let written = 0;
   try {
     let src = await openSharePackage(file);
@@ -6276,7 +6275,7 @@ async function clearSector(si) {
 async function clearAllSectors() {
   const all = sectorsAndKeys().keys, keys = await keysWithContent(all) || all;
   if (!keys.length) return alert('Nenhuma defensa tem informações para limpar.');
-  const typed = prompt(`Isto apaga TODAS as fotos, condições, observações, quantidades e cores de ${keys.length} defensa${keys.length > 1 ? 's' : ''}, em TODOS os setores. Não pode ser desfeito.\n\nSetores, defensas e materiais cadastrados continuam. Para guardar uma cópia antes, use "Enviar / guardar cópia" em Configurações.\n\nDigite LIMPAR TUDO para confirmar:`);
+  const typed = prompt(`Isto apaga TODAS as fotos, condições, observações, quantidades e cores de ${keys.length} defensa${keys.length > 1 ? 's' : ''}, em TODOS os setores. Não pode ser desfeito.\n\nSetores, defensas e materiais cadastrados continuam. Para guardar uma cópia antes, use "Compartilhar Dados" na tela inicial.\n\nDigite LIMPAR TUDO para confirmar:`);
   if (typed === null) return;
   if (typed.trim().replace(/\s+/g, ' ').toUpperCase() !== 'LIMPAR TUDO') return alert('Nada foi apagado. Para limpar, é preciso digitar LIMPAR TUDO.');
   toast('Limpando…');
@@ -7390,7 +7389,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '68';
+const APP_VERSION = '69';
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js?v=' + APP_VERSION).then(reg => {
     try { reg.update(); } catch (_) {}
