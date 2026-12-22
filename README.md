@@ -11,6 +11,7 @@ pwa-copabo/
 ├── manifest.webmanifest    ← configuração PWA
 ├── sw.js                   ← cache offline
 ├── icons/                  ← ícones do app
+├── assets/pdfjs/           ← leitor de PDF (diagramas em PDF, sem internet)
 └── README.md
 ```
 
@@ -39,6 +40,7 @@ pwa-copabo/
    - `manifest.webmanifest`
    - `sw.js`
    - pasta `icons/`
+   - pasta `assets/`
    - `README.md` (opcional)
 4. Volte ao GitHub Desktop. Os arquivos devem aparecer em **Changes**.
 5. Em **Summary**, escreva: `Publicar app Defensas Copabo`
@@ -86,6 +88,7 @@ Depois de instalado, o app abre em tela cheia (sem barra do navegador) e continu
 ---
 
 ## Atualizar o app no futuro
+0. Aumente `APP_VERSION` no fim do `index.html` (é o único número a mudar; o `sw.js` lê dele).
 1. Substitua o `index.html` (ou outros arquivos) na pasta local do repositório.
 2. No GitHub Desktop: **Commit** → **Push origin**.
 3. Em até 1–2 minutos o site atualiza. No celular, abra o app online uma vez para o cache renovar.

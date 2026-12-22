@@ -7,8 +7,8 @@
      antiga; sem internet, serve a cópia guardada do mesmo arquivo.
    - A instalação não falha inteira se um arquivo faltar: usa a cópia da versão anterior (se houver) e tenta de
      novo na próxima abertura com internet.
-   Ao publicar uma versão nova, aumente VERSION (e o ?v= do registro no index.html). */
-const VERSION = 'v47';
+   Ao publicar uma versão nova, aumente só APP_VERSION no index.html: a versão chega aqui pelo ?v= do registro. */
+const VERSION = 'v' + (new URL(self.location.href).searchParams.get('v') || '0');
 const CACHE = 'copabo-defensas-' + VERSION;
 const PREFIX = 'copabo-defensas-';
 const NAV_TIMEOUT_MS = 4000;
@@ -28,7 +28,9 @@ const OPTIONAL = [
   './icons/icon-1024.png',
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-maskable-1024.png'
+  './icons/icon-maskable-1024.png',
+  './assets/pdfjs/pdf.min.js',
+  './assets/pdfjs/pdf.worker.min.js'
 ];
 
 // Resposta de erro (404...) não lida prende a conexão; com várias presas, os downloads seguintes ficam parados.
@@ -95,9 +97,9 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const scope = new URL(self.registration.scope);
-  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return; // GPS, endereço e pdf.js seguem direto
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return; // busca de endereço segue direto
 
-  const isPage = req.mode === 'navigate' || url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
+  const isPage = url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
   if (isPage) {
     const cacheP = caches.open(CACHE);
     const net = fetch(req, { cache: 'no-store' });

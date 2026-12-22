@@ -46,7 +46,7 @@
   --t-hold:700ms;
   --ease-out:cubic-bezier(.2,.8,.2,1);
   /* Escala de texto (6 tamanhos) */
-  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:16px; --fs-xl:19px; --fs-2xl:26px;
+  --fs-xs:15px; --fs-sm:16px; --fs-md:18px; --fs-lg:20px; --fs-xl:24px; --fs-2xl:32px;
   /* Cantos: campo e etiqueta, botão, painel, janela */
   --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xl:14px;
   /* Espaçamento: múltiplos de 4 px (4, 8, 12, 16, 20, 24); 1 e 2 px só em linhas finas */
@@ -421,7 +421,7 @@ h2 { font-size: var(--fs-lg) }
 
 /* Botões */
 .btn {
-  min-height: 48px; padding: 12px 16px; border-radius: var(--r-md); font: 600 14px/1.2 system-ui,-apple-system,Arial,sans-serif;
+  min-height: 48px; padding: 12px 16px; border-radius: var(--r-md); font: 700 var(--fs-btn,17px)/1.2 system-ui,-apple-system,Arial,sans-serif;
   transition: transform var(--t-fast) var(--ease-out),background-color var(--t-mid),color var(--t-mid),border-color var(--t-mid);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
@@ -670,7 +670,7 @@ input.qty::placeholder { font-weight: 400 }
 .stock-lock { width: 14px; height: 14px; font-size: 0; background: var(--icon); -webkit-mask: var(--i-lock) center/contain no-repeat; mask: var(--i-lock) center/contain no-repeat }
 .stock-edit::before { content: ''; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--i-edit) center/contain no-repeat; mask: var(--i-edit) center/contain no-repeat }
 /* Qtd. avariada: o rótulo mora dentro do campo */
-.comp-head>.fld:nth-last-child(2)>small { position: absolute; top: 5px; left: 0; right: 0; text-align: center; pointer-events: none }
+.comp-head>.fld:nth-last-child(2)>small { position: absolute; top: 5px; left: 0; right: 0; text-align: center; pointer-events: none; font-size: 13px; letter-spacing: -.2px }
 .fld input.qty[data-partqty] { min-height: 48px; padding: 20px 4px 4px; text-align: center; font-weight: 700; line-height: 1.2 }
 .seg { border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--card); overflow: hidden }
 .seg button { border: 0; border-radius: 0; background: transparent; min-height: 46px; padding: 0 4px; color: var(--ink); font-weight: 600 }
@@ -759,7 +759,7 @@ h1 + p.muted { margin: 0 0 16px }
 }
 /* Andamento em destaque */
 .insp-panel h2 { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin: 0 0 4px }
-.insp-big b { font-size: 36px; font-weight: 700; letter-spacing: -.5px }
+.insp-big b { font-size: 44px; font-weight: 700; letter-spacing: -.5px }
 .insp-big .insp-pct { font-size: var(--fs-lg); font-weight: 700; color: var(--navy) }
 /* Menu como lista agrupada: uma caixa, linhas separadas por fio fino, seta à direita */
 .menu-list { padding: 0; overflow: hidden }
@@ -906,7 +906,7 @@ h1 + p.muted { margin: 0 0 16px }
 }
 /* iPhone: campo com menos de 16 px pode dar zoom ao tocar */
 @supports (-webkit-touch-callout:none) {
-  input, select, textarea, .component textarea, .component .obs textarea { font-size: 16px }
+  input, select, textarea, .component textarea, .component .obs textarea { font-size: max(16px,var(--fs-md)) }
 }
 
 /* v64: zoom nas fotos */
@@ -928,10 +928,10 @@ h1 + p.muted { margin: 0 0 16px }
 .pv-bar { justify-content: center }
 .pv-top button, .pv-bar button, #edFit {
   min-width: 56px; min-height: 48px; padding: 8px 16px; border: 1px solid var(--dark-line); border-radius: var(--r-md); background: var(--dark-btn);
-  color: #fff; font: 600 14px/1.2 system-ui,-apple-system,Arial,sans-serif; cursor: pointer; touch-action: manipulation;
+  color: #fff; font: 700 var(--fs-btn,17px)/1.2 system-ui,-apple-system,Arial,sans-serif; cursor: pointer; touch-action: manipulation;
 }
-.pv-bar button { font-size: 20px }
-.pv-bar #pvFit { min-width: 80px; font-size: 14px }
+.pv-bar button { font-size: 22px }
+.pv-bar #pvFit { min-width: 80px; font-size: 17px }
 .pv-stage { flex: 1 1 0; min-height: 0; overflow: hidden; background: #000; touch-action: none; user-select: none; -webkit-user-select: none }
 .pv-stage img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none }
 #ed { overflow: hidden }
@@ -984,10 +984,10 @@ h1 + p.muted { margin: 0 0 16px }
 }
 /* Tela baixa: os 4 itens do menu em 2 colunas */
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) {
-  .home .menu-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(44px,1fr); max-height: 128px }
+  .home .menu-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(44px,1fr)); grid-auto-flow: column; max-height: 128px }
   .home .menu-list .btn.secondary { line-height: 1.2; white-space: normal }
-  .home .menu-list .btn.secondary:nth-child(2) { border-top: 0 }
-  .home .menu-list .btn.secondary:nth-child(even) { border-left: 1px solid var(--line) }
+  .home .menu-list .btn.secondary:nth-child(3) { border-top: 0 }
+  .home .menu-list .btn.secondary:nth-child(n+3) { border-left: 1px solid var(--line) }
 }
 @media(max-height:500px) and (orientation:landscape) {
   .home {
@@ -1015,6 +1015,14 @@ h1 + p.muted { margin: 0 0 16px }
   .home .insp-opts { margin-top: auto; padding-top: 12px }
   .home>.cta-wrap { max-width: calc(50% - 12px) }
 }
+
+/* v71: letra maior em todo o app. Celular estreito usa um degrau abaixo, para nada ficar cortado. */
+@media(max-width:350px) {
+  :root { --fs-xs:14px; --fs-sm:15px; --fs-md:16px; --fs-lg:18px; --fs-xl:21px; --fs-2xl:28px; --fs-btn:15px }
+}
+/* Anterior e próxima em preto */
+.btn.secondary.next-def, .def-neighbors .next-def span, .def-neighbors .next-def b { color: #000 }
+.def-actions .btn.last-odd { grid-column: 1/-1 }
 
 /* v66: continuar, sem cópia, resumo do PDF, o que falta */
 .cta-wrap { display: flex; gap: 8px }
@@ -2206,9 +2214,9 @@ function home() {
     </div>
     <nav class="card menu-list" aria-label="Mais ações">
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
-      <button class="btn secondary full" data-a="shareapp">Compartilhar Dados</button>
       <button class="btn secondary full" data-a="suggest">Enviar sugestões</button>
       <button class="btn secondary full" data-a="settings">Configurações</button>
+      <button class="btn secondary full" data-a="shareapp">Compartilhar Dados</button>
     </nav>
     <div class="card insp-panel" id="inspPanel"><h2>Defensas inspecionadas</h2><p class="muted" style="margin:0">Carregando…</p></div>
     <div class="home-foot">
@@ -2283,7 +2291,7 @@ async function inspectionStats() {
 }
 /* "1 defensa", "3 defensas", "0 defensas". */
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+const pct = (a, b) => !b ? 0 : a >= b ? 100 : Math.min(99, Math.round(a * 100 / b)); // 100% só quando não falta nenhuma
 let shownDone = null; // inspecionadas na última vez que o painel apareceu: a barra anda daí até o valor novo
 async function fillInspectionPanel() {
   const el = document.getElementById('inspPanel');
@@ -2295,8 +2303,8 @@ async function fillInspectionPanel() {
     <div class="insp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${st.total}" aria-valuenow="${st.done}" aria-label="Defensas inspecionadas"><span style="width:${pct(st.done, st.total)}%"></span></div>
     <p class="muted" style="margin:2px 0 0">${st.total - st.done} pendente${st.total - st.done === 1 ? '' : 's'} · atualizado agora</p>
     <div class="insp-opts">
-      <button type="button" class="btn secondary" data-a="inspreview" aria-label="Revisar defensas inspecionadas">Revisar inspecionadas</button>
-      <button type="button" class="btn secondary" data-a="inspsectors">Ver por setor</button>
+      <button type="button" class="btn secondary" data-a="inspsectors">Ver setor</button>
+      <button type="button" class="btn secondary" data-a="inspreview">Revisar defensas</button>
     </div>`;
   const was = shownDone;
   shownDone = st.done;
@@ -2687,6 +2695,7 @@ async function openDef(si, id) {
   const cs = customSectorByModel(si);
   if (typeof v.noQuantity !== 'boolean') v.noQuantity = !!(cs && cs.noQuantity);
   applyQtyDefault(si, v);
+  if (app.contains(document.activeElement)) document.activeElement.blur(); // conclui a QUANT. em edição ainda na ficha de origem
   // Troca "current" de uma vez, com a ficha pronta: enquanto o banco responde, a tela antiga segue coerente.
   current = { si, id, v, fingerprint: recordFingerprint(v), manualInspect: false };
   writeHint(HINT_LAST, { si, id, name: D[si][0] });
@@ -2740,14 +2749,38 @@ function refreshDefStatus() {
   [...el.children].forEach((c, i) => { if (before.length && before[i] !== c.textContent) tick(c); });
 }
 
+/* Próximo setor com defensas, na ordem da tela, e a primeira defensa dele; null no último setor. */
+function nextSectorOf(si) {
+  const order = sectorDisplayOrder();
+  for (const n of order.slice(order.indexOf(si) + 1)) {
+    const first = list(n)[0];
+    if (first) return { si: n, id: first[0] };
+  }
+  return null;
+}
+/* Última defensa do setor: avisa que vai mudar de setor antes de abrir a primeira defensa do próximo. */
+async function goNextSector() {
+  const from = current.si, to = nextSectorOf(from);
+  if (!to || document.querySelector('.modal-backdrop')) return; // toque duplo no botão
+  const go = await askChoice({
+    title: 'Ir para o próximo setor', titleId: 'nextSecTitle', attr: 'nextsec', dismiss: 'no', choices: [['go', 'Ir para o próximo setor'], ['no', 'Ficar neste setor']],
+    body: `<p>Esta é a última defensa de <b>${esc(D[from][0])}</b>. Você vai para o setor <b>${esc(D[to.si][0])}</b>, defensa <b>${esc(to.id)}</b>.</p>`
+  });
+  if (go !== 'go') return;
+  await finishDefVisit();
+  markNav('fwd');
+  await openDef(to.si, to.id);
+}
+
 /* Botões para a defensa anterior e a próxima, na ordem da lista do setor. */
 function defNeighborsHtml(si, id) {
   const ids = list(si).map(x => x[0]), at = ids.indexOf(id);
   const pv = at > 0 ? ids[at - 1] : undefined, nx = at >= 0 ? ids[at + 1] : undefined;
-  if (pv === undefined && nx === undefined) return '';
+  const ns = nx === undefined ? nextSectorOf(si) : null; // última defensa: o botão leva ao próximo setor
+  if (pv === undefined && nx === undefined && !ns) return '';
   const btn = (to, action, text, html) => to === undefined ? '' :
     `<button type="button" class="btn secondary next-def" data-a="${action}" data-id="${esc(to)}" aria-label="${text}: ${esc(to)}">${html}</button>`;
-  return `<div class="def-neighbors">${btn(pv, 'prevdef', 'Defensa anterior', `<span>‹ Anterior</span><b>${esc(pv)}</b>`)}${btn(nx, 'nextdef', 'Próxima defensa', `<span>Próxima ›</span><b>${esc(nx)}</b>`)}</div>`;
+  return `<div class="def-neighbors">${btn(pv, 'prevdef', 'Defensa anterior', `<span>‹ Anterior</span><b>${esc(pv)}</b>`)}${btn(nx, 'nextdef', 'Próxima defensa', `<span>Próxima ›</span><b>${esc(nx)}</b>`)}${ns ? `<button type="button" class="btn secondary next-def" data-a="nextsec" aria-label="Próximo setor: ${esc(D[ns.si][0])}"><span>Próximo setor ›</span><b>${esc(D[ns.si][0])}</b></button>` : ''}</div>`;
 }
 
 /* Uma foto do registro fotográfico (j: 0 lado esquerdo, 1 frontal, 2 lado direito, 3 e 4 frontais a mais da Alamoa) com seus botões. */
@@ -2814,7 +2847,8 @@ function paintDef() {
       <button type="button" class="btn secondary more-btn" data-a="moremenu" aria-expanded="false" aria-controls="moreMenu" aria-label="Mais opções da defensa" title="Mais opções">⋯</button></div>
     <div class="sec-actions more-panel hidden" id="moreMenu">
       <div class="def-status" id="defStatus" data-a="gocond" role="button" tabindex="0" aria-label="Andamento da ficha. Toque para ir à condição da defensa">${defStatusHtml(si, v)}</div>
-      <button type="button" class="btn rename" data-a="rendef">Renomear defensa</button></div>
+      <button type="button" class="btn rename" data-a="rendef">Renomear defensa</button>
+      <button type="button" class="btn danger" data-a="reset">Limpar informações</button></div>
     <div class="card">
       <label>Data de inspeção</label>
       <input type="date" id="inspectionDate" value="${esc(v.inspectionDate || '')}">
@@ -2828,7 +2862,6 @@ function paintDef() {
       <div class="preset-row">${Object.keys(PRESETS).map(k => `<button type="button" class="btn secondary pick-mode" data-a="preset" data-preset="${k}">${esc(PRESETS[k].label || RESUMO_COND_BY_KEY[k].label)}</button>`).join('')}</div>
     </div>
     <div class="card">
-      <h2>Componentes / materiais</h2>
       <p class="muted material-model hidden">${modelKey ? `Modelo: ${esc(modelKey)}` : 'Modelo não definido'}</p>
       <hr style="border:0;border-top:1px solid var(--line,#d7dde1);margin:12px 0">
       <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:12px 0;color:var(--ink)">
@@ -2861,8 +2894,7 @@ function paintDef() {
     <div class="actions def-actions">
       <button class="btn" data-a="pdfone">PDF desta defensa</button>
       <button class="btn secondary" data-a="sharedef">Compartilhar defensa</button>
-      <button class="btn danger" data-a="reset">Limpar informações</button>
-      <button class="btn danger" data-a="remove">Remover defensa</button>
+      <button class="btn danger last-odd" data-a="remove">Remover defensa</button>
     </div>
     <p class="muted">Salvamento automático ao alterar campos. Os dados permanecem neste aparelho.</p>
     <button type="button" class="btn secondary full nav-text-btn" id="btnTopDef" style="margin-top:16px">↑ Voltar ao topo</button>`;
@@ -3671,13 +3703,15 @@ async function startLive(j, photoMode = 'portrait') {
   // Toque duplo abria duas câmeras (dois streams); fechar uma desligava o GPS da outra.
   if (startLive.opening || document.getElementById('cam')) return;
   startLive.opening = true;
+  const owner = photoOwner();
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { ...LIVE_CAMERA_SIZE, facingMode: { ideal: 'environment' } }, audio: false
     });
-  } catch (e) { return fallback(); }
+  } catch (e) { return sameOwner(owner) ? fallback() : undefined; }
   finally { startLive.opening = false; }
+  if (!sameOwner(owner)) { stream.getTracks().forEach(t => t.stop()); return; } // saiu da ficha enquanto a câmera abria
   const box = document.createElement('div');
   box.id = 'cam';
   box.innerHTML = `<video playsinline muted autoplay></video><canvas id="camStamp" style="position:absolute;pointer-events:none"></canvas>
@@ -3922,6 +3956,8 @@ async function decodePhoto(file) {
 }
 /* A foto é de quem a pediu: se a ficha mudou enquanto ela era aberta (GPS, endereço), não vai para outra defensa. */
 const photoOwner = () => ({ si: current.si, id: current.id });
+/* Uma foto por vez: a que ficou pronta com o editor ou a câmera abertos espera a vez (antes era descartada sem aviso). */
+const photoTurn = async () => { while (document.querySelector('#ed,#cam')) await new Promise(r => setTimeout(r, 200)); };
 const sameOwner = o => onDefScreen() && current.si === o.si && current.id === o.id;
 function photoOwnerLost(bmp) {
   if (bmp && bmp.close) bmp.close();
@@ -3929,6 +3965,7 @@ function photoOwnerLost(bmp) {
 }
 async function attachPhoto(j, file) {
   if (!file) return;
+  toast('Abrindo a foto…');
   const owner = photoOwner();
   let bmp;
   try { bmp = await decodePhoto(file); }
@@ -3937,6 +3974,7 @@ async function attachPhoto(j, file) {
   const pos = exif.lat != null ? { coords: { latitude: exif.lat, longitude: exif.lon, accuracy: null } } : null;
   if (pos) await lookupAddr(pos.coords);
   const now = exif.date || new Date(file.lastModified || Date.now());
+  await photoTurn();
   if (!sameOwner(owner)) return photoOwnerLost(bmp);
   openEditor(bmp, {
     now, pos, realtime: false, attached: true, dateFromPhoto: !!exif.date,
@@ -3949,6 +3987,7 @@ async function photoCapture(j, file, photoMode = 'portrait') {
   photoMode = photoMode === 'landscape' ? 'landscape' : 'portrait';
   const wantedLandscape = photoMode === 'landscape';
   if (!file) return;
+  toast('Abrindo a foto…');
   const owner = photoOwner();
   const pos = await new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(res, () => res(null),
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }) : res(null));
@@ -3963,6 +4002,7 @@ async function photoCapture(j, file, photoMode = 'portrait') {
     return;
   }
   const ts = file.lastModified || Date.now();
+  await photoTurn();
   if (!sameOwner(owner)) return photoOwnerLost(bmp);
   openEditor(bmp, { now: new Date(ts), pos, addr: addrOf(pos && pos.coords), realtime: Math.abs(Date.now() - ts) < 6e5, photoMode }, j);
 }
@@ -4069,9 +4109,9 @@ const RESUMO_SHEETS = [
   ['303 a 312', 'Armazém 32', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
   ['313 a 322', 'Armazém 33', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
   ['323 a 333 (CONE)', 'Armazém 34', 'Itens para Substituir',
-    ['Painel Metálico', 'Adaptador Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Fixações']],
+    ['Painel Metálico', 'Adaptador Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Correntes / Fixações']],
   ['334 a 352 (CONE)', 'Armazém 35', 'Itens para Substituir',
-    ['Painel Metálico', 'Adaptador Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Fixações']],
+    ['Painel Metálico', 'Adaptador Metálico', 'Elemento de Borracha', 'Placas UHMW-PE', 'Suportes "U"', 'Correntes / Fixações']],
   ['379A a 390A', 'Armazém 38', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
   ['391 a 401', 'Armazém 39', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
   ['439 a 453 (Ilha Barnabé)', 'Ilha Barnabé', 'Itens para Substituir', ['Placa de Polietileno', 'Elemento de Borracha', 'Cunha de Aço Estruturada']],
@@ -4088,12 +4128,25 @@ const RESUMO_COLS = [
   ['cunha de aco estruturada', ['cunha']],
   ['painel metalico', ['painel']],
   ['elemento de borracha', ['elemento', 'borracha']],
-  ['estrutura metalica', ['mao francesa', 'tirante', 'madeira']],
+  ['estrutura metalica', ['mao francesa', 'tirante', 'madeira', 'cunha', 'estaca', 'amortecedor']],
   ['correntes', ['corrente', 'ajustador', 'aiustador', 'esticador', 'manilha']],
   ['correntes / fixacoes', ['corrente', 'ajustador', 'aiustador', 'esticador', 'manilha', 'chumbador', 'parafuso', 'porca', 'arruela',
     'barra', 'suporte']],
-  ['fixacoes', ['chumbador', 'parafuso', 'porca', 'arruela', 'barra roscada', 'manilha', 'suporte', 'grampo']]
+  ['fixacoes', ['chumbador', 'parafuso', 'porca', 'arruela', 'barra roscada', 'manilha', 'suporte', 'grampo']],
+  ['outros materiais', ['']] // tudo o que não entrou nas colunas acima
 ];
+/* Setores criados pelo usuário: uma aba para cada um, depois das padrão. */
+function customResumoSheets() {
+  const used = new Set(['resumo', 'history', ...RESUMO_SHEETS.map(c => c.tab.toLowerCase())]);
+  return D.slice(D_ORIG.length).map((s, i) => {
+    const base = s[0].replace(/[\[\]:*?\/\\\u0000-\u001F]/g, ' ').replace(/^['\s]+|['\s]+$/g, '').slice(0, 26).trim() || 'Setor';
+    let tab = base;
+    for (let n = 2; used.has(tab.toLowerCase()); n++) tab = `${base} (${n})`;
+    used.add(tab.toLowerCase());
+    return { tab, sector: s[0], si: D_ORIG.length + i, group: 'CONDIÇÃO',
+      columns: ['Painel Metálico', 'Elemento de Borracha', 'Correntes', 'Fixações', 'Outros materiais'] };
+  });
+}
 /* Abas cujas colunas são todas desta lista mostram a quantidade de itens a substituir (número) em vez de texto. */
 const RESUMO_NUMERIC = ['placa de polietileno', 'elemento de borracha', 'cunha de aco estruturada'];
 
@@ -4279,22 +4332,21 @@ function componentCells(si, v, columns) {
   const RANK = { BOM: 1, REGULAR: 2, RUIM: 3 };
   const agg = new Map(columns.map(c => [rzNorm(c), { qty: 0, notes: [], worst: 0, any: false, color: null }]));
   for (const m of materialsOf(si, v)) {
-    const nm = rzNorm(m.name);
+    const nm = rzNorm(m.name).replace(/r{3,}/g, 'rr'); // "Corrrente" (grafia do modelo do Píer 03/04) também é corrente
     const col = RESUMO_COLS.find(([h, kws]) => agg.has(h) && kws.some(k => nm.includes(k)));
     if (!col) continue;
     const A = agg.get(col[0]);
     const st = String(materialField(v, 'parts', m) || '').toUpperCase();
     const note = String(materialField(v, 'partNotes', m) || '').trim();
     const q = toNumber(materialField(v, 'partQty', m)) || 0;
-    const pc = materialField(v, 'partColors', m);
-    if (pc && MATERIAL_COLOR_STYLE[pc] && !A.color) A.color = pc;
+    const mc = materialColor(v, m); // cor escolhida ou vermelho automático do RUIM
+    if (MATERIAL_COLOR_STYLE[mc] && 'gyr'.indexOf(mc) > 'gyr'.indexOf(A.color || ' ')) A.color = mc; // vale a cor mais grave da coluna
     if (!st && !note && !q) continue; // nada registrado
     A.any = true;
     A.qty += q;
     A.worst = Math.max(A.worst, RANK[st] || 0);
     if (note && !A.notes.includes(note)) A.notes.push(note);
   }
-  for (const A of agg.values()) if (!A.color && A.worst === RANK.RUIM) A.color = 'r'; // RUIM sem cor escolhida: vermelho, como na ficha
   // Abas do modelo padrão (placa / elemento / cunha) mostram números; as demais, texto.
   const numeric = columns.every(c => RESUMO_NUMERIC.includes(rzNorm(c)));
   return columns.map(c => {
@@ -4352,7 +4404,7 @@ function buildSectorSheet(cfg, si, records) {
   let r = 7, inspected = 0;
   for (const { id, v } of records) {
     const cond = v && RESUMO_COND_BY_KEY[v.condition];
-    if (cond) inspected++;
+    if (v && v.inspected) inspected++; // mesma regra do painel da tela inicial
     S.set(1, r, id, XS.cell);
     S.set(2, r, cond ? cond.label : '', cond ? XS[cond.style] : XS.cell);
     S.set(3, r, v ? fmtISO(v.inspectionDate || '') : '', XS.cell);
@@ -4431,16 +4483,17 @@ async function imageInfo(src) {
 
 const RESUMO_READ_CHUNK = 8; // inspeções lidas por transação (com fotos, no máximo 8 registros na memória por vez)
 async function buildResumoXlsx(onProg) {
-  const prog = (t, done) => { try { onProg && onProg(t, done, RESUMO_SHEETS.length); } catch (_) {} };
+  const cfgs = RESUMO_SHEETS.concat(customResumoSheets());
+  const prog = (t, done) => { try { onProg && onProg(t, done, cfgs.length); } catch (_) {} };
   await flushQuietly();
   const logos = [await imageInfo(XLSX_LOGO_COPABO), await imageInfo(XLSX_LOGO_APS)];
   const sheets = [], summaryRows = [], allDates = [];
   let totalRows = 0, totalInspected = 0, lastYield = 0;
-  for (let n = 0; n < RESUMO_SHEETS.length; n++) {
-    const cfg = RESUMO_SHEETS[n];
-    const si = D_ORIG.indexOf(cfg.sector);
+  for (let n = 0; n < cfgs.length; n++) {
+    const cfg = cfgs[n];
+    const si = cfg.si ?? D_ORIG.indexOf(cfg.sector);
     if (si < 0) continue;
-    prog(`Aba ${n + 1} de ${RESUMO_SHEETS.length}: ${D[si][0]}`, n);
+    prog(`Aba ${n + 1} de ${cfgs.length}: ${D[si][0]}`, n);
     if (performance.now() - lastYield > 50) { await new Promise(r => setTimeout(r, 0)); lastYield = performance.now(); }
     const ids = list(si).map(([id]) => id), records = [];
     for (let i = 0; i < ids.length; i += RESUMO_READ_CHUNK) {
@@ -4460,7 +4513,7 @@ async function buildResumoXlsx(onProg) {
   }
   sheets.unshift({ name: 'Resumo', ...buildSummarySheet(summaryRows, formatPeriod(allDates)), printTitles: false });
 
-  prog('Montando o arquivo…', RESUMO_SHEETS.length);
+  prog('Montando o arquivo…', cfgs.length);
   const files = [];
   const overrides = sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`).join('');
   files.push(['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -4904,13 +4957,26 @@ function renderPage(ctx, d) {
   const useDiag = !d.noDiagram;
   const leftW = useDiag ? 84 : 0, gap = useDiag ? 3 : 0, rightX = X0 + leftW + gap, rightW = CW - leftW - gap;
 
+  const notesFit = w => {
+    const txt = 'Observações: ' + d.notes;
+    // muitas linhas curtas (lista): vira texto corrido para nada ser cortado
+    const flat = wrapLines(ctx, txt, FONT(1.8), mm(w)).length > 8 ? txt.replace(/\s*\n\s*/g, ' / ') : txt;
+    return fitWrap(ctx, flat, w, 8, 2.4, 1.8, false);
+  };
+  let tableH = mainH;
+  if (!useDiag && d.notes) { // sem diagrama: as observações ficam numa faixa embaixo da tabela
+    const nf = notesFit(rightW - 4), nh = nf.lines.length * nf.fs * 1.2 + 2, ny = mainY + mainH - nh;
+    R(rightX, ny, rightW, nh, '#fafafa', '#ccc', 0.15);
+    nf.lines.forEach((ln, k) => T(ln, rightX + 2, ny + 1 + k * nf.fs * 1.2, nf.fs));
+    tableH = mainH - nh - 1.5;
+  }
   if (useDiag) {
     R(X0, mainY, leftW, mainH, '#fff', '#888', 0.2);
     T('DIAGRAMA ESQUEMÁTICO', X0 + leftW / 2, mainY + 1.3, 2.6, { b: 1, c: '#123d59', a: 'center' });
     Ln(X0 + 1, mainY + 5.2, X0 + leftW - 1, mainY + 5.2, '#ccc', 0.2);
     let notesH = 0;
     if (d.notes) {
-      const nf = fitWrap(ctx, 'Observações: ' + d.notes, leftW - 4, 8, 2.4, 1.8, false);
+      const nf = notesFit(leftW - 4);
       notesH = nf.lines.length * nf.fs * 1.2 + 2;
       const ny = mainY + mainH - notesH - 1;
       R(X0 + 1, ny, leftW - 2, notesH, '#fafafa', '#ccc', 0.15);
@@ -4942,12 +5008,12 @@ function renderPage(ctx, d) {
     return { lh, pad, hdrH, rows, total: hdrH + rows.reduce((a, r) => a + r.h, 0) };
   };
   let fs = 2.6, Lt = layoutTable(fs);
-  while (Lt.total > mainH && fs > 1.4) { fs -= 0.05; Lt = layoutTable(fs); }
-  if (Lt.total > mainH) Lt = layoutTable(fs, true);
+  while (Lt.total > tableH && fs > 1.4) { fs -= 0.05; Lt = layoutTable(fs); }
+  if (Lt.total > tableH) Lt = layoutTable(fs, true);
   // Se nem assim couber, as linhas que sobram não invadem o registro fotográfico: a última avisa quantas faltaram.
   let shownRows = d.rows.length, used = Lt.hdrH;
   for (let j = 0; j < d.rows.length; j++) {
-    if (used + Lt.rows[j].h > mainH) { shownRows = j; break; }
+    if (used + Lt.rows[j].h > tableH) { shownRows = j; break; }
     used += Lt.rows[j].h;
   }
   if (shownRows < d.rows.length) shownRows = Math.max(0, shownRows - 1);
@@ -5329,33 +5395,21 @@ function fileData(f) {
   });
 }
 
-/* Leitor de PDF (pdf.js), baixado só quando o diagrama anexado é PDF.
-   PDFJS_SRI: hash "sha384-..." de cada arquivo; preenchido, o navegador recusa arquivo alterado na CDN.
-   Gerar: curl -s <endereço> | openssl dgst -sha384 -binary | openssl base64 -A  (e pôr "sha384-" na frente).
-   Vazio = carrega sem conferir. Com os arquivos publicados junto do app, troque PDFJS_BASE por 'assets/pdfjs/'. */
-const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const PDFJS_SRI = { lib: '', worker: '' };
+/* Leitor de PDF (pdf.js 3.11.174), carregado só quando o diagrama anexado é PDF.
+   Os arquivos vão junto do app (assets/pdfjs/) e ficam guardados no aparelho: funciona sem internet. */
+const PDFJS_BASE = 'assets/pdfjs/';
 async function pdfToImage(file) {
   if (!window.pdfjsLib) {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = PDFJS_BASE + 'pdf.min.js';
-      if (PDFJS_SRI.lib) { s.integrity = PDFJS_SRI.lib; s.crossOrigin = 'anonymous'; }
       s.onload = res;
-      s.onerror = () => { s.remove(); rej(new Error('Sem conexão para carregar o leitor de PDF.')); };
+      s.onerror = () => { s.remove(); rej(new Error('Não foi possível carregar o leitor de PDF. Abra o app uma vez com internet e tente de novo.')); };
       document.head.appendChild(s);
     });
   }
   const opts = window.pdfjsLib.GlobalWorkerOptions;
-  if (!opts.workerSrc) {
-    let workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
-    if (PDFJS_SRI.worker) {
-      const r = await fetch(workerSrc, { integrity: PDFJS_SRI.worker }).catch(() => null);
-      if (!r || !r.ok) throw new Error('Sem conexão para carregar o leitor de PDF.');
-      workerSrc = URL.createObjectURL(new Blob([await r.blob()], { type: 'text/javascript' }));
-    }
-    opts.workerSrc = workerSrc;
-  }
+  if (!opts.workerSrc) opts.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
   const buf = await file.arrayBuffer();
   // isEvalSupported: false — sem isso, um PDF preparado executa código no app (CVE-2024-4367, pdf.js < 4.2.67).
   const pdf = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
@@ -5428,6 +5482,10 @@ function recordHasContent(v) {
     Object.values(v.parts || {}).some(Boolean) || Object.values(v.partNotes || {}).some(Boolean) || Object.values(v.partQty || {}).some(x => !isBlank(x));
 }
 
+/* Preparação da defensa sem avaliação ainda: materiais adicionados ou removidos, quantidades, data, sem diagrama, marcada. */
+const recordHasSetup = v => !!v && !!((v.extraMaterials || []).length || (v.removedParts || []).length ||
+  Object.keys(v.partStockQty || {}).length || v.inspectionDate || v.noDiagram || v.inspected);
+
 /* Cabeçalho do pacote de setor: tudo menos a lista de defensas. */
 async function shareHeader(si) {
   const custom = customSectorOf(si) || null;
@@ -5435,7 +5493,8 @@ async function shareHeader(si) {
   return {
     app: SHARE_APP, version: shareVersionOf(si), exportedAt: new Date().toISOString(),
     from: settings.inspectorName || '',
-    sector: { name: D[si][0], original: si < D_ORIG.length ? D_ORIG[si] : null, key: D[si][1], custom,
+    sector: { name: D[si][0], original: si < D_ORIG.length ? D_ORIG[si] : null, key: D[si][1],
+      custom: custom && { ...custom, defensas: list(si).map(x => x[0]) }, // sem as removidas, na ordem da tela
       diagram: await toPortableImage(ownDiagram) || null }
   };
 }
@@ -6057,7 +6116,9 @@ async function importInspections(file) {
   if (!file) return;
   if (await isFullBackupFile(file)) return importFullBackup(file); // escolheu um pacote completo em "Anexar Dados"
   let written = 0;
+  const busy = t => showPdfBox(`<b><span class="spinner" aria-hidden="true"></span>${t}</b><p class="muted" style="margin:8px 0 0">Não feche o app.</p>`);
   try {
+    busy('Conferindo o arquivo…');
     let src = await openSharePackage(file);
     const pkg = src.head;
     await flushPendingSave();
@@ -6101,9 +6162,11 @@ async function importInspections(file) {
       src = { head: whole, pkg: whole };
       found = await scan();
     }
+    closePdfBox();
     let choice = 'replace';
     if (found.conflicts.size) choice = await askConflictChoice(found.conflicts.size, found.withData.size);
     if (choice === 'cancel') return;
+    busy('Recebendo as inspeções…');
     if (si < 0) si = await resolveIncomingSector(pkg.sector, version);
     // 2ª leitura: grava.
     const places = new Set();
@@ -6111,18 +6174,21 @@ async function importInspections(file) {
       const d = prepare(raw);
       if (!d) continue;
       places.add(d.si);
-      if (isRetired(d.si, d.id) && !recordHasContent(d.record)) continue; // arquivo antigo não traz de volta defensa que saiu do cadastro
+      if ((isRetired(d.si, d.id) || (settings.removed?.[d.si] || []).includes(d.id)) && !recordHasContent(d.record)) continue; // arquivo antigo não traz de volta defensa que saiu do cadastro
       await ensureDefensaListed(d.si, d.id);
-      if (!recordHasContent(d.record)) continue;
+      // só preparação (sem avaliação): entra apenas onde este aparelho ainda não tem nada
+      if (!recordHasContent(d.record) && (!recordHasSetup(d.record) || await readRecord(key(d.si, d.id)))) continue;
       if (choice === 'keep' && found.conflicts.has(key(d.si, d.id))) continue;
       await put('records', key(d.si, d.id), d.record);
       written++;
     }
     const who = pkg.from ? ` de ${pkg.from}` : '';
     const where = [...places].map(i => `"${D[i][0]}"`).join(' e ');
+    closePdfBox();
     alert(`Inspeções recebidas${who}: ${plural(written, 'defensa')} importada${written === 1 ? '' : 's'} em ${where}.`);
     sector(si);
   } catch (err) {
+    closePdfBox();
     alert('Não foi possível importar: ' + errorText(err) + (written ? ` (${plural(written, 'defensa')} já gravada${written === 1 ? '' : 's'} antes do erro).` : ''));
   }
 }
@@ -6154,7 +6220,7 @@ async function applyPreset(name) {
   const replacesCondition = v.condition !== 'Selecionar' && v.condition !== preset.condition;
   const qtyOf = m => { const q = stockQtyOf(current.si, v, m); return isBlank(q) ? '' : String(q); };
   // Sair do "Ruim" para outra pré-definição: limpa a quantidade avariada que o "Ruim" preencheu (só onde ainda é igual à do material).
-  const undoDamaged = !preset.damagedAll && v.notes === CONDEMNED_NOTE;
+  const undoDamaged = !preset.damagedAll && String(v.notes || '').includes(CONDEMNED_NOTE);
   const clearsQty = undoDamaged && mats.some(m => { const d = materialField(v, 'partQty', m); return !isBlank(d) && String(d) === qtyOf(m); });
   const replacesQty = preset.damagedAll && mats.some(m => {
     const d = materialField(v, 'partQty', m);
@@ -6290,7 +6356,9 @@ async function clearSector(si) {
 }
 
 async function clearAllSectors() {
-  const all = sectorsAndKeys().keys, keys = await keysWithContent(all) || all;
+  const all = sectorsAndKeys().keys, sums = await quickSummaries(all);
+  // conta também a defensa marcada como inspecionada sem mais nada preenchido
+  const keys = sums ? all.filter((_, i) => sums[i] !== null && (!sums[i] || !sums[i].review || sums[i].review.has || sums[i].inspected)) : all;
   if (!keys.length) return alert('Nenhuma defensa tem informações para limpar.');
   const typed = prompt(`Isto apaga TODAS as fotos, condições, observações, quantidades e cores de ${keys.length} defensa${keys.length > 1 ? 's' : ''}, em TODOS os setores. Não pode ser desfeito.\n\nSetores, defensas e materiais cadastrados continuam. Para guardar uma cópia antes, use "Compartilhar Dados" na tela inicial.\n\nDigite LIMPAR TUDO para confirmar:`);
   if (typed === null) return;
@@ -6436,6 +6504,7 @@ const ACTIONS = {
   rendef: () => renameDefensa(current.si, current.id),
   prevdef: b => openDef(current.si, b.dataset.id),
   nextdef: b => openDef(current.si, b.dataset.id), // salva e fecha a visita (como o "‹ Setor") e abre a seguinte da lista
+  nextsec: () => goNextSector(),
   moremenu: b => {
     const panel = document.getElementById('moreMenu');
     if (panel) setMoreMenu(panel.classList.contains('hidden'));
@@ -6466,13 +6535,14 @@ const ACTIONS = {
   viewphoto: b => openPhotoView(+b.dataset.j),
   pal: b => openPalette(b, b.dataset.j),
   editphoto: async b => {
-    const j = +b.dataset.j;
+    const j = +b.dataset.j, owner = photoOwner();
     const img = await loadImg(current.v.photoBase[j]);
+    if (!sameOwner(owner)) return; // saiu da ficha enquanto a foto abria
     if (!img) return alert('Não foi possível abrir a foto para edição.');
     openEditor(img, { stampBaked: true, stamp: current.v.photoMeta[j] && current.v.photoMeta[j].stamp }, j, current.v.photoShapes[j] || []);
   },
   preset: b => applyPreset(b.dataset.preset),
-  sharedef: async () => { await saveCurrent(); shareInspections(current.si, [current.id], `Defensa ${current.id}`); },
+  sharedef: async () => { await saveCurrent(); await finishDefVisit(); shareInspections(current.si, [current.id], `Defensa ${current.id}`); },
   sharesector: b => { const si = Number(b.dataset.si); shareInspections(si, list(si).map(x => x[0]), `Setor ${D[si][0]}`); },
   importfile: () => document.getElementById('importFile')?.click(),
   shareapp: () => openShareAppMenu(),
@@ -6690,6 +6760,8 @@ async function renameDefensa(si, oldId) {
   if (list(si).some(x => x[0] === neu)) return alert('Já existe uma defensa com esse nome neste setor.');
   if ((settings.removed?.[si] || []).includes(neu)) return alert('Esse nome pertence a uma defensa removida deste setor. Use "Adicionar defensa" com esse nome para restaurá-la, ou escolha outro nome.');
   await flushPendingSave();
+  if (recordHasContent(await readRecord(key(si, neu)))) return alert('Já existe uma inspeção guardada com esse nome neste setor. Escolha outro nome.');
+  await finishDefVisit(); // ficha completa conta como inspecionada, como ao sair dela
   // inspeção
   await moveRecord(key(si, oldId), key(si, neu));
   forgetReportChoices(); // as escolhas do relatório são guardadas pelo nome da defensa
@@ -6866,9 +6938,14 @@ function addSectorPage() {
       state.saving = true;
       settings.customSectors = settings.customSectors || [];
       settings.customSectors.push(cs);
-      try { await put('settings', 'customSectors', settings.customSectors); }
-      catch (err) { settings.customSectors = settings.customSectors.filter(c => c !== cs); state.saving = false; throw err; }
-      if (state.diagramData && !state.diagramRef) await put('settings', 'diagram_' + key, await toPortableImage(state.diagramData));
+      try {
+        if (state.diagramData && !state.diagramRef) await put('settings', 'diagram_' + key, await toPortableImage(state.diagramData));
+        await put('settings', 'customSectors', settings.customSectors);
+      } catch (err) {
+        settings.customSectors = settings.customSectors.filter(c => c !== cs);
+        state.saving = false;
+        return alert('Não foi possível criar o setor: ' + errorText(err) + '. Tente de novo.');
+      }
       applyCustomSectors();
       // "sem diagrama" do setor vale para cada defensa ainda em branco ao abrir a ficha (noDiagramDefault, em openDef)
       toast('Setor criado.');
@@ -7407,7 +7484,9 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '70';
+const APP_VERSION = '71';
+/* Pede ao navegador para não apagar as inspeções quando faltar espaço no aparelho (sem suporte ou recusado: segue como antes). */
+try { navigator.storage?.persist?.().catch(() => {}); } catch (_) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js?v=' + APP_VERSION).then(reg => {
     try { reg.update(); } catch (_) {}
