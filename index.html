@@ -1818,10 +1818,12 @@ const putRecords = entries => new Promise((resolve, reject) => {
   })).then(resolve, reject);
 });
 
-/* Move uma inspeção de chave (renomear, mudar de setor) numa só transação: nunca fica duplicada nem some no meio. */
-const moveRecord = (from, to) => new Promise((resolve, reject) => {
+/* Move uma inspeção de chave (renomear, mudar de setor) numa só transação: nunca fica duplicada nem some no meio.
+   sets: ajustes gravados na mesma transação (ou muda tudo, ou nada muda). */
+const moveRecord = (from, to, sets = {}) => new Promise((resolve, reject) => {
   markUncopied([to]);
   if (!db) {
+    for (const [n, val] of Object.entries(sets)) mem.settings.set(n, val);
     const v = mem.records.get(from);
     if (v !== undefined) {
       mem.records.set(to, v);
@@ -1832,8 +1834,10 @@ const moveRecord = (from, to) => new Promise((resolve, reject) => {
     return resolve();
   }
   withDB(() => new Promise((res, rej) => {
-    const t = db.transaction(['records', 'summaries'], 'readwrite');
+    const names = Object.keys(sets);
+    const t = db.transaction(names.length ? ['records', 'summaries', 'settings'] : ['records', 'summaries'], 'readwrite');
     txDone(t, res, rej);
+    for (const n of names) t.objectStore('settings').put(sets[n], n);
     const rs = t.objectStore('records'), ss = t.objectStore('summaries');
     const r = rs.get(from);
     r.onsuccess = () => {
@@ -2607,12 +2611,8 @@ function bindReorder(si) {
     dragEl.style.transform = `translateY(${dy}px)`;
 
     // troca de lugar quando o centro da linha passa do meio da vizinha (só entre as visíveis: as escondidas pela pesquisa têm altura 0)
-    const items = getItems().filter(el => el === dragEl || !el.classList.contains('hidden'));
-    const idx = items.indexOf(dragEl);
-    if (idx < 0) return;
-    const h = dragEl.offsetHeight || 56;
     const midOf = el => el.offsetTop + el.offsetHeight / 2;
-    const dragCenter = () => dragEl.offsetTop + dy + h / 2; // centro da linha arrastada, nas coordenadas da lista
+    const dragCenter = () => dragEl.offsetTop + (y - startY) + (dragEl.offsetHeight || 56) / 2; // centro da linha arrastada, nas coordenadas da lista
     // troca de lugar com a vizinha
     const swapWith = (other, put) => {
       const mine = dragEl.offsetTop, theirs = other.offsetTop;
@@ -2622,22 +2622,19 @@ function bindReorder(si) {
       moveEl(other, [{ transform: `translateY(${theirs - other.offsetTop}px)` }, { transform: 'none' }]); // a vizinha desliza para o lugar novo
       if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
     };
-
-    // vizinha de cima
-    if (idx > 0) {
+    // num movimento rápido o dedo passa por várias linhas de uma vez: troca com cada uma
+    const items = getItems().filter(el => el === dragEl || !el.classList.contains('hidden'));
+    let idx = items.indexOf(dragEl);
+    if (idx < 0) return;
+    while (idx > 0 && dragCenter() < midOf(items[idx - 1])) {
       const prev = items[idx - 1];
-      if (dragCenter() < midOf(prev)) {
-        swapWith(prev, () => container.insertBefore(dragEl, prev));
-        return;
-      }
+      swapWith(prev, () => container.insertBefore(dragEl, prev));
+      items[idx] = prev; items[--idx] = dragEl;
     }
-    // vizinha de baixo
-    if (idx < items.length - 1) {
+    while (idx < items.length - 1 && dragCenter() > midOf(items[idx + 1])) {
       const next = items[idx + 1];
-      if (dragCenter() > midOf(next)) {
-        // entra depois dela
-        swapWith(next, () => container.insertBefore(dragEl, next.nextSibling));
-      }
+      swapWith(next, () => container.insertBefore(dragEl, next.nextSibling)); // entra depois dela
+      items[idx] = next; items[++idx] = dragEl;
     }
   }
 
@@ -5482,6 +5479,8 @@ function recordHasContent(v) {
     Object.values(v.parts || {}).some(Boolean) || Object.values(v.partNotes || {}).some(Boolean) || Object.values(v.partQty || {}).some(x => !isBlank(x));
 }
 
+/* Materiais ou quantidades ajustados à mão neste aparelho: receber por cima também pede confirmação. */
+const recordHasMaterialSetup = v => !!v && !!((v.extraMaterials || []).length || (v.removedParts || []).length || Object.keys(v.partStockQty || {}).length);
 /* Preparação da defensa sem avaliação ainda: materiais adicionados ou removidos, quantidades, data, sem diagrama, marcada. */
 const recordHasSetup = v => !!v && !!((v.extraMaterials || []).length || (v.removedParts || []).length ||
   Object.keys(v.partStockQty || {}).length || v.inspectionDate || v.noDiagram || v.inspected);
@@ -5499,9 +5498,18 @@ async function shareHeader(si) {
   };
 }
 
+/* Nome de fábrica de uma defensa padrão renomeada (as demais: o próprio nome). */
+const originalDefensaId = (si, id) => {
+  const pair = si < D_ORIG.length ? D[si][2].find(x => x[0] === id) : null;
+  return pair ? ORIGINAL_DEFENSA_ID.get(pair) ?? id : id;
+};
+/* Como a defensa padrão de nome de fábrica orig se chama neste aparelho; undefined se não houver. */
+const localDefensaId = (si, orig) => si >= 0 && si < D_ORIG.length
+  ? D[si][2].find(x => (ORIGINAL_DEFENSA_ID.get(x) ?? x[0]) === orig)?.[0] : undefined;
 async function shareItem(si, id) {
   const rec = await readRecord(key(si, id));
-  return { id, record: rec ? normalizeRecord(JSON.parse(JSON.stringify(rec))) : null };
+  const orig = originalDefensaId(si, id);
+  return { id, ...(orig !== id ? { orig } : {}), record: rec ? normalizeRecord(JSON.parse(JSON.stringify(rec))) : null };
 }
 
 /* Arquivo do pacote de setor, montado uma defensa por vez. Antes era um único texto com todas as fotos
@@ -6135,10 +6143,16 @@ async function importInspections(file) {
       && SPLIT34.moved.includes(id)));
     const prepare = d => {
       if (!d || typeof d.id !== 'string' || !d.id.trim()) return null;
-      const id = d.id.trim(), tsi = targetOf(id);
+      let id = d.id.trim(), rename = '';
+      const tsi = targetOf(id), orig = typeof d.orig === 'string' && d.orig ? d.orig : id;
+      // defensa renomeada aqui ou no outro aparelho: é a mesma defensa, não uma nova
+      if (tsi >= 0 && !list(tsi).some(x => x[0] === id)) {
+        const here = localDefensaId(tsi, orig);
+        if (here !== undefined && here !== id) { if (here === orig) rename = id; id = here; }
+      }
       let record = d.record ? sanitizeIncomingRecord(d.record) : null;
       if (record && fromSb(tsi, id)) record = convertSbRecordToCone(record);
-      return { id, si: tsi, record };
+      return { id, si: tsi, record, rename };
     };
     // 1ª leitura: confere o arquivo inteiro e acha as defensas que já têm dados aqui.
     const scan = async () => {
@@ -6148,7 +6162,9 @@ async function importInspections(file) {
         if (!d || !recordHasContent(d.record)) continue;
         const k = key(d.si, d.id);
         withData.add(k);
-        if (d.si >= 0 && !conflicts.has(k) && recordHasContent(await readRecord(k))) conflicts.add(k);
+        if (d.si < 0 || conflicts.has(k)) continue;
+        const mine = await readRecord(k);
+        if (recordHasContent(mine) || recordHasMaterialSetup(mine)) conflicts.add(k);
       }
       return { withData, conflicts };
     };
@@ -6176,6 +6192,12 @@ async function importInspections(file) {
       places.add(d.si);
       if ((isRetired(d.si, d.id) || (settings.removed?.[d.si] || []).includes(d.id)) && !recordHasContent(d.record)) continue; // arquivo antigo não traz de volta defensa que saiu do cadastro
       await ensureDefensaListed(d.si, d.id);
+      if (d.rename && !(choice === 'keep' && found.conflicts.has(key(d.si, d.id))) && !(settings.removed?.[d.si] || []).includes(d.rename)
+        && !recordHasContent(await readRecord(key(d.si, d.rename)))) {
+        await applyDefensaRename(d.si, d.id, d.rename); // o nome novo dado no outro aparelho
+        if (found.conflicts.has(key(d.si, d.id))) found.conflicts.add(key(d.si, d.rename));
+        d.id = d.rename;
+      }
       // só preparação (sem avaliação): entra apenas onde este aparelho ainda não tem nada
       if (!recordHasContent(d.record) && (!recordHasSetup(d.record) || await readRecord(key(d.si, d.id)))) continue;
       if (choice === 'keep' && found.conflicts.has(key(d.si, d.id))) continue;
@@ -6762,44 +6784,34 @@ async function renameDefensa(si, oldId) {
   await flushPendingSave();
   if (recordHasContent(await readRecord(key(si, neu)))) return alert('Já existe uma inspeção guardada com esse nome neste setor. Escolha outro nome.');
   await finishDefVisit(); // ficha completa conta como inspecionada, como ao sair dela
-  // inspeção
-  await moveRecord(key(si, oldId), key(si, neu));
-  forgetReportChoices(); // as escolhas do relatório são guardadas pelo nome da defensa
-  // defensas adicionadas
-  settings.extra = settings.extra || {};
-  const ex = settings.extra[si] || [];
-  const eix = ex.indexOf(oldId);
-  if (eix >= 0) { ex[eix] = neu; settings.extra[si] = ex; await put('settings', 'extra', settings.extra); }
-  // lista padrão do setor
-  const pair = D[si][2].find(x => x[0] === oldId);
-  if (pair) pair[0] = neu;
-  // defensas do setor personalizado
-  const cs = customSectorOf(si);
-  if (cs && Array.isArray(cs.defensas)) {
-    const i = cs.defensas.indexOf(oldId);
-    if (i >= 0) { cs.defensas[i] = neu; await put('settings', 'customSectors', settings.customSectors); }
-  }
-  // Persistir renomeação das defensas da lista padrão dos setores padrão (chave = nome ORIGINAL, valor = nome atual).
-  // As demais listas (adicionadas, ordem, removidas, setor personalizado) já guardam o nome atual.
-  if (pair && !cs) {
-    settings.defensaRenames = settings.defensaRenames || {};
-    const ren = settings.defensaRenames[si] = settings.defensaRenames[si] || {};
-    const orig = ORIGINAL_DEFENSA_ID.get(pair) ?? oldId;
-    if (neu === orig) delete ren[orig]; else ren[orig] = neu;
-    await put('settings', 'defensaRenames', settings.defensaRenames);
-  }
-  // ordem
-  if (settings.order && settings.order[si]) {
-    settings.order[si] = settings.order[si].map(x => x === oldId ? neu : x);
-    await put('settings', 'order', settings.order);
-  }
-  // removidas
-  if (settings.removed && settings.removed[si]) {
-    settings.removed[si] = settings.removed[si].map(x => x === oldId ? neu : x);
-    await put('settings', 'removed', settings.removed);
-  }
+  await applyDefensaRename(si, oldId, neu);
   current.id = neu;
   openDef(si, neu);
+}
+/* Troca o nome da defensa em tudo que o usa (inspeção, listas, ordem), numa gravação só. */
+async function applyDefensaRename(si, oldId, neu) {
+  const sets = {}, copy = x => JSON.parse(JSON.stringify(x));
+  for (const n of ['extra', 'order', 'removed']) { // adicionadas, ordem e removidas guardam o nome atual
+    if (!(settings[n]?.[si] || []).includes(oldId)) continue;
+    sets[n] = copy(settings[n]);
+    sets[n][si] = sets[n][si].map(x => x === oldId ? neu : x);
+  }
+  const pair = D[si][2].find(x => x[0] === oldId), cs = customSectorOf(si);
+  if (cs && Array.isArray(cs.defensas) && cs.defensas.includes(oldId)) {
+    sets.customSectors = copy(settings.customSectors);
+    const mine = sets.customSectors[settings.customSectors.indexOf(cs)];
+    mine.defensas = mine.defensas.map(x => x === oldId ? neu : x);
+  }
+  if (pair && !cs) { // lista padrão: chave = nome ORIGINAL, valor = nome atual
+    sets.defensaRenames = copy(settings.defensaRenames || {});
+    const ren = sets.defensaRenames[si] = sets.defensaRenames[si] || {};
+    const orig = ORIGINAL_DEFENSA_ID.get(pair) ?? oldId;
+    if (neu === orig) delete ren[orig]; else ren[orig] = neu;
+  }
+  await moveRecord(key(si, oldId), key(si, neu), sets);
+  Object.assign(settings, sets); // só depois de gravado
+  if (pair) pair[0] = neu;
+  forgetReportChoices(); // as escolhas do relatório são guardadas pelo nome da defensa
 }
 
 async function renameSector(si) {
@@ -7484,7 +7496,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '72';
+const APP_VERSION = '73';
 /* Pede ao navegador para não apagar as inspeções quando faltar espaço no aparelho (sem suporte ou recusado: segue como antes). */
 try { navigator.storage?.persist?.().catch(() => {}); } catch (_) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
