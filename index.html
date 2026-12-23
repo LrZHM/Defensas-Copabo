@@ -1107,7 +1107,7 @@ const D = [
   ["Armazéns 16 / 17", "sb", [
     ["182", "S/ Defensa"], ["182A.1", "Com Avarias"], ["183.1", "OK"], ["183.2", "OK"], ["184.1", "OK"], ["185", "OK"], ["185.1", "OK"],
     ["186.1", "OK"], ["186.2", "OK"], ["187.1", "OK"], ["188", "OK"], ["188.1", "OK"], ["189.1", "OK"], ["189A.1", "Critica"],
-    ["190.1", "Com Avarias"], ["190A", "Adicionada"], ["191", "Com Avarias"], ["191.1", "Com Avarias"]
+    ["190.1", "Com Avarias"], ["191", "Com Avarias"], ["191.1", "Com Avarias"]
   ]],
   ["Armazéns 20 / 21", "sb", [
     ["203.1", "OK"], ["204.1", "OK"], ["204.2", "OK"], ["205.1", "OK"], ["206", "OK"], ["206.1", "OK"], ["207.1", "OK"], ["207.2", "OK"],
@@ -1144,8 +1144,8 @@ const D = [
   ]],
   ["Armazém 31", "sb", [
     ["293.1", "OK"], ["293.2", "Com Avarias"], ["294.1", "OK"], ["294.2", "OK"], ["295.1", "OK"], ["295.2", "OK"], ["296.1", "OK"], ["296.2", "OK"],
-    ["297.1", "OK"], ["298.1", "OK"], ["298.2", "OK"], ["299.1", "OK"], ["299.2", "OK"], ["300.1", "OK"], ["300A.1", "OK"], ["301.1", "OK"],
-    ["301.2", "OK"], ["302.1", "OK"]
+    ["297.1", "OK"], ["298.1", "OK"], ["298.2", "OK"], ["299.1", "OK"], ["299.2", "OK"], ["300.1", "OK"], ["301.1", "OK"],
+    ["301.2", "OK"], ["302.1", "OK"], ["302.2", "Adicionada"]
   ]],
   ["Armazém 32", "sb", [
     ["303.1", "Com Avarias"], ["304", "Com Avarias"], ["304.1", "OK"], ["305.1", "OK"], ["305.2", "OK"], ["306.1", "OK"], ["306.2", "Crítica"],
@@ -1154,7 +1154,7 @@ const D = [
   ]],
   ["Armazém 33", "sb", [
     ["313.1", "OK"], ["313.2", "Com Avarias"], ["314.1", "OK"], ["315.1", "Com Avarias"], ["315.2", "OK"], ["316.1", "OK"], ["316.2", "OK"],
-    ["317.1", "OK"], ["318", "Com Avarias"], ["318.1", "Com Avarias"], ["319.1", "Com Avarias"], ["320.1", "Com Avarias"], ["320.2", "Com Avarias"],
+    ["317.1", "OK"], ["318", "Com Avarias"], ["318.1", "Com Avarias"], ["319.1", "Com Avarias"], ["319.2", "Adicionada"], ["320.1", "Com Avarias"], ["320.2", "Com Avarias"],
     ["321.1", "OK"], ["322", "Com Avarias"], ["322.1", "Com Avarias"]
   ]],
   ["Armazém 35", "arm", [
@@ -5776,18 +5776,24 @@ async function resolveIncomingSector(sec, version = SHARE_VERSION) {
 /* Garante que a defensa apareça na lista do setor. */
 /* Defensas que saíram do cadastro. Só deixam de aparecer: inspeção que exista nelas continua guardada no aparelho e volta
    se a defensa for adicionada de novo com o mesmo nome. */
-const RETIRED = { flag: 'retired19_done', sector: 'Armazém 19', ids: ['192A', '202A'] };
-const isRetired = (si, id) => D_ORIG[si] === RETIRED.sector && RETIRED.ids.includes(id);
-/* Uma única vez: tira também as que foram adicionadas à mão ou vieram num pacote. */
+const RETIRED = [
+  { flag: 'retired19_done', sector: 'Armazém 19', ids: ['192A', '202A'] },
+  { flag: 'retired190A_done', sector: 'Armazéns 16 / 17', ids: ['190A'] },
+  { sector: 'Armazém 31', ids: ['300.1 (anterior)'] } // sem flag: nunca esteve na lista (ver DEF300)
+];
+const isRetired = (si, id) => RETIRED.some(r => D_ORIG[si] === r.sector && r.ids.includes(id));
+/* Uma única vez para cada grupo: tira também as que foram adicionadas à mão ou vieram num pacote. */
 async function retireDefensasOnce() {
-  if (await getStrict('settings', RETIRED.flag)) return;
-  const si = D_ORIG.indexOf(RETIRED.sector), added = settings.extra[si] || [];
-  if (added.some(id => isRetired(si, id))) {
-    const extra = { ...settings.extra, [si]: added.filter(id => !isRetired(si, id)) };
-    await put('settings', 'extra', extra);
-    settings.extra = extra;
+  for (const { flag, sector: name, ids } of RETIRED) {
+    if (!flag || await getStrict('settings', flag)) continue;
+    const si = D_ORIG.indexOf(name), added = settings.extra[si] || [];
+    if (added.some(id => ids.includes(id))) {
+      const extra = { ...settings.extra, [si]: added.filter(id => !ids.includes(id)) };
+      await put('settings', 'extra', extra);
+      settings.extra = extra;
+    }
+    await put('settings', flag, true);
   }
-  await put('settings', RETIRED.flag, true);
 }
 
 async function ensureDefensaListed(si, id) {
@@ -6217,11 +6223,16 @@ async function importInspections(file) {
     const fromSb = (tsi, id) => tsi === a34 && version < 3 && (pkg.sector.original === SPLIT34.to || (pkg.sector.original === SPLIT34.from
       && SPLIT34.moved.includes(id)));
     const names = new Set(), origs = new Set(); // nomes do arquivo (atuais e de fábrica), juntados na 1ª leitura
+    let has300A = false; // o arquivo traz a 300A.1 preenchida: a 300.1 dele é a antiga
     const prepare = d => {
       if (!d || typeof d.id !== 'string' || !d.id.trim()) return null;
       const sent = d.id.trim(), tsi = targetOf(sent);
       let id = sent, rename = '', orig = typeof d.orig === 'string' ? d.orig : id;
       if (orig === id && origs.has(key(tsi, id))) orig = ''; // nome reaproveitado: a defensa padrão é outra do arquivo
+      if (D_ORIG[tsi] === DEF300.sector) { // arquivo antigo: a 300A.1 é a 300.1 de hoje
+        if (orig === DEF300.from) { orig = DEF300.to; if (id === DEF300.from) id = DEF300.to; }
+        else if (orig === DEF300.to && has300A) { id = id === DEF300.to ? DEF300.old : id; orig = ''; }
+      }
       // defensa renomeada aqui ou no outro aparelho: é a mesma defensa, não uma nova
       if (tsi >= 0 && !list(tsi).some(x => x[0] === id)) {
         const here = orig ? localDefensaId(tsi, orig) : undefined;
@@ -6235,7 +6246,7 @@ async function importInspections(file) {
     // 1ª leitura: confere o arquivo inteiro e acha as defensas que já têm dados aqui.
     const scan = async () => {
       const withData = new Set(), conflicts = new Set(), rows = [];
-      names.clear(); origs.clear();
+      names.clear(); origs.clear(); has300A = false;
       for await (const raw of sharePackageItems(src)) {
         const d = prepare(raw);
         if (!d) continue;
@@ -6244,6 +6255,7 @@ async function importInspections(file) {
         if (typeof orig === 'string' && orig && orig !== id.trim()) origs.add(key(tsi, orig));
         if (recordHasContent(d.record)) rows.push({ id, orig });
       }
+      has300A = pkg.sector.original === DEF300.sector && rows.some(r => (typeof r.orig === 'string' ? r.orig : r.id.trim()) === DEF300.from);
       for (const row of rows) { // só depois de conhecer todos os nomes do arquivo
         const d = prepare(row);
         const k = key(d.si, d.id);
@@ -7128,7 +7140,7 @@ function shiftSectorIndexesAfter(si, sets = {}, dels = []) {
    Roda uma única vez. O Armazém 34 ocupa a posição 23 (antes usada pelo 1º setor personalizado):
    - dados dos setores personalizados sobem uma posição (23 → 24, 24 → 25…);
    - as inspeções de 323.1, 323.2, 324.1 e 324.2 passam do Armazém 33 para o Armazém 34 (depois convertidas para o modelo cone, ver abaixo);
-   - 319.2 sai da lista padrão do Armazém 33; se já tiver dados, continua no setor como defensa adicionada (nada se perde).
+   - 319.2 saiu da lista padrão do Armazém 33 nessa época (voltou depois: ver DEF300); se já tinha dados, ficou como adicionada.
    Cada passo fica registrado ("split34_plan"): se o app fechar no meio, continua de onde parou. */
 const SPLIT34 = { flag: 'split34_done', plan: 'split34_plan', from: 'Armazém 33', to: 'Armazém 34',
   moved: ['323.1', '323.2', '324.1', '324.2'], dropped: ['319.2'] };
@@ -7188,6 +7200,55 @@ async function migrateSplitArmazem34() {
   for (const [name, val] of Object.entries(plan.maps)) { settings[name] = val; await put('settings', name, val); }
   await put('settings', SPLIT34.flag, true);
   await del('settings', SPLIT34.plan);
+}
+
+/* ===================== MIGRAÇÃO: 300A.1 PASSA A SER A 300.1 (Armazém 31); ENTRAM 302.2 E 319.2 =====================
+   Roda uma única vez, numa transação só. A 300.1 que existia saiu do cadastro e a 300A.1 ficou com o nome dela:
+   - a inspeção da 300A.1 vai para a 300.1; se a 300.1 antiga também tinha dados, eles ficam guardados fora da lista, em
+     "300.1 (anterior)" (voltam se a defensa for adicionada com esse nome);
+   - se só a 300.1 tinha dados, ou se a 300A.1 já tinha sido removida ou renomeada para 300.1 aqui, a inspeção fica onde está. */
+const DEF300 = { flag: 'arm31_300_done', sector: 'Armazém 31', from: '300A.1', to: '300.1', old: '300.1 (anterior)',
+  added: [['Armazém 31', '302.2'], ['Armazém 33', '319.2']] };
+async function migrateDefensa300() {
+  if (await getStrict('settings', DEF300.flag)) return;
+  const si = D_ORIG.indexOf(DEF300.sector), { from, to, old } = DEF300;
+  const maps = {}, moved = []; // moved: [chave nova, inspeção]
+  for (const n of ['extra', 'removed', 'order', 'defensaRenames']) maps[n] = JSON.parse(JSON.stringify(settings[n] || {}));
+  const ren = maps.defensaRenames[si] || {}, gone = maps.removed[si] || [];
+  const curA = ren[from] || from, curOld = ren[to] || to; // nomes atuais (podem ter sido renomeadas)
+  delete ren[from]; delete ren[to];
+  if (curOld !== to && !gone.includes(curOld)) maps.extra[si] = [...(maps.extra[si] || []), curOld]; // renomeada aqui: continua com o nome dado
+  let clear = null;
+  if (curA !== to && !gone.includes(curA)) {
+    const a = await getStrict('records', key(si, curA)), b = await getStrict('records', key(si, to));
+    const used = v => savedHasContent(v) || recordHasSetup(v);
+    if (savedHasContent(a) || (used(a) && !savedHasContent(b))) {
+      if (used(b)) moved.push([key(si, old), b]);
+      moved.push([key(si, to), a]);
+      clear = key(si, curA);
+    }
+    if ((maps.order[si] || []).includes(curA)) maps.order[si] = maps.order[si].filter(x => x !== to).map(x => x === curA ? to : x);
+  }
+  if (maps.removed[si]) maps.removed[si] = gone.filter(x => x !== curA && x !== to);
+  for (const [name, id] of DEF300.added) {
+    const n = D_ORIG.indexOf(name), r = maps.defensaRenames[n] || {};
+    if (maps.removed[n]) maps.removed[n] = maps.removed[n].filter(x => x !== id);
+    // outra defensa já tinha recebido esse nome aqui: a nova entra com um nome que não se confunde
+    if (Object.values(r).includes(id)) maps.defensaRenames[n] = { ...r, [id]: id + ' (nova)' };
+  }
+  const sets = { ...maps, [DEF300.flag]: true };
+  if (db) await withDB(() => new Promise((res, rej) => {
+    const t = db.transaction(['records', 'summaries', 'settings'], 'readwrite');
+    txDone(t, res, rej);
+    const rs = t.objectStore('records'), ss = t.objectStore('summaries'), st = t.objectStore('settings');
+    try {
+      if (clear) { rs.delete(clear); ss.delete(clear); }
+      for (const [k, v] of moved) { rs.put(v, k); ss.put(recordSummary(v, k), k); }
+      for (const [n, val] of Object.entries(sets)) st.put(val, n);
+    } catch (err) { t.abort(); throw err; } // ou muda tudo, ou nada muda
+  }));
+  Object.assign(settings, maps); // só depois de gravado
+  markUncopied(moved.map(x => x[0]));
 }
 
 /* ===================== MIGRAÇÃO: ARMAZÉM 34 NO MODELO CONE =====================
@@ -7447,7 +7508,7 @@ openDB().catch(() => { noDB = true; }).then(async () => {
   settings.defensaRenames = boot.defensaRenames || {};
   // Cada migração depende da anterior. Se uma falhar, o app não abre: com a lista de setores nova e os dados na
   // posição antiga, as inspeções apareceriam (e seriam gravadas) no setor errado.
-  try { await migrateSplitArmazem34(); await migrateArmazem34Cone(); await migrateDefensa203(); await migrateSplitArmazem19(); }
+  try { await migrateSplitArmazem34(); await migrateArmazem34Cone(); await migrateDefensa203(); await migrateSplitArmazem19(); await migrateDefensa300(); }
   catch (err) {
     console.warn('Atualização dos setores não concluída.', err);
     app.innerHTML = header() + `<div class="card"><h2>Não foi possível atualizar os dados dos setores</h2>
@@ -7456,7 +7517,7 @@ openDB().catch(() => { noDB = true; }).then(async () => {
     document.getElementById('migRetry').onclick = () => location.reload();
     return;
   }
-  try { await retireDefensasOnce(); } catch (err) { console.warn('Lista do Armazém 19 será atualizada na próxima abertura.', err); }
+  try { await retireDefensasOnce(); } catch (err) { console.warn('Lista de defensas será atualizada na próxima abertura.', err); }
   applyCustomSectors();
   Object.keys(settings.defensaRenames || {}).forEach(k => {
     const si = +k, renames = settings.defensaRenames[k] || {};
@@ -7620,7 +7681,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '74';
+const APP_VERSION = '75';
 /* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
    Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
 try {
