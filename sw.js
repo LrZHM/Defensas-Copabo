@@ -101,9 +101,10 @@ self.addEventListener('fetch', event => {
   const isPage = url.pathname === scope.pathname || url.pathname.endsWith('/index.html');
   if (isPage) {
     const cacheP = caches.open(CACHE);
-    const net = fetch(req, { cache: 'no-store' });
-    // Guarda a cópia sem segurar a resposta (a página começa a abrir enquanto baixa). Mesmo que a cópia antiga
-    // seja servida antes, a versão nova termina de baixar e fica para a próxima abertura.
+    // Só vale a página que chegou inteira: com sinal fraco ela começa a chegar logo, mas demora ou é cortada no meio.
+    const net = fetch(req, { cache: 'no-store' }).then(async res => !res.ok ? res
+      : new Response(await res.blob(), { headers: { 'Content-Type': res.headers.get('Content-Type') || 'text/html; charset=utf-8' } }));
+    // Mesmo que a cópia antiga seja servida antes, a versão nova termina de baixar e fica para a próxima abertura.
     const stored = net.then(async fresh => {
       if (!fresh.ok) return false;
       const copy = fresh.clone();

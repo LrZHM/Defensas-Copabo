@@ -239,6 +239,8 @@ input[type=date]::-webkit-datetime-edit { padding: 0 }
 body.reordering { overflow: hidden; touch-action: none }
 .miss-modal { max-width: 440px; max-height: 86vh; display: flex; flex-direction: column }
 .miss-list { overflow: auto; min-height: 0 }
+/* Celular deitado: a lista não encolhe até sumir; a janela inteira rola */
+@media(max-height:500px) { .miss-list:not(:empty) { flex: 0 0 auto; max-height: 160px } }
 .miss-item {
   border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; margin: 0 0 8px;
   font-size: var(--fs-sm);
@@ -678,6 +680,8 @@ input.qty::placeholder { font-weight: 400 }
 .seg button[aria-pressed=true] { font-weight: 700 }
 .obs { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 8px }
 .component .obs textarea { min-height: 44px; height: 44px; resize: none; padding: 10px 12px; field-sizing: content; max-height: 120px }
+/* a altura fixa impedia o campo de crescer e cortava a segunda linha */
+@supports(field-sizing:content) { .component .obs textarea { height: auto } }
 .pal-btn { width: 44px; height: 44px; display: grid; place-content: center; border: 1px solid var(--btn-line); background: var(--card); border-radius: var(--r-sm); font-size: 0; color: var(--icon) }
 .pal-btn::before { content: ''; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i-marker) center/contain no-repeat; mask: var(--i-marker) center/contain no-repeat }
 /* Tablet: nome e quantidade em cima; avariada, avaliação e observação embaixo */
@@ -714,7 +718,7 @@ input.qty::placeholder { font-weight: 400 }
 /* v53: lista de arquivos do PDF em partes */
 .parts-list { text-align: left; max-height: 46vh; overflow: auto; margin: 0 0 12px }
 .part-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 8px 0 }
-.part-row>span { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.3 }
+.part-row>span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); line-height: 1.3 }
 .part-row small { display: block; color: var(--muted) }
 .part-row .btn { min-height: 44px; padding: 8px 12px; font-size: var(--fs-sm); width: auto; margin: 0 }
 
@@ -896,8 +900,11 @@ h1 + p.muted { margin: 0 0 16px }
 .def-neighbors span { font-size: var(--fs-sm); font-weight: 600 }
 .def-neighbors b { font-size: var(--fs-md); overflow-wrap: anywhere }
 .picking .rp-sec .rp-sec-hit { flex: 0 0 46px; min-width: 46px; min-height: 52px; margin: 0 -12px 0 0 }
-.rp-toggle b, .item b { overflow-wrap: anywhere }
+/* nome longo sem espaço quebra a linha em vez de sair da tela ou entrar no campo ao lado */
+.rp-toggle b, .item b, .rev-item b, .rev-sec, .rp-row b, .rp-sec b, .part-row b, .part-fail, .modal, .card li { overflow-wrap: anywhere }
 .item>span:not(.handle):not(.pill) { min-width: 0 }
+/* Zoom do navegador em tela pequena: a etiqueta da condição cede espaço ao texto e os botões ficam um por linha */
+@media(max-width:300px) { .item .pill:not(.open) { min-width: 0; max-width: 76px; white-space: normal } .rp-box.picking .rp-tools { grid-template-columns: 1fr } }
 .tl-title:focus { outline: none }
 @media(max-width:350px) {
   .item { padding-left: 12px; padding-right: 8px }
@@ -924,6 +931,7 @@ h1 + p.muted { margin: 0 0 16px }
   overflow: hidden; padding-top: env(safe-area-inset-top,0); padding-bottom: env(safe-area-inset-bottom,0);
 }
 .pv-top, .pv-bar { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--dark) }
+.pv-top button { flex: 0 0 auto }
 .pv-top b { flex: 1 1 auto; min-width: 0; font-size: var(--fs-md); overflow-wrap: anywhere }
 .pv-bar { justify-content: center }
 .pv-top button, .pv-bar button, #edFit {
@@ -938,6 +946,14 @@ h1 + p.muted { margin: 0 0 16px }
 .ed-top, .ed-tools, .ed-bar { position: relative; z-index: var(--z-raised) }
 #edFit { padding: 8px 12px; -webkit-tap-highlight-color: transparent }
 #edFit.off { visibility: hidden }
+/* Celular deitado: sem o texto de ajuda, sobra altura para a foto */
+@media(max-height:500px) and (orientation:landscape) {
+  .ed-top { display: none }
+  #ed canvas { max-height: none }
+  #ed .ed-tools { gap: 6px; padding: 6px 12px 0 }
+  #ed .ed-tools button:not(.col) { padding: 8px 10px }
+  #ed .ed-bar { padding: 6px 12px }
+}
 
 /* v65: tela inicial inteira na tela do celular, sem rolar. A altura do aparelho decide o aperto:
    alta = menu em lista; baixa = menu em 2 colunas; deitado = tudo em 2 colunas.
@@ -1732,7 +1748,8 @@ async function withDB(run) {
 /* Transação de gravação: resolve no "complete"; erro OU aborto (ex.: cota excedida no commit) rejeita. */
 const txDone = (t, resolve, reject) => {
   t.oncomplete = () => resolve();
-  t.onerror = t.onabort = () => reject(t.error || new DOMException('Gravação cancelada pelo navegador', 'AbortError'));
+  // no "error" do pedido (falta de espaço no iPhone) t.error ainda é null: a causa está no próprio pedido
+  t.onerror = t.onabort = e => reject(t.error || e.target.error || new DOMException('Gravação cancelada pelo navegador', 'AbortError'));
 };
 
 /* Resumo exibido na lista do setor. Com a chave, guarda também o que falta na defensa ("review"), para a tela
@@ -1799,6 +1816,7 @@ const put = (store, key, val) => new Promise((resolve, reject) => {
     txDone(t, res, rej);
     t.objectStore(store).put(val, key);
     if (withSummary) t.objectStore('summaries').put(recordSummary(val, key), key);
+    t.commit?.(); // conclui mesmo se a página fechar agora
   })).then(resolve, reject);
 });
 
@@ -1815,6 +1833,7 @@ const putRecords = entries => new Promise((resolve, reject) => {
     txDone(t, res, rej);
     const rs = t.objectStore('records'), ss = t.objectStore('summaries');
     for (const [k, v] of entries) { rs.put(v, k); ss.put(recordSummary(v, k), k); }
+    t.commit?.(); // conclui mesmo se a página fechar agora
   })).then(resolve, reject);
 });
 
@@ -2383,7 +2402,7 @@ async function inspectedReview({ fromMenu = false } = {}) {
       if (sm === null) continue; // nunca preenchida
       const rv = sm && sm.review;
       if (rv && rv.sig === materialsSignature(si) && Array.isArray(rv.miss) && typeof sm.inspected === 'boolean') {
-        if (!rv.has) continue;
+        if (!rv.has && !(fromMenu && sm.inspected)) continue; // marcada sem nada preenchido também conta no painel
         items.push({ id, miss: rv.miss, cond: sm.condition, photos: sm.photos, extraPhotos: sm.extraPhotos,
           on: fromMenu ? sm.inspected : !rv.miss.length });
         continue;
@@ -2392,7 +2411,7 @@ async function inspectedReview({ fromMenu = false } = {}) {
       if (!rec) continue;
       const v = normalizeRecord(rec);
       await put('summaries', key(si, id), recordSummary(rec, key(si, id))); // atualiza o resumo para a próxima vez
-      if (!recordHasContent(v)) continue;
+      if (!recordHasContent(v) && !(fromMenu && v.inspected)) continue;
       const miss = missingInfo(si, v);
       items.push({ id, miss, cond: v.condition, photos: countPhotos(v), extraPhotos: countExtraPhotos(v),
         on: fromMenu ? !!v.inspected : !miss.length });
@@ -2410,7 +2429,7 @@ async function inspectedReview({ fromMenu = false } = {}) {
     <h1>${fromMenu ? 'Revisar defensas inspecionadas' : 'Defensas já preenchidas'}</h1>
     <p class="muted">${fromMenu
       ? `Marque as defensas <b>inspecionadas</b> (${n === 1 ? '1 preenchida' : n + ' preenchidas'}). Nas incompletas aparece o que falta.`
-      : `Esta versão tem um painel de defensas inspecionadas. Confirme quais ${n === 1 ? 'da defensa que você já preencheu deve' : 'das ' + n + ' defensas que você já preencheu devem'} contar como <b>inspecionadas</b>. As completas já vêm marcadas; nas incompletas aparece o que falta. Você pode mudar depois pelo botão “Revisar inspecionadas” na tela inicial.`}</p>
+      : `Esta versão tem um painel de defensas inspecionadas. Confirme ${n === 1 ? 'se a defensa que você já preencheu deve' : 'quais das ' + n + ' defensas que você já preencheu devem'} contar como <b>inspecionadas</b>. As completas já vêm marcadas; nas incompletas aparece o que falta. Você pode mudar depois pelo botão “Revisar defensas” na tela inicial.`}</p>
     <div class="rev-tools"><button type="button" class="btn secondary" id="revAll">Marcar todas</button><button type="button" class="btn secondary" id="revNone">Desmarcar todas</button></div>
     ${groups.map(g => `<h2 class="rev-sec">${esc(D[g.si][0])}</h2>` + g.items.map(it => `
       <label class="rev-item"><input type="checkbox" class="rev-chk" data-si="${g.si}" data-id="${esc(it.id)}" ${it.on ? 'checked' : ''}>
@@ -2443,7 +2462,7 @@ async function inspectedReview({ fromMenu = false } = {}) {
       }
     }
     await put('settings', INSPECTED_REVIEW_FLAG, true).catch(() => {}); // sem a marca, a revisão só aparece de novo na próxima abertura
-    home();
+    if (okBtn.isConnected) home(); // já saiu desta tela enquanto salvava: não tira o inspetor de onde ele está
   };
 }
 
@@ -2968,15 +2987,16 @@ const addrOf = c => (c && geo.addrKey === gkey(c)) ? geo.addr : '';
 
 async function lookupAddr(c) {
   const k = gkey(c);
-  if (k === geo.addrKey || geo.busy === k || !navigator.onLine) return;
+  if (k === geo.addrKey || !navigator.onLine) return;
+  if (geo.busy === k) { while (geo.busy === k) await new Promise(r => setTimeout(r, 200)); return; } // já em busca: espera o mesmo resultado
   geo.busy = k;
   try {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=pt-BR&lat=${c.latitude}&lon=${c.longitude}`, { signal: ctl.signal });
-    clearTimeout(to);
     if (!r.ok) throw new Error('endereço: HTTP ' + r.status); // recusado: tenta de novo na próxima leitura do GPS
     const j = await r.json(), a = j.address || {};
+    clearTimeout(to); // só depois do corpo: resposta que trava no meio segurava a foto para sempre
     const parts = [[a.road, a.house_number].filter(Boolean).join(', '), a.suburb || a.neighbourhood, a.city || a.town || a.village,
       a.state].filter(Boolean);
     const addr = parts.join(' - ') || j.display_name || '';
@@ -3102,7 +3122,7 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
     const x1 = bx + pd, x2 = x1 + leftW + gap, x3 = x2 + midW + gap;
     const small = Math.max(11, u * .88), lineH = small * 1.22;
     const addrLines = wrap(addr, F(small), midW, 3);
-    const labelLines = wrap(label, F(small, true), midW, 2);
+    const labelLines = wrap(label, F(small, true), midW, 4); // até 4 linhas: nome longo escondia o número da defensa
     const left = [[timeT, F(u * 2.05, true), u * 2.25], [dateT, F(small, true), lineH]];
     const middle = [...addrLines.map(t => [t, F(small), lineH]), ...labelLines.map(t => [t, F(small, true), lineH])];
     const right = coords.map(t => [t, F(small), lineH]);
@@ -3125,7 +3145,7 @@ function drawStamp(ctx, W, H, info, label, layoutLandscape = null) {
       { lines: [dateT], font: F(small, true), h: lineH },
       { lines: wrap(addr, F(small), inner, 3), font: F(small), h: lineH },
       { lines: wrap(p ? coords.join(' · ') : coords[0], F(small), inner, 2), font: F(small), h: lineH },
-      { lines: wrap(label, F(small, true), inner, 2), font: F(small, true), h: lineH }
+      { lines: wrap(label, F(small, true), inner, 4), font: F(small, true), h: lineH }
     ];
     const contentH = rows.reduce((n, r) => n + r.lines.length * r.h, 0);
     const boxH = contentH + pd * 2, x = Math.round(u * .8), y = Math.max(u * .5, H - boxH - u * .8);
@@ -3351,6 +3371,7 @@ function capturedPhotoMeta(info, label, annotated) {
 function openEditor(src, info, j, existingShapes = []) {
   // Toque duplo em "Editar marcações" abria dois editores empilhados.
   if (document.getElementById('ed')) { if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close(); return; }
+  document.querySelector('#pvClose')?.click(); // foto ampliada aberta enquanto esta carregava: ficaria por baixo mostrando a foto antiga
   const { si, id } = current;
   const editing = !!info.stampBaked;
   const original = src;
@@ -3359,7 +3380,9 @@ function openEditor(src, info, j, existingShapes = []) {
   const W = Math.round(src.width * sc), H = Math.round(src.height * sc);
   const base = document.createElement('canvas');
   base.width = W; base.height = H;
-  base.getContext('2d').drawImage(src, 0, 0, W, H);
+  const baseCtx = base.getContext('2d');
+  baseCtx.fillStyle = '#fff'; baseCtx.fillRect(0, 0, W, H); // PNG transparente: no JPEG o fundo virava preto e escondia a data
+  baseCtx.drawImage(src, 0, 0, W, H);
   if (typeof ImageBitmap !== 'undefined' && original instanceof ImageBitmap) original.close(); // a foto já está no canvas
   // Canvas da captura (e a cópia girada) não são mais usados: zera já, porque o iOS demora a devolver a memória de canvas.
   const freeCanvas = c => { if (c instanceof HTMLCanvasElement) { c.width = 0; c.height = 0; } };
@@ -3424,7 +3447,10 @@ function openEditor(src, info, j, existingShapes = []) {
   };
   const pickShapeHandle = (s, x, y, tp) => {
     if (!s || s.k === 'pen') return null;
-    const hitR = Math.max(handleRadius() * 1.45, 44 * kpx(), tp * 1.25);
+    // Forma pequena na tela: o meio do círculo e a metade da ponta da seta movem (antes tudo era alça e não dava para mover).
+    const size = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+    if (s.k === 'circle' && Math.hypot(x - s.x1, y - s.y1) < size / 2) return null;
+    const hitR = Math.min(Math.max(handleRadius() * 1.45, 44 * kpx(), tp * 1.25), s.k === 'arrow' ? size / 2 : Infinity);
     const hs = shapeHandles(s);
     for (let i = 0; i < hs.length; i++) {
       if (Math.hypot(x - hs[i][0], y - hs[i][1]) <= hitR) {
@@ -3491,8 +3517,10 @@ function openEditor(src, info, j, existingShapes = []) {
     const [x, y] = pt(e), tp = tolFor(e);
     lastX = x; lastY = y; startX = x; startY = y;
 
+    // Com "Livre" ligado, tocar perto de outro traço desenha (um X, um rabisco); para mover o traço, desligue "Livre".
+    const drawsOver = s => tool === 'pen' && s.k === 'pen';
     // 1. Se já existe seta ou círculo selecionado, prioriza suas alças de redimensionamento ou o corpo da forma.
-    if (selected >= 0 && shapes[selected]) {
+    if (selected >= 0 && shapes[selected] && !drawsOver(shapes[selected])) {
       const shSel = shapes[selected];
       beforeTouch = { i: selected, shape: JSON.parse(JSON.stringify(shSel)) };
       const hdl = pickShapeHandle(shSel, x, y, tp);
@@ -3511,6 +3539,7 @@ function openEditor(src, info, j, existingShapes = []) {
     // 2. Verifica se tocou em alguma seta ou círculo existente.
     for (let i = shapes.length - 1; i >= 0; i--) {
       const shCand = shapes[i];
+      if (drawsOver(shCand)) continue;
       const hdl = pickShapeHandle(shCand, x, y, tp);
       if (hdl) {
         selected = i;
@@ -3547,8 +3576,9 @@ function openEditor(src, info, j, existingShapes = []) {
       const dist = Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
       const ratio = dist / pinchStartDistance;
       if (pinchTarget === 'shape' && selected >= 0 && shapes[selected] && pinchShapeStart) {
-        scaleShape(shapes[selected], pinchShapeStart, ratio);
-        clampShape(shapes[selected], W, H);
+        // O centro não sai do lugar: só limita o raio (prender a borda na foto encolhia o círculo que passa dela).
+        const r0 = Math.hypot(pinchShapeStart.x2 - pinchShapeStart.x1, pinchShapeStart.y2 - pinchShapeStart.y1) || 1;
+        scaleShape(shapes[selected], pinchShapeStart, Math.max(12 / r0, Math.min(Math.max(W, H) / r0, ratio)));
       }
       render(); return;
     }
@@ -3710,16 +3740,20 @@ async function startLive(j, photoMode = 'portrait') {
     });
   } catch (e) { return sameOwner(owner) ? fallback() : undefined; }
   finally { startLive.opening = false; }
-  if (!sameOwner(owner)) { stream.getTracks().forEach(t => t.stop()); return; } // saiu da ficha enquanto a câmera abria
+  // saiu da ficha, ou abriu o editor de marcações, enquanto a câmera abria
+  if (!sameOwner(owner) || document.getElementById('ed')) { stream.getTracks().forEach(t => t.stop()); return; }
   const box = document.createElement('div');
   box.id = 'cam';
   box.innerHTML = `<video playsinline muted autoplay></video><canvas id="camStamp" style="position:absolute;pointer-events:none"></canvas>
     <div class="cam-orientation-hint">Data, hora e local entram na foto automaticamente</div>
     <div class="cam-bar"><button class="btn secondary" id="camX" style="min-width:96px">Cancelar</button><button id="camShot" aria-label="Capturar"></button><button class="btn secondary" id="camFlip" aria-label="Alternar câmera frontal/traseira" style="min-width:96px">⟲ Câmera</button></div>`;
   document.body.appendChild(box);
-  // "Cancelar" aparece antes da câmera terminar de abrir: o toque é guardado e atendido assim que der.
+  // "Cancelar" aparece antes da câmera terminar de abrir e fecha na hora: sem imagem, o play() abaixo pode nunca terminar.
   let cancelEarly = false;
-  box.querySelector('#camX').onclick = () => { cancelEarly = true; };
+  box.querySelector('#camX').onclick = () => {
+    cancelEarly = true; stream.getTracks().forEach(t => t.stop()); box.remove();
+    try { screen.orientation.unlock(); } catch (_) {}
+  };
   if (screen.orientation && screen.orientation.lock) {
     try { await screen.orientation.lock(wantedLandscape ? 'landscape' : 'portrait'); } catch (_) {}
   }
@@ -3731,6 +3765,7 @@ async function startLive(j, photoMode = 'portrait') {
   readFacing(stream);
   vid.srcObject = stream;
   try { await vid.play(); } catch (_) {}
+  if (cancelEarly) return;
 
   const deviceIsLandscape = () => {
     // iOS pode manter videoWidth/videoHeight fixos mesmo após girar o aparelho.
@@ -3762,6 +3797,7 @@ async function startLive(j, photoMode = 'portrait') {
   // Carimbo ao vivo: mesmo desenho da foto final (paisagem = faixa em 3 colunas; retrato = quadro compacto),
   // posicionado exatamente sobre a área visível do vídeo e refeito a cada giro/redimensionamento.
   const paintStamp = () => {
+    if (closed) return;
     const vw = vid.videoWidth, vh = vid.videoHeight;
     if (!vw || !vh) return;
     const cw = vid.clientWidth, ch = vid.clientHeight, k = Math.min(cw / vw, ch / vh), dw = vw * k, dh = vh * k;
@@ -3803,6 +3839,7 @@ async function startLive(j, photoMode = 'portrait') {
     if (ro) ro.disconnect();
     if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (_) {} }
     stream.getTracks().forEach(t => t.stop()); stopGeo(); box.remove();
+    vid.srcObject = null; stampCv.width = stampCv.height = 0; // cada abertura deixava um canvas de 3,7 MB na memória
   };
 
   // Alternar câmera frontal/traseira
@@ -3841,9 +3878,13 @@ async function startLive(j, photoMode = 'portrait') {
   };
 
   box.querySelector('#camX').onclick = close;
-  if (cancelEarly) { close(); return; }
   shotBtn.onclick = () => {
     if (!vid.videoWidth || switching) return;
+    if (stream.getVideoTracks()[0].readyState === 'ended') { // imagem congelada: sairia com a hora de agora
+      close();
+      alert('A câmera foi interrompida pelo aparelho. Toque em Tirar foto para abrir de novo.');
+      return;
+    }
     if (!validateOrientation()) {
       alert(wantedLandscape ? 'Foto não permitida: coloque o aparelho na horizontal.' : 'Foto não permitida: coloque o aparelho na vertical.');
       return;
@@ -3956,7 +3997,7 @@ async function decodePhoto(file) {
 /* A foto é de quem a pediu: se a ficha mudou enquanto ela era aberta (GPS, endereço), não vai para outra defensa. */
 const photoOwner = () => ({ si: current.si, id: current.id });
 /* Uma foto por vez: a que ficou pronta com o editor ou a câmera abertos espera a vez (antes era descartada sem aviso). */
-const photoTurn = async () => { while (document.querySelector('#ed,#cam')) await new Promise(r => setTimeout(r, 200)); };
+const photoTurn = async () => { while (startLive.opening || document.querySelector('#ed,#cam')) await new Promise(r => setTimeout(r, 200)); };
 const sameOwner = o => onDefScreen() && current.si === o.si && current.id === o.id;
 function photoOwnerLost(bmp) {
   if (bmp && bmp.close) bmp.close();
@@ -4033,7 +4074,7 @@ function settingsPage() {
     ${(() => { const _d = Object.keys(M).filter(k => !(FIXED_DIAGRAMS[k] && !FIXED_DIAGRAMS[k].sector) && !((settings.customSectors || []).find(c => c.key === k && c.diagramRef)))
         .map(k => [k, D.filter((s, i) => s[1] === k && !fixedDiagramKey(i)).map(s => s[0])])
         .filter(([k, names]) => names.length).map(([k, names]) =>
-        `<label id="lbl-diag-${esc(k)}">Diagrama ${esc(k.toUpperCase())} <span class="muted">(${esc(names.join(', '))})</span></label><input type="file" accept="image/*,.pdf,application/pdf" data-diagram="${esc(k)}" aria-labelledby="lbl-diag-${esc(k)}"><img id="preview-${esc(k)}" class="setting-img">`
+        `<label id="lbl-diag-${esc(k)}">Diagrama ${(settings.customSectors || []).some(c => c.key === k) ? '' : esc(k.toUpperCase())} <span class="muted">(${esc(names.join(', '))})</span></label><input type="file" accept="image/*,.pdf,application/pdf" data-diagram="${esc(k)}" aria-labelledby="lbl-diag-${esc(k)}"><img id="preview-${esc(k)}" class="setting-img">`
       ).join(''); return _d ? '<div class="card"><h2>Diagramas</h2>' + _d + '</div>' : ''; })()}
     <button class="btn secondary full" data-a="importfile">Anexar Dados</button>
     <input class="hidden" type="file" id="importFile" accept=".html,.htm,.json,.txt,text/html,application/json,text/plain">
@@ -4043,8 +4084,9 @@ function settingsPage() {
   contractInput.addEventListener('input', async () => {
     const val = contractInput.value.trim(); // vazio fica vazio: o PDF avisa antes de sair sem contrato
     settings.contractNumber = val;
-    await put('settings', 'contractNumber', val);
+    await put('settings', 'contractNumber', val).catch(() => {}); // sem espaço: avisa uma vez, ao sair do campo
   });
+  contractInput.addEventListener('change', () => put('settings', 'contractNumber', settings.contractNumber));
   app.querySelectorAll('[data-set-photo-mode]').forEach(btn => btn.onclick = async () => {
     settings.photoMode = btn.dataset.setPhotoMode;
     await put('settings', 'photoMode', settings.photoMode);
@@ -4058,8 +4100,9 @@ function settingsPage() {
   nameInput.addEventListener('input', async () => {
     const name = nameInput.value.trim();
     settings.inspectorName = name;
-    await put('settings', 'inspectorName', name);
+    await put('settings', 'inspectorName', name).catch(() => {});
   });
+  nameInput.addEventListener('change', () => put('settings', 'inspectorName', settings.inspectorName));
 }
 
 
@@ -4302,13 +4345,13 @@ const XLSX_LOGO_APS = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALsAAABLCAI
 
 /* Logos no cabeçalho (desenho ancorado nas células). */
 const EMU_PX = 9525;
-const colPx = w => Math.floor(w * 7 + 5);
+const colPx = w => Math.floor(w * 7); // a largura gravada no arquivo já inclui a margem da coluna
 function logosDrawing(widths, logos) {
   const h = 38; // altura do logo em px
   const pic = (id, rel, col, offPx, w, name) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${Math.max(0, Math.round(offPx)) * EMU_PX}</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>${8 * EMU_PX}</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(w) * EMU_PX}" cy="${h * EMU_PX}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="${name}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(w) * EMU_PX}" cy="${h * EMU_PX}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
   const w1 = h * logos[0].ratio, w2 = h * logos[1].ratio;
-  const last = widths.length - 1;
-  const rightOff = colPx(widths[last]) - w2 - 4;
+  let last = widths.length - 1, rightOff = colPx(widths[last]) - w2 - 4;
+  while (rightOff < 0 && last > 0) rightOff += colPx(widths[--last]); // logo mais largo que a última coluna: começa antes, sem passar da tabela
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${pic(2, 'rId1', 0, 4, w1, 'Logo Copabo Infra')}${pic(3, 'rId2', last, rightOff, w2, 'Logo Porto de Santos')}</xdr:wsDr>`;
 }
@@ -4393,6 +4436,11 @@ function sectorMaterialTotals(si, records) {
 }
 
 function buildSectorSheet(cfg, si, records) {
+  // Material adicionado que não cabe em nenhuma coluna do modelo: a aba ganha "Outros materiais" (senão ele sumia da linha da defensa).
+  if (!cfg.columns.every(c => RESUMO_NUMERIC.includes(rzNorm(c))) && !cfg.columns.includes('Outros materiais')) {
+    const columns = [...cfg.columns, 'Outros materiais'];
+    if (records.some(({ v }) => { const o = v && componentCells(si, v, columns).pop(); return o && (o.value !== '' || o.style !== XS.cell); })) cfg = { ...cfg, columns };
+  }
   const nComp = cfg.columns.length;
   const compW = Math.max(11, Math.min(26, Math.floor(67 / nComp))); // 9 + 12 + 11 + componentes ≈ 99 caracteres = largura útil do A4
   const widths = [9, 12, 11, ...Array(nComp).fill(compW)];
@@ -4867,6 +4915,10 @@ function fitWrap(ctx, text, maxW, maxLines, fs0, fsMin, bold) {
     fs = Math.max(fsMin, fs - 0.1);
     lines = wrapLines(ctx, text, FONT(fs, bold), mm(maxW));
   }
+  if (lines.length > maxLines) { // nem na fonte mínima coube: o "…" avisa que o texto continua
+    const last = lines[maxLines - 1].trimEnd();
+    lines[maxLines - 1] = (ctx.measureText(last + '…').width > mm(maxW) ? last.slice(0, -2) : last) + '…';
+  }
   return { fs, lines: lines.slice(0, maxLines) };
 }
 
@@ -4955,7 +5007,8 @@ function renderPage(ctx, d) {
     const cx = X0 + i * (mw + mg);
     R(cx, my, mw, mh, c.bg || null, '#888', 0.2);
     T(c.l.toUpperCase(), cx + 1, my + 0.8, 1.9, { b: 1, c: c.fg ? '#f6d5d5' : '#555' });
-    const f = fitWrap(ctx, c.v, mw - 2, 2, 2.9, 1.8, !!c.fg);
+    let f = fitWrap(ctx, c.v, mw - 2, 2, 2.9, 1.8, !!c.fg);
+    if (f.fs === 1.8) f = fitWrap(ctx, c.v, mw - 2, 3, 1.8, 1.8, !!c.fg); // nome ou contrato longo: a 3ª linha cabe na célula
     f.lines.forEach((ln, k) => T(ln, cx + 1, my + 3.5 + k * f.fs * 1.18, f.fs, { b: !!c.fg, c: c.fg || '#111' }));
   });
 
@@ -5152,7 +5205,7 @@ function showPdfBox(html) {
     b.style.cssText = 'position:fixed;inset:0;z-index:var(--z-modal);background:rgba(10,25,35,.88);display:flex;align-items:center;justify-content:center;padding:20px';
     document.body.appendChild(b);
   } else b.classList.add('mv-swap'); // a caixa já está aberta: só o conteúdo troca
-  b.innerHTML = `<div style="background:#fff;color:#172b38;border-radius:var(--r-xl);padding:20px;max-width:420px;width:100%;text-align:center;font:15px/1.45 system-ui,-apple-system,Arial,sans-serif">${html}</div>`;
+  b.innerHTML = `<div style="background:#fff;color:#172b38;border-radius:var(--r-xl);padding:20px;max-width:420px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;font:15px/1.45 system-ui,-apple-system,Arial,sans-serif">${html}</div>`;
   return b;
 }
 /* URL temporária do arquivo mostrado na caixa "arquivo pronto": liberada ao fechar ou ao trocar o conteúdo.
@@ -5376,6 +5429,7 @@ async function buildPrint(jobs, opts = null) {
       pages.push({ bytes: await enc, w: cv.width, h: cv.height });
     }
 
+    cv.width = cv.height = 0; // libera já (cada arquivo do lote cria outra folha de 29 MB)
     setProg('Montando o arquivo…', jobs.length);
     await new Promise(r => setTimeout(r, 15));
     const blob = buildPdfBlob(pages);
@@ -5422,7 +5476,9 @@ async function pdfToImage(file) {
   // isEvalSupported: false — sem isso, um PDF preparado executa código no app (CVE-2024-4367, pdf.js < 4.2.67).
   const pdf = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const page = await pdf.getPage(1);
-  const viewport = page.getViewport({ scale: 2.0 });
+  // folha grande (A0): o iPhone não desenha imagem acima de 16,7 milhões de pontos (sairia em branco)
+  const sheet = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: Math.min(2, Math.sqrt(16e6 / (sheet.width * sheet.height))) });
   const canvas = document.createElement('canvas');
   canvas.width = viewport.width;
   canvas.height = viewport.height;
@@ -5490,6 +5546,10 @@ function recordHasContent(v) {
     Object.values(v.parts || {}).some(Boolean) || Object.values(v.partNotes || {}).some(Boolean) || Object.values(v.partQty || {}).some(x => !isBlank(x));
 }
 
+/* O mesmo para a inspeção como está gravada ou no arquivo (sem normalizar nem copiar as fotos). */
+const savedHasContent = v => !!v && typeof v === 'object' && recordHasContent({ ...v, condition: normalizeCondition(v.condition),
+  photos: Array.isArray(v.photos) ? v.photos : [] });
+
 /* Materiais ou quantidades ajustados à mão neste aparelho: receber por cima também pede confirmação. */
 const recordHasMaterialSetup = v => !!v && !!((v.extraMaterials || []).length || (v.removedParts || []).length || Object.keys(v.partStockQty || {}).length);
 /* Preparação da defensa sem avaliação ainda: materiais adicionados ou removidos, quantidades, data, sem diagrama, marcada. */
@@ -5519,7 +5579,9 @@ const localDefensaId = (si, orig) => si >= 0 && si < D_ORIG.length
   ? D[si][2].find(x => (ORIGINAL_DEFENSA_ID.get(x) ?? x[0]) === orig)?.[0] : undefined;
 async function shareItem(si, id) {
   const rec = await readRecord(key(si, id));
-  const orig = originalDefensaId(si, id);
+  let orig = originalDefensaId(si, id);
+  // nome de fábrica reaproveitado em outra defensa daqui: '' avisa que esta não corresponde a nenhuma da lista padrão
+  if (orig !== id ? list(si).some(x => x[0] === orig) : (localDefensaId(si, id) ?? id) !== id) orig = '';
   return { id, ...(orig !== id ? { orig } : {}), record: rec ? normalizeRecord(JSON.parse(JSON.stringify(rec))) : null };
 }
 
@@ -5916,7 +5978,7 @@ async function shareFullApp() {
       st[k] = k.startsWith('diagram_') ? await toPortableImage(val) : val;
     }
     let blob = new Blob([jsonLine({ settings: st })], { type: 'text/plain' });
-    let n = 0, nInspected = 0, chunk = [];
+    let n = 0, nFilled = 0, nInspected = 0, chunk = []; // n: linhas do arquivo; nFilled: com algo preenchido (limpas não contam)
     const unread = []; // inspeções que o aparelho não conseguiu ler: a cópia sai com as outras e diz quais faltam
     for (let i = 0; i < recKeys.length; i++) {
       let v;
@@ -5924,6 +5986,7 @@ async function shareFullApp() {
       if (v === undefined) continue;
       chunk.push(jsonLine({ k: recKeys[i], v })); n++;
       if (v && v.inspected) nInspected++;
+      if (savedHasContent(v)) nFilled++;
       if (chunk.length >= 15) {
         blob = new Blob([blob, ...chunk], { type: 'text/plain' });
         chunk = [];
@@ -5934,7 +5997,7 @@ async function shareFullApp() {
     const header = { app: SHARE_APP, kind: FULL_KIND, format: FULL_FORMAT, version, exportedAt: now.toISOString(), from, records: n };
     blob = new Blob([jsonLine(header), blob, ...chunk, jsonLine({ end: true, records: n })], { type: 'text/plain' });
     // Arquivo final: página com capa (o que aparece se alguém abrir o arquivo) + dados escondidos
-    blob = new Blob([fullCoverHtml({ version, from, now, n, nInspected }), '<scr' + 'ipt type="text/plain" id="copabo-dados">\n', blob,
+    blob = new Blob([fullCoverHtml({ version, from, now, n: nFilled, nInspected }), '<scr' + 'ipt type="text/plain" id="copabo-dados">\n', blob,
       '<\/script>\n<\/body>\n<\/html>\n'], { type: 'text/html' });
     // a versão sobe a cada envio: este aparelho passa a estar na versão enviada
     settings.dataVersion = version;
@@ -5947,7 +6010,7 @@ async function shareFullApp() {
     showFileReady({
       prefix: 'full', title: unread.length ? `Cópia incompleta: falta${unread.length > 1 ? 'm' : ''} ${unread.length}`
         : `Versão v${version} pronta ✓`,
-      summary: `${plural(n, 'defensa')} com dados · ${(blob.size / 1048576).toFixed(1)} MB`,
+      summary: `${plural(nFilled, 'defensa')} com dados · ${(blob.size / 1048576).toFixed(1)} MB`,
       note: (unread.length ? `<b>Não foi possível ler: ${unread.slice(0, 5).map(k => esc(recordLabel(k))).join('; ')}${unread.length > 5 ? '…' : ''}.</b> Feche o app, abra de novo e gere outra cópia. ` : '') + 'Para guardar uma cópia, salve o arquivo fora deste celular (e-mail, Drive ou computador). Para passar a outro inspetor, envie o arquivo: no app dele, Configurações › Anexar Dados.',
       onSaved: () => { markCopied(unread); },
       files: [new File([blob], base + '.html', { type: 'text/html' }), new File([blob], base + '.txt', { type: 'text/plain' })]
@@ -5979,7 +6042,7 @@ const FULL_CUT = 'O arquivo está incompleto (talvez o envio tenha sido interrom
 /* Confere o arquivo inteiro antes de mexer em qualquer dado: cabeçalho, configurações, cada defensa
    (JSON válido), contagem e marca de fim. Uma linha estragada no meio não deixa o aparelho pela metade. */
 async function scanFullBackup(file) {
-  let header = null, count = 0, end = null, hasSettings = false;
+  let header = null, count = 0, filled = 0, end = null, hasSettings = false;
   const parse = line => { try { return JSON.parse(line); } catch (_) { throw new Error(SHARE_BROKEN); } };
   for await (const line of fileLines(file)) {
     if (!header) {
@@ -5993,6 +6056,7 @@ async function scanFullBackup(file) {
       const rec = parse(line);
       if (!rec || typeof rec !== 'object') throw new Error(SHARE_BROKEN);
       count++;
+      if (savedHasContent(rec.v)) filled++; // as limpas não contam
     } else if (line.startsWith('{"settings":')) {
       const st = parse(line).settings;
       if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error(SHARE_BROKEN);
@@ -6006,7 +6070,7 @@ async function scanFullBackup(file) {
   header = { ...header, version: Math.max(0, Math.floor(Number(header.version) || 0)),
     from: typeof header.from === 'string' ? header.from : '',
     exportedAt: typeof header.exportedAt === 'string' && !isNaN(at) ? header.exportedAt : '' };
-  return { header, count };
+  return { header, count, filled };
 }
 
 /* Espaço para receber o arquivo: 'no' (não cabe nem com o app vazio), 'tight' (só cabe se o que já existe for sendo
@@ -6089,10 +6153,10 @@ const replaceSettingsAndPrune = (incoming, st) => withDB(() => new Promise((res,
 async function importFullBackup(file) {
   if (!file) return;
   if (noDB) return alert('Este navegador está sem armazenamento local (modo anônimo?). Os dados recebidos se perderiam ao reabrir o app. Abra o app normalmente e tente de novo.');
-  let header, count;
+  let header, count, filled;
   try {
     showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Conferindo o arquivo…</b>');
-    ({ header, count } = await scanFullBackup(file));
+    ({ header, count, filled } = await scanFullBackup(file));
     closePdfBox();
   } catch (err) {
     closePdfBox();
@@ -6101,7 +6165,7 @@ async function importFullBackup(file) {
   const room = await roomFor(file.size);
   if (room === 'no') return alert('Não há espaço livre suficiente neste aparelho para receber este pacote. Libere espaço e tente de novo.');
   if (room === 'tight' && !confirm('O espaço livre neste aparelho pode não ser suficiente, e o recebimento pode parar no meio. Guarde uma cópia dos dados atuais antes. Continuar mesmo assim?')) return;
-  if (!(await confirmFullImport(header, count, await countUncopied()))) return;
+  if (!(await confirmFullImport(header, filled, await countUncopied()))) return;
   if (pendingSaves.size) {
     await flushQuietly();
     if (pendingSaves.size) return alert('Há dados desta tela que ainda não foram salvos no aparelho. Libere espaço, salve e tente receber de novo.');
@@ -6110,12 +6174,12 @@ async function importFullBackup(file) {
   const prog = (t, done, total) => showProgress('rcProg', t, done, total);
   const progress = { done: 0 };
   writeHint(HINT_IMPORT, 1); // se o app fechar no meio, a próxima abertura avisa
+  navigator.locks?.request(HINT_IMPORT, () => new Promise(() => {})).catch(() => {}); // vale até recarregar: outra aba sabe que ainda está recebendo
   try {
     await applyFullBackup(file, header, count, prog, progress);
     writeHint(HINT_IMPORT, null);
-    const { done } = progress;
     closePdfBox();
-    alert(`Versão v${header.version} recebida: ${plural(done, 'defensa')} com dados. O app vai reabrir.`);
+    alert(`Versão v${header.version} recebida: ${plural(filled, 'defensa')} com dados. O app vai reabrir.`);
     location.reload();
   } catch (err) {
     writeHint(HINT_IMPORT, null);
@@ -6152,25 +6216,36 @@ async function importInspections(file) {
     // Registros que chegam ao Armazém 34 vindos de arquivos antigos (modelo Padrão) são convertidos para o cone.
     const fromSb = (tsi, id) => tsi === a34 && version < 3 && (pkg.sector.original === SPLIT34.to || (pkg.sector.original === SPLIT34.from
       && SPLIT34.moved.includes(id)));
+    const names = new Set(), origs = new Set(); // nomes do arquivo (atuais e de fábrica), juntados na 1ª leitura
     const prepare = d => {
       if (!d || typeof d.id !== 'string' || !d.id.trim()) return null;
-      let id = d.id.trim(), rename = '';
-      const tsi = targetOf(id), orig = typeof d.orig === 'string' && d.orig ? d.orig : id;
+      const sent = d.id.trim(), tsi = targetOf(sent);
+      let id = sent, rename = '', orig = typeof d.orig === 'string' ? d.orig : id;
+      if (orig === id && origs.has(key(tsi, id))) orig = ''; // nome reaproveitado: a defensa padrão é outra do arquivo
       // defensa renomeada aqui ou no outro aparelho: é a mesma defensa, não uma nova
       if (tsi >= 0 && !list(tsi).some(x => x[0] === id)) {
-        const here = localDefensaId(tsi, orig);
-        if (here !== undefined && here !== id) { if (here === orig) rename = id; id = here; }
+        const here = orig ? localDefensaId(tsi, orig) : undefined;
+        // nome daqui que é de outra defensa (no arquivo ou na lista padrão): entra como nova, sem gravar uma por cima da outra
+        if (here !== undefined && here !== id && !names.has(key(tsi, here)) && (localDefensaId(tsi, here) ?? here) === here) { if (here === orig) rename = id; id = here; }
       }
       let record = d.record ? sanitizeIncomingRecord(d.record) : null;
-      if (record && fromSb(tsi, id)) record = convertSbRecordToCone(record);
+      if (record && fromSb(tsi, sent)) record = convertSbRecordToCone(record);
       return { id, si: tsi, record, rename };
     };
     // 1ª leitura: confere o arquivo inteiro e acha as defensas que já têm dados aqui.
     const scan = async () => {
-      const withData = new Set(), conflicts = new Set();
+      const withData = new Set(), conflicts = new Set(), rows = [];
+      names.clear(); origs.clear();
       for await (const raw of sharePackageItems(src)) {
         const d = prepare(raw);
-        if (!d || !recordHasContent(d.record)) continue;
+        if (!d) continue;
+        const { id, orig } = raw, tsi = targetOf(id.trim());
+        names.add(key(tsi, id.trim()));
+        if (typeof orig === 'string' && orig && orig !== id.trim()) origs.add(key(tsi, orig));
+        if (recordHasContent(d.record)) rows.push({ id, orig });
+      }
+      for (const row of rows) { // só depois de conhecer todos os nomes do arquivo
+        const d = prepare(row);
         const k = key(d.si, d.id);
         withData.add(k);
         if (d.si < 0 || conflicts.has(k)) continue;
@@ -6251,10 +6326,13 @@ async function applyPreset(name) {
   const evaluated = mats.some(m => materialField(v, 'parts', m));
   const replacesNotes = preset.notes && String(v.notes || '').trim() && v.notes !== preset.notes;
   const replacesCondition = v.condition !== 'Selecionar' && v.condition !== preset.condition;
-  const qtyOf = m => { const q = stockQtyOf(current.si, v, m); return isBlank(q) ? '' : String(q); };
+  const qtyOf = m => { const q = String(stockQtyOf(current.si, v, m) ?? ''); return STOCK_QTY_RE.test(q) ? q : ''; }; // "-" não é quantidade
   // Sair do "Ruim" para outra pré-definição: limpa a quantidade avariada que o "Ruim" preencheu (só onde ainda é igual à do material).
-  const undoDamaged = !preset.damagedAll && String(v.notes || '').includes(CONDEMNED_NOTE);
-  const clearsQty = undoDamaged && mats.some(m => { const d = materialField(v, 'partQty', m); return !isBlank(d) && String(d) === qtyOf(m); });
+  // Reconhece o "Ruim" pela frase padrão ou, se o inspetor a trocou, pela condição e todos os materiais em RUIM.
+  const undoDamaged = !preset.damagedAll && (String(v.notes || '').includes(CONDEMNED_NOTE) ||
+    (v.condition === PRESETS.RUIM.condition && evaluated && mats.every(m => materialField(v, 'parts', m) === 'RUIM')));
+  const isFullDamage = m => { const d = materialField(v, 'partQty', m), q = qtyOf(m); return !isBlank(d) && (!STOCK_QTY_RE.test(d) || String(d) === q || (q !== '' && +d > +q)); };
+  const clearsQty = undoDamaged && mats.some(isFullDamage);
   const replacesQty = preset.damagedAll && mats.some(m => {
     const d = materialField(v, 'partQty', m);
     return !isBlank(d) && String(d) !== qtyOf(m);
@@ -6265,13 +6343,10 @@ async function applyPreset(name) {
   for (const m of mats) {
     setMaterialValue(v, 'parts', materialKey(m), preset.part);
     if (preset.damagedAll && !v.noQuantity) { const q = qtyOf(m); if (q) setMaterialValue(v, 'partQty', materialKey(m), q); }
-    else if (undoDamaged) {
-      const d = materialField(v, 'partQty', m);
-      if (!isBlank(d) && String(d) === qtyOf(m)) setMaterialValue(v, 'partQty', materialKey(m), '');
-    }
+    else if (undoDamaged && isFullDamage(m)) setMaterialValue(v, 'partQty', materialKey(m), '');
   }
   if (preset.notes) v.notes = preset.notes;
-  else if (PRESET_NOTES.has(v.notes)) v.notes = ''; // tira o texto automático de outra pré-definição; texto do inspetor fica
+  else for (const t of PRESET_NOTES) if (String(v.notes || '').includes(t)) v.notes = v.notes.replace(t, '').trim(); // tira só o texto automático; o do inspetor fica
   await saveCurrentNow();
   // Atualiza a tela no lugar, sem voltar ao topo.
   for (const m of mats) {
@@ -6662,6 +6737,7 @@ const CHANGE_HANDLERS = [
     current.v.condition = t.value;
     current.v.criticality = CRIT_AUTO[t.value] || 'Selecionar';
     showCrit(t.value);
+    app.querySelectorAll('[data-preset].on').forEach(b => b.classList.remove('on')); // a pré-definição marcada já não vale
     return saveCurrentNow();
   }],
   [onDef('noDiagram'), t => { current.v.noDiagram = !!t.checked; return saveCurrentNow(); }],
@@ -6706,8 +6782,10 @@ app.addEventListener('focusout', async e => {
   const input = e.target.closest('[data-stockqty]');
   if (!input || input.readOnly || input.dataset.committing === '1' || !current.v) return;
   input.dataset.committing = '1';
-  if (storeStockQty(input)) await saveCurrentNow();
-  else {
+  if (storeStockQty(input)) {
+    input.value = savedStockQty(input.dataset.stockqty); // apagada: volta a do modelo, a mesma que sai no PDF
+    await saveCurrentNow();
+  } else {
     input.value = savedStockQty(input.dataset.stockqty);
     alert('Informe uma quantidade inteira válida.');
   }
@@ -6906,8 +6984,12 @@ function addSectorPage() {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
-        state.diagramData = isPdfFile(f) ? await pdfToImage(f) : await fileData(f);
+        const page = $('nsSave'), data = isPdfFile(f) ? await pdfToImage(f) : await fileData(f);
+        if (!page.isConnected && !$('nsSave')) return; // saiu da tela enquanto o arquivo abria
+        state.diagramData = data;
+        const typed = ['nsMat', 'nsMatQty', 'nsDef'].map(id => [id, $(id)?.value]); // digitado enquanto o arquivo abria
         paint();
+        for (const [id, val] of typed) if (val && $(id)) $(id).value = val;
       } catch (err) { alert('Falha ao ler diagrama: ' + (err.message || err)); }
     };
     $('nsAddMat').onclick = () => {
@@ -7393,7 +7475,8 @@ openDB().catch(() => { noDB = true; }).then(async () => {
   });
   if (await get('settings', INSPECTED_REVIEW_FLAG)) home();
   else await inspectedReview();
-  if (readHint(HINT_IMPORT)) {
+  const locks = await navigator.locks?.query().catch(() => null);
+  if (readHint(HINT_IMPORT) && !locks?.held.some(l => l.name === HINT_IMPORT)) {
     writeHint(HINT_IMPORT, null);
     alert('O último recebimento de dados não terminou: o app foi fechado no meio. Parte das inspeções pode ter sido trocada pelas do arquivo. Receba o arquivo de novo.');
   }
@@ -7456,7 +7539,12 @@ function setMoreMenu(open) {
   if (!panel) return;
   const below = [];
   for (let el = panel.nextElementSibling; el && below.length < 20; el = el.nextElementSibling) below.push(el);
-  slideChange(below, () => panel.classList.toggle('hidden', !open));
+  const above = !open && below[0] && panel.getBoundingClientRect().bottom < 0; // menu já rolado para fora: a página não pode pular
+  slideChange(below, () => {
+    const y = above ? below[0].getBoundingClientRect().top : 0;
+    panel.classList.toggle('hidden', !open);
+    if (above) window.scrollBy(0, below[0].getBoundingClientRect().top - y);
+  });
   app.querySelector('[data-a=moremenu]')?.setAttribute('aria-expanded', String(open));
 }
 /* Menu ⋯ fecha ao tocar fora dele. */
@@ -7484,7 +7572,8 @@ try { history.scrollRestoration = 'manual'; } catch (_) {} // o voltar que só f
 function armBack() {
   try {
     const trap = !!(history.state && history.state.appBack);
-    if (backButton()) { if (!trap) { history.pushState({ appBack: 1 }, ''); trapPushed = true; } }
+    // janela aberta na tela inicial também segura o voltar (senão ele saía do app no meio da cópia dos dados)
+    if (backButton() || overlayOpen()) { if (!trap) { history.pushState({ appBack: 1 }, ''); trapPushed = true; } }
     else if (trap && trapPushed && !skipPop) {
       trapPushed = false;
       skipPop++;
@@ -7492,7 +7581,9 @@ function armBack() {
     } // tela sem "‹" (início): tira a entrada que sobrou, para o 1º voltar já sair do app
   } catch (_) {}
 }
-new MutationObserver(() => armBack()).observe(app, { childList: true });
+const backWatch = new MutationObserver(() => armBack());
+backWatch.observe(app, { childList: true });
+backWatch.observe(document.body, { childList: true }); // janelas abrem e fecham direto no body
 window.addEventListener('popstate', () => {
   if (skipPop) { skipPop--; armBack(); return; } // foi o próprio app tirando a entrada extra; se o usuário já avançou de tela, arma de novo
   const pal = document.getElementById('pal');
@@ -7508,8 +7599,20 @@ window.addEventListener('popstate', () => {
     return;
   }
   const b = backButton();
-  if (b) b.click(); // usa o mesmo caminho do botão "‹": salva o que falta antes de trocar de tela
+  if (b) { armBack(); b.click(); } // usa o mesmo caminho do botão "‹"; arma antes: um 2º voltar durante a gravação saía do app
 });
+
+/* Toque duplo: o 2º toque, no mesmo lugar, caía num botão da tela que acabou de entrar (abria outra defensa ou uma foto). */
+let lastTap = { t: 0, x: 0, y: 0, id: '' }, screenAt = 0;
+const screenWatch = new MutationObserver(() => { screenAt = performance.now(); });
+[app, document.body].forEach(el => screenWatch.observe(el, { childList: true }));
+document.addEventListener('click', e => {
+  if (!e.isTrusted || !e.detail) return; // clique do próprio app ou do teclado
+  const now = performance.now(), p = lastTap;
+  const id = e.target.closest('button')?.id || ''; // o mesmo botão de novo (Adicionar material/defensa) continua valendo
+  lastTap = { t: now, x: e.clientX, y: e.clientY, id };
+  if (!(id && id === p.id) && now - p.t < 350 && screenAt > p.t && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 30) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 
 /* Vibração curtíssima ao tocar um botão (onde o aparelho permite): confirma o toque com luva ou sob sol. */
 document.addEventListener('pointerdown', e => {
@@ -7517,13 +7620,20 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '73';
+const APP_VERSION = '74';
 /* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
    Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
 try {
   const tabs = new BroadcastChannel('copabo-defensas-abas');
-  let stale = false;
-  const refresh = () => { if (stale && !pendingSaves.size && !overlayOpen() && document.visibilityState === 'visible') location.reload(); };
+  let stale = false, leaving = false;
+  const refresh = async () => { // sem banco (!db) não recarrega: os dados só existem nesta página
+    if (!stale || leaving || !db || pendingSaves.size || overlayOpen() || document.visibilityState !== 'visible') return;
+    leaving = true;
+    showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Atualizando os dados…</b>'); // com internet lenta demora: um toque aqui gravaria a ficha antiga por cima
+    // recarregar cancela a gravação em andamento: esta transação só abre depois que as anteriores terminam
+    try { await withDB(() => new Promise((ok, no) => txDone(db.transaction(['records', 'settings'], 'readwrite'), ok, no))); } catch (_) {}
+    location.reload();
+  };
   tabs.onmessage = () => { stale = true; flushQuietly(); };
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('focus', refresh);
