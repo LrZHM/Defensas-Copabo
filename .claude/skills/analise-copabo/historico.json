@@ -1,0 +1,142 @@
+{
+ "n": 2,
+ "commit": "936e4f68362448b9be1ad179ca761448d6d38bc2",
+ "versao": "76",
+ "rodadas": [
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "navegacao",
+   "graves": 1,
+   "outros": 5,
+   "falsos": 0,
+   "tokens": 196535
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "ficha",
+   "graves": 1,
+   "outros": 5,
+   "falsos": 0,
+   "tokens": 238366
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "camera",
+   "graves": 2,
+   "outros": 6,
+   "falsos": 0,
+   "tokens": 187131
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "editor",
+   "graves": 0,
+   "outros": 5,
+   "falsos": 0,
+   "tokens": 159661
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "pdf",
+   "graves": 0,
+   "outros": 4,
+   "falsos": 0,
+   "tokens": 194096
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "planilha",
+   "graves": 0,
+   "outros": 2,
+   "falsos": 0,
+   "tokens": 182180
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "compartilhar",
+   "graves": 1,
+   "outros": 1,
+   "falsos": 0,
+   "tokens": 157705
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "pacote",
+   "graves": 0,
+   "outros": 3,
+   "falsos": 0,
+   "tokens": 200942
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "gravacao",
+   "graves": 3,
+   "outros": 3,
+   "falsos": 0,
+   "tokens": 214743
+  },
+  {
+   "n": 1,
+   "data": "2026-12-23",
+   "area": "telas",
+   "graves": 0,
+   "outros": 9,
+   "falsos": 0,
+   "tokens": 265570
+  },
+  {
+   "n": 2,
+   "data": "2026-12-24",
+   "area": "migracoes",
+   "graves": 1,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 135626
+  },
+  {
+   "n": 2,
+   "data": "2026-12-24",
+   "area": "compartilhar",
+   "graves": 1,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 110190
+  },
+  {
+   "n": 2,
+   "data": "2026-12-24",
+   "area": "camera",
+   "graves": 0,
+   "outros": 1,
+   "falsos": 0,
+   "tokens": 109579
+  },
+  {
+   "n": 2,
+   "data": "2026-12-24",
+   "area": "gravacao",
+   "graves": 1,
+   "outros": 1,
+   "falsos": 0,
+   "tokens": 146148
+  },
+  {
+   "n": 2,
+   "data": "2026-12-24",
+   "area": "pacote",
+   "graves": 1,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 132468
+  }
+ ]
+}
