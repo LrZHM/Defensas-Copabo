@@ -4013,12 +4013,13 @@ async function attachPhoto(j, file) {
   const exif = await readExif(file);
   const pos = exif.lat != null ? { coords: { latitude: exif.lat, longitude: exif.lon, accuracy: null } } : null;
   if (pos) await lookupAddr(pos.coords);
+  const addr = pos ? addrOf(pos.coords) : 'Local não registrado na foto'; // lido antes da espera: outra foto troca o endereço guardado
   const now = exif.date || new Date(file.lastModified || Date.now());
   await photoTurn();
   if (!sameOwner(owner)) return photoOwnerLost(bmp);
   openEditor(bmp, {
     now, pos, realtime: false, attached: true, dateFromPhoto: !!exif.date,
-    addr: pos ? addrOf(pos.coords) : 'Local não registrado na foto',
+    addr,
     photoMode: bmp.width > bmp.height ? 'landscape' : 'portrait'
   }, j);
 }
@@ -4032,6 +4033,7 @@ async function photoCapture(j, file, photoMode = 'portrait') {
   const pos = await new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(res, () => res(null),
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }) : res(null));
   if (pos) await lookupAddr(pos.coords);
+  const addr = addrOf(pos && pos.coords);
   let bmp;
   try { bmp = await decodePhoto(file); }
   catch (_) { return alert('Não foi possível abrir esta imagem. Tente outra foto ou formato (JPG/PNG).'); }
@@ -4044,7 +4046,7 @@ async function photoCapture(j, file, photoMode = 'portrait') {
   const ts = file.lastModified || Date.now();
   await photoTurn();
   if (!sameOwner(owner)) return photoOwnerLost(bmp);
-  openEditor(bmp, { now: new Date(ts), pos, addr: addrOf(pos && pos.coords), realtime: Math.abs(Date.now() - ts) < 6e5, photoMode }, j);
+  openEditor(bmp, { now: new Date(ts), pos, addr, realtime: Math.abs(Date.now() - ts) < 6e5, photoMode }, j);
 }
 
 function settingsPage() {
@@ -5491,9 +5493,9 @@ async function pdfToImage(file) {
    para outro inspetor importar no aparelho dele e continuar o trabalho de onde parou. */
 const SHARE_APP = 'copabo-defensas';
 // v2: Armazém 34 separado do 35 · v3: Armazém 34 no modelo cone · v4: fotos a mais na Alamoa e 203 fora do 20/21 · v5: Armazém 19 separado do 16/17
-const SHARE_VERSION = 5;
+const SHARE_VERSION = 6;
 /* Cada setor sai com a menor versão que o descreve: os que não mudaram continuam abrindo em aparelhos ainda não atualizados. */
-const shareVersionOf = si => [SPLIT19.from, SPLIT19.to].includes(D_ORIG[si]) ? 5 : (hasExtraFrontal(si) || D_ORIG[si] === MOVE203.from) ? 4 : 3;
+const shareVersionOf = si => D_ORIG[si] === DEF300.sector ? 6 : [SPLIT19.from, SPLIT19.to].includes(D_ORIG[si]) ? 5 : (hasExtraFrontal(si) || D_ORIG[si] === MOVE203.from) ? 4 : 3;
 const legacySectorName = (name, version) => version < 2 && name === 'Armazéns 34 / 35' ? 'Armazém 35'
   : name === SPLIT19.original ? SPLIT19.from : name;
 const SECTOR_PRESET_NOTE = 'Materiais não avaliados por falta de defensa';
@@ -6186,7 +6188,7 @@ async function importFullBackup(file) {
     writeHint(HINT_IMPORT, null);
     closePdfBox();
     alert(`Versão v${header.version} recebida: ${plural(filled, 'defensa')} com dados. O app vai reabrir.`);
-    location.reload();
+    reopenApp();
   } catch (err) {
     writeHint(HINT_IMPORT, null);
     closePdfBox();
@@ -6194,7 +6196,7 @@ async function importFullBackup(file) {
     alert(`O recebimento foi interrompido: ${errorText(err)}. ` +
       (done ? `${done} inspeç${done === 1 ? 'ão deste aparelho já foi gravada' : 'ões já foram gravadas'} com os dados do arquivo; as outras e as configurações continuam como estavam. ` : 'Nada foi trocado neste aparelho. ') +
       'Libere espaço e receba o arquivo de novo.');
-    location.reload();
+    reopenApp();
   }
 }
 
@@ -6223,13 +6225,14 @@ async function importInspections(file) {
     const fromSb = (tsi, id) => tsi === a34 && version < 3 && (pkg.sector.original === SPLIT34.to || (pkg.sector.original === SPLIT34.from
       && SPLIT34.moved.includes(id)));
     const names = new Set(), origs = new Set(); // nomes do arquivo (atuais e de fábrica), juntados na 1ª leitura
-    let has300A = false; // o arquivo traz a 300A.1 preenchida: a 300.1 dele é a antiga
+    let has300A = false; // a 300.1 do arquivo é a antiga (ver scan)
+    let kept300 = false; // chegou uma 300.1 antiga: o aviso final diz onde ela ficou
     const prepare = d => {
       if (!d || typeof d.id !== 'string' || !d.id.trim()) return null;
       const sent = d.id.trim(), tsi = targetOf(sent);
       let id = sent, rename = '', orig = typeof d.orig === 'string' ? d.orig : id;
       if (orig === id && origs.has(key(tsi, id))) orig = ''; // nome reaproveitado: a defensa padrão é outra do arquivo
-      if (D_ORIG[tsi] === DEF300.sector) { // arquivo antigo: a 300A.1 é a 300.1 de hoje
+      if (version < 6 && D_ORIG[tsi] === DEF300.sector) { // arquivo antigo: a 300A.1 é a 300.1 de hoje
         if (orig === DEF300.from) { orig = DEF300.to; if (id === DEF300.from) id = DEF300.to; }
         else if (orig === DEF300.to && has300A) { id = id === DEF300.to ? DEF300.old : id; orig = ''; }
       }
@@ -6246,16 +6249,23 @@ async function importInspections(file) {
     // 1ª leitura: confere o arquivo inteiro e acha as defensas que já têm dados aqui.
     const scan = async () => {
       const withData = new Set(), conflicts = new Set(), rows = [];
+      let listed300A = false;
       names.clear(); origs.clear(); has300A = false;
       for await (const raw of sharePackageItems(src)) {
         const d = prepare(raw);
         if (!d) continue;
         const { id, orig } = raw, tsi = targetOf(id.trim());
         names.add(key(tsi, id.trim()));
+        if ((typeof orig === 'string' ? orig : id.trim()) === DEF300.from) listed300A = true;
         if (typeof orig === 'string' && orig && orig !== id.trim()) origs.add(key(tsi, orig));
         if (recordHasContent(d.record)) rows.push({ id, orig });
       }
-      has300A = pkg.sector.original === DEF300.sector && rows.some(r => (typeof r.orig === 'string' ? r.orig : r.id.trim()) === DEF300.from);
+      if (version < 6 && pkg.sector.original === DEF300.sector) {
+        const isA = x => (typeof x.orig === 'string' ? x.orig : x.id.trim()) === DEF300.from;
+        // a 300A.1 veio preenchida; ou veio vazia (ou o arquivo é de antes da troca) e já há inspeção na 300.1 daqui: são defensas diferentes
+        has300A = rows.some(isA) || ((listed300A || Date.parse(pkg.exportedAt) < DEF300.since)
+          && recordHasContent(await readRecord(key(si, localDefensaId(si, DEF300.to) ?? DEF300.to))));
+      }
       for (const row of rows) { // só depois de conhecer todos os nomes do arquivo
         const d = prepare(row);
         const k = key(d.si, d.id);
@@ -6300,12 +6310,14 @@ async function importInspections(file) {
       if (!recordHasContent(d.record) && (!recordHasSetup(d.record) || await readRecord(key(d.si, d.id)))) continue;
       if (choice === 'keep' && found.conflicts.has(key(d.si, d.id))) continue;
       await put('records', key(d.si, d.id), d.record);
+      if (D_ORIG[d.si] === DEF300.sector && d.id === DEF300.old) kept300 = true;
       written++;
     }
     const who = pkg.from ? ` de ${pkg.from}` : '';
     const where = [...places].map(i => `"${D[i][0]}"`).join(' e ');
     closePdfBox();
-    alert(`Inspeções recebidas${who}: ${plural(written, 'defensa')} importada${written === 1 ? '' : 's'} em ${where}.`);
+    alert(`Inspeções recebidas${who}: ${plural(written, 'defensa')} importada${written === 1 ? '' : 's'} em ${where}.`
+      + (kept300 ? ` A 300.1 desse arquivo é a antiga: está na lista como "${DEF300.old}".` : ''));
     sector(si);
   } catch (err) {
     closePdfBox();
@@ -7207,7 +7219,7 @@ async function migrateSplitArmazem34() {
    - a inspeção da 300A.1 vai para a 300.1; se a 300.1 antiga também tinha dados, eles ficam guardados fora da lista, em
      "300.1 (anterior)" (voltam se a defensa for adicionada com esse nome);
    - se só a 300.1 tinha dados, ou se a 300A.1 já tinha sido removida ou renomeada para 300.1 aqui, a inspeção fica onde está. */
-const DEF300 = { flag: 'arm31_300_done', sector: 'Armazém 31', from: '300A.1', to: '300.1', old: '300.1 (anterior)',
+const DEF300 = { flag: 'arm31_300_done', sector: 'Armazém 31', from: '300A.1', to: '300.1', old: '300.1 (anterior)', since: Date.UTC(2026, 11, 23, 13, 51), // publicação da lista nova
   added: [['Armazém 31', '302.2'], ['Armazém 33', '319.2']] };
 async function migrateDefensa300() {
   if (await getStrict('settings', DEF300.flag)) return;
@@ -7222,7 +7234,7 @@ async function migrateDefensa300() {
   if (curA !== to && !gone.includes(curA)) {
     const a = await getStrict('records', key(si, curA)), b = await getStrict('records', key(si, to));
     const used = v => savedHasContent(v) || recordHasSetup(v);
-    if (savedHasContent(a) || (used(a) && !savedHasContent(b))) {
+    if (savedHasContent(a) || (a && a.inspected) || (used(a) && !savedHasContent(b))) {
       if (used(b)) moved.push([key(si, old), b]);
       moved.push([key(si, to), a]);
       clear = key(si, curA);
@@ -7249,6 +7261,15 @@ async function migrateDefensa300() {
   }));
   Object.assign(settings, maps); // só depois de gravado
   markUncopied(moved.map(x => x[0]));
+}
+
+/* Duas abas abrindo juntas: só uma migra. A que esperou leu as listas antes da troca: recarrega para não gravar as antigas por cima. */
+async function migrateDefensa300Alone() {
+  if (!navigator.locks || await getStrict('settings', DEF300.flag)) return migrateDefensa300();
+  await navigator.locks.request('copabo-migra', async () => {
+    if (await getStrict('settings', DEF300.flag)) { reopenApp(); await new Promise(() => {}); }
+    await migrateDefensa300();
+  });
 }
 
 /* ===================== MIGRAÇÃO: ARMAZÉM 34 NO MODELO CONE =====================
@@ -7508,13 +7529,13 @@ openDB().catch(() => { noDB = true; }).then(async () => {
   settings.defensaRenames = boot.defensaRenames || {};
   // Cada migração depende da anterior. Se uma falhar, o app não abre: com a lista de setores nova e os dados na
   // posição antiga, as inspeções apareceriam (e seriam gravadas) no setor errado.
-  try { await migrateSplitArmazem34(); await migrateArmazem34Cone(); await migrateDefensa203(); await migrateSplitArmazem19(); await migrateDefensa300(); }
+  try { await migrateSplitArmazem34(); await migrateArmazem34Cone(); await migrateDefensa203(); await migrateSplitArmazem19(); await migrateDefensa300Alone(); }
   catch (err) {
     console.warn('Atualização dos setores não concluída.', err);
     app.innerHTML = header() + `<div class="card"><h2>Não foi possível atualizar os dados dos setores</h2>
       <p>Suas inspeções continuam salvas neste aparelho. Libere espaço no celular e tente de novo.</p>
       <p class="muted">${esc(err && err.message || err)}</p><button type="button" class="btn full" id="migRetry">Tentar de novo</button></div>`;
-    document.getElementById('migRetry').onclick = () => location.reload();
+    document.getElementById('migRetry').onclick = () => reopenApp();
     return;
   }
   try { await retireDefensasOnce(); } catch (err) { console.warn('Lista de defensas será atualizada na próxima abertura.', err); }
@@ -7630,7 +7651,16 @@ const backButton = () => app.querySelector('.topline > .btn[data-a]:first-child'
    que fica dentro da mesma página; depois de recarregar, voltar a uma entrada antiga poderia recarregar o app). */
 let trapPushed = false, skipPop = 0;
 try { history.scrollRestoration = 'manual'; } catch (_) {} // o voltar que só fecha menu/foto/janela não pode levar a página ao topo
+/* Recarrega o app. Fechar uma janela na tela inicial tira a entrada extra do histórico, e esse "voltar" cancelava a recarga:
+   depois de "Dados recebidos" o app seguia aberto com as listas antigas. */
+let reopening = false;
+function reopenApp() {
+  reopening = true;
+  if (skipPop) setTimeout(() => location.reload(), 200); // um "voltar" do próprio app ainda está em andamento
+  else location.reload();
+}
 function armBack() {
+  if (reopening) return;
   try {
     const trap = !!(history.state && history.state.appBack);
     // janela aberta na tela inicial também segura o voltar (senão ele saía do app no meio da cópia dos dados)
@@ -7681,7 +7711,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '75';
+const APP_VERSION = '76';
 /* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
    Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
 try {
@@ -7693,7 +7723,7 @@ try {
     showPdfBox('<b><span class="spinner" aria-hidden="true"></span>Atualizando os dados…</b>'); // com internet lenta demora: um toque aqui gravaria a ficha antiga por cima
     // recarregar cancela a gravação em andamento: esta transação só abre depois que as anteriores terminam
     try { await withDB(() => new Promise((ok, no) => txDone(db.transaction(['records', 'settings'], 'readwrite'), ok, no))); } catch (_) {}
-    location.reload();
+    reopenApp();
   };
   tabs.onmessage = () => { stale = true; flushQuietly(); };
   document.addEventListener('visibilitychange', refresh);
