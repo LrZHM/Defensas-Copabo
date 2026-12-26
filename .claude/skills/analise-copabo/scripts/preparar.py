@@ -95,6 +95,7 @@ for p, g in enumerate(grupos):
 Só erros que um usuário real alcança e com resultado errado concreto; sem opinião de estilo nem ideia nova.
 Para cada um: área, gravidade (grave = perde/troca dados ou trava), função e linha, como acontece, resultado errado, se foi
 reproduzido ou só lido, e a correção mínima em ANTES/DEPOIS (o ANTES deve ser único no index.html).
+Depois, até 5 linhas de "Limpeza": código sem uso, repetido ou enganoso que você notou de passagem (função e linha). Não procure à parte.
 Termine com uma linha por área do que passou sem erro.
 """, 'utf-8')
     print(f'{T}/{nome}.md: {", ".join(g)} (porta {8301 + p})')
