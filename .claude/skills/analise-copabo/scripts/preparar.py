@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Escolhe as áreas e gera as instruções enxutas dos agentes. Uso: preparar.py PASTA [--n 5] [--areas a,b]"""
+"""Escolhe as áreas e gera as instruções enxutas. Uso: preparar.py PASTA [--n 2] [--areas a,b] [--agentes 1]
+Com 1 agente, as áreas vão juntas em agente.md; com mais, um arquivo por área."""
 import argparse, json, math, re, subprocess
 from pathlib import Path
 K = Path(__file__).resolve().parent.parent
 R = K.parents[2]
-ap = argparse.ArgumentParser(); ap.add_argument('pasta'); ap.add_argument('--n', type=int, default=5); ap.add_argument('--areas')
+ap = argparse.ArgumentParser(); ap.add_argument('pasta'); ap.add_argument('--n', type=int); ap.add_argument('--agentes', type=int, default=1); ap.add_argument('--areas')
 a = ap.parse_args(); T = Path(a.pasta).resolve(); T.mkdir(parents=True, exist_ok=True)
 areas = json.loads((K / 'areas.json').read_text('utf-8')); H = json.loads((K / 'historico.json').read_text('utf-8'))
 git = lambda *c: subprocess.run(['git', '-C', str(R), *c], capture_output=True, text=True)
@@ -51,39 +52,49 @@ def pontos(k):
     # área já testada e sem mudança rende menos do que rendeu
     return rende * (1 if churn[k] else .4) + 4 * math.log2(1 + churn[k] / 8) + 1.5 * idade
 rank = sorted(areas, key=pontos, reverse=True)
-esc = a.areas.split(',') if a.areas else rank[:a.n]
+esc = a.areas.split(',') if a.areas else rank[:a.n or (2 if a.agentes == 1 else a.agentes)]
 print('áreas:', ', '.join(f'{k}={pontos(k):.1f}(mudou {churn[k]})' for k in rank))
 if sem: print('sem área:', ' '.join(sem))
 
 apr = (K / 'aprendizado.md').read_text('utf-8').split('\n', 1)[1].strip()
-for p, k in enumerate(esc):
+def secao(k):
     v = areas[k]; tre = sorted((span[f], f) for f in v['fn'].split() if f in span)
     novos = [f for f in mud if dono.get(f) == k]
-    (T / f'{k}.md').write_text(f"""# Área: {k}
-App PWA de um arquivo só (inspeção de defensas portuárias; IndexedDB; PDF, planilha e troca por arquivo).
+    return f"""# Área: {k}
 Foco: {v['foco']}.
 {'**Mudou desde a última análise, comece por aqui:** ' + ', '.join(novos) if novos else 'Nada mudou aqui desde a última análise: procure combinações ainda não testadas.'}
+Trechos: {', '.join(f'{f} {i}-{e}' for (i, e), f in tre)}
+"""
 
+grupos = [esc] if a.agentes == 1 else [[k] for k in esc]
+for p, g in enumerate(grupos):
+    nome = 'agente' if a.agentes == 1 else g[0]
+    visual = any(areas[k].get('visual') for k in g)
+    (T / f'{nome}.md').write_text(f"""App PWA de um arquivo só (inspeção de defensas portuárias; IndexedDB; PDF, planilha e troca por arquivo).
+{'Faça as áreas nesta ordem. Reserve cerca de metade das chamadas para cada uma.' if len(g) == 2 else ''}
+
+{chr(10).join(secao(k) for k in g)}
 ## Limites (economia)
-- No máximo 25 chamadas de ferramenta. Leia só os trechos abaixo com `sed -n`, vários por chamada; nunca o arquivo inteiro.
-- Junte vários casos num script só. Imprima apenas falhas e contagens. {'Até 6 imagens, com deviceScaleFactor 1.' if v.get('visual') else 'Não abra imagens, a não ser para confirmar um achado.'}
+- No máximo {25 if len(g) == 1 else 40} chamadas de ferramenta. Leia só os trechos acima com `sed -n`, vários por chamada; nunca o arquivo inteiro.
+- Faça tudo sozinho: não solte outros agentes.
+- Junte vários casos num script só. Imprima apenas falhas e contagens. {'Até 6 imagens, com deviceScaleFactor 1.' if visual else 'Não abra imagens, a não ser para confirmar um achado.'}
 - Pare quando os casos importantes estiverem cobertos. Não achar nada é um resultado válido.
 
 ## Arquivos
-- Código: {T}/src.html. Trechos: {', '.join(f'{f} {i}-{e}' for (i, e), f in tre)}
+- Código (os trechos são linhas dele): {T}/src.html
 - Service worker: {R}/sw.js. Não altere nada em {R} nem use git para gravar.
 - Versão da última análise: `git -C {R} show {(base or 'HEAD')[:9]}:index.html`.
-- Sua pasta: {T}/{k}/ (scripts, e cópia corrigida para testar a correção).
+- Sua pasta: {T}/{nome}/ (scripts, e cópia corrigida para testar a correção).
 - App: `cd {T}/app && python3 -m http.server {8301 + p}` (em segundo plano; encerre só o seu, pelo pid).
 - Ajuda pronta: `const {{ rodar }} = require('{K}/scripts/ajuda.js')` (leia, é curta). Um navegador por vez.
 
 ## Já se sabe
 {apr}
 
-## Resposta final (até 300 palavras, em português)
+## Resposta final (até {300 if len(g) == 1 else 450} palavras, em português)
 Só erros que um usuário real alcança e com resultado errado concreto; sem opinião de estilo nem ideia nova.
-Para cada um: gravidade (grave = perde/troca dados ou trava), função e linha, como acontece, resultado errado, se foi
+Para cada um: área, gravidade (grave = perde/troca dados ou trava), função e linha, como acontece, resultado errado, se foi
 reproduzido ou só lido, e a correção mínima em ANTES/DEPOIS (o ANTES deve ser único no index.html).
-Termine com uma linha do que passou sem erro.
+Termine com uma linha por área do que passou sem erro.
 """, 'utf-8')
-    print(f'{T}/{k}.md porta {8301 + p}')
+    print(f'{T}/{nome}.md: {", ".join(g)} (porta {8301 + p})')
