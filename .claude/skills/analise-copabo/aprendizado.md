@@ -1,14 +1,12 @@
 # Aprendizado (máximo 40 linhas; junte em vez de acumular)
 
 ## Decidido pelo usuário: não apontar como erro
-- Coluna POS do PDF fica 1, 2, 3, mesmo diferente do número no desenho.
-- Tamanhos de letra, ordem dos botões da tela inicial e aviso de "próximo setor".
+- Coluna POS do PDF fica 1, 2, 3, mesmo diferente do número no desenho. Tamanhos de letra, ordem dos botões da tela inicial e aviso de "próximo setor".
 - Ficha sem o título "Componentes / materiais"; Renomear e Limpar só no menu ⋯.
 
 ## Aceito ou conhecido: não apontar
 - A aba mais antiga recarrega quando outra abre; reordenar não rola a tela sozinho na borda.
-- O app casa defensas pelo nome da tela (o pintado nela), não pela posição de fábrica. Nome igual com dados nos dois aparelhos: ele pergunta. Não é troca.
-- Traço começado na faixa preta fora da foto não aparece no editor nem na foto salva.
+- O app casa defensas pelo nome da tela (o pintado nela), não pela posição de fábrica. Nome igual com dados nos dois aparelhos: ele pergunta. Não é troca. Traço na faixa preta fora da foto não aparece nem é salvo.
 - Abas de placa/elemento/cunha da planilha mostram só números.
 - "Corrrente", "AIUSTADOR", "cilindrico": grafia copiada do desenho; só mudar se o usuário pedir.
 
