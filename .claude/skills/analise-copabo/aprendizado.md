@@ -22,8 +22,8 @@
 
 ## Agentes
 - Dois agentes podem achar o mesmo erro com correções diferentes: teste as duas contra todos os casos antes de escolher.
-- Na 3ª rodada, 56% dos tokens do agente eram bagagem de ferramentas que ele não usa: meça antes de cortar.
-- Correção de agente pode esconder dados sem avisar: confira também quem já tem a versão publicada.
+- Na 3ª rodada, 56% dos tokens do agente eram bagagem de ferramentas que ele não usa: meça antes de cortar. Correção de agente pode esconder dados sem avisar: confira também quem já tem a versão publicada.
+- O GitHub roda regressão, `dois.js` e `maluco.js` a cada envio (`.github/workflows/testes.yml`): caso novo entra sozinho.
 
 ## Limpeza
 - O código já é enxuto: na v78 não restava variável sem uso. O `<label>` sem campo em `materialRowHtml` dá a aparência da linha: fica. `bindReorder` é grande mas é um gesto só, com estado compartilhado: dividir não ajuda.
@@ -37,4 +37,4 @@
 - nominatim é bloqueado neste ambiente: simule a resposta.
 - Confira o texto dos avisos contra a tela: um aviso novo dizia "fora da lista" e a defensa estava na lista.
 - openpyxl abre planilha que o Excel recusa: confira também com o LibreOffice.
-- Só há Chromium: iPhone e Android de verdade nunca foram testados. Diga isso no relatório.
+- Só há Chromium: iPhone e Android de verdade nunca foram testados. Diga isso no relatório. O zoom da página (v79) no iPhone depende do Safari: não testado.

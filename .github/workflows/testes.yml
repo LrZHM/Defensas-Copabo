@@ -1,0 +1,37 @@
+# Roda os testes do app a cada envio ao GitHub. Se algo quebrar, o GitHub avisa por e-mail quem enviou.
+name: Testes do app
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_PATH: ${{ github.workspace }}/../ferramentas/node_modules
+      BASE: http://localhost:8300/
+      S: .claude/skills/analise-copabo/scripts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar o navegador de teste
+        run: |
+          npm install --prefix ../ferramentas --no-audit --no-fund playwright@1.63.0
+          ../ferramentas/node_modules/.bin/playwright install --with-deps chromium
+      - name: Abrir o app
+        run: |
+          python3 -m http.server 8300 >/dev/null 2>&1 &
+          curl -s --retry 10 --retry-connrefused -o /dev/null "$BASE"
+      - name: Erros que não podem voltar
+        run: node "$S/regressao.js"
+      - name: Dois aparelhos trocando arquivos
+        if: ${{ !cancelled() }}
+        run: node "$S/dois.js" ${{ github.run_number }} 20
+      - name: Toques ao acaso
+        if: ${{ !cancelled() }}
+        run: node "$S/maluco.js" ${{ github.run_number }} 30

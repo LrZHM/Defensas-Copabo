@@ -91,5 +91,28 @@ rodar(process.env.BASE || 'http://localhost:8301/', {
       ok(`${de} para ${para} em ${passos} passos`, String(veio) === String(quer), [veio.indexOf(antes[de])]);
       ok('gravou', String(await p.evaluate(async s => (await get('settings', 'order'))[s], S)) === String(veio));
     }
+  },
+  'situação da cópia na tela inicial': async ({ abrir, ok }) => {
+    const p = await abrir(), ver = async () => { await p.evaluate(() => home()); await p.waitForTimeout(500); return p.innerText('#copyState'); };
+    ok('sem inspeção não diz nada', (await ver()) === '', await ver());
+    await p.gravar(S, '41', { notes: 'a' }); await p.gravar(S, '42.1', { notes: 'b' }); ok('conta', (await ver()) === '2 sem cópia', await ver());
+    await p.evaluate(() => markCopied()); await p.waitForTimeout(400); ok('em dia sem reabrir', /^Em dia · última em \d\d\/\d\d\/\d{4}$/.test(await p.innerText('#copyState')), await p.innerText('#copyState'));
+    await p.evaluate(s => openDef(s, '41'), S); await p.waitForTimeout(300); await p.fill('#notes', 'mudou'); await p.waitForTimeout(700); ok('mudou depois da cópia', /^1 sem cópia · última/.test(await ver()), await ver());
+  },
+  'aviso de que não está gravando': async ({ abrir, ok, b }) => {
+    const p = await abrir(), faixa = () => p.$('#notSaving'); await p.evaluate(s => openDef(s, '41'), S); await p.waitForTimeout(300); ok('normal: sem faixa', !(await faixa()));
+    await p.evaluate(() => { const f = IDBObjectStore.prototype.put; window.solta = () => { IDBObjectStore.prototype.put = f; }; IDBObjectStore.prototype.put = () => { throw new DOMException('cheio', 'QuotaExceededError'); }; });
+    await p.fill('#notes', 'fila'); await p.waitForTimeout(900); ok('faixa aparece', !!(await faixa())); await p.tap('#notSaving button'); await p.waitForTimeout(400); ok('continua se falhar de novo', !!(await faixa()));
+    await p.evaluate(() => window.solta()); await p.tap('#notSaving button'); await p.waitForTimeout(500); ok('some ao gravar', !(await faixa())); await p.reload(); await p.pronto(); ok('gravou', (await p.notas(S))['41'] === 'fila');
+    const q = await abrir({ ir: '' }); await q.addInitScript(() => { Object.defineProperty(window, 'indexedDB', { value: { open() { throw new Error('bloqueado'); } } }); }); await q.goto(p.url()); await q.pronto();
+    await q.evaluate(s => openDef(s, '41'), S); await q.waitForTimeout(400); ok('sem banco: avisa na ficha', !!(await q.$('#notSaving')) && !(await q.innerText('#app')).includes('permanecem neste aparelho'));
+  },
+  'zoom da página': async ({ abrir, ok }) => {
+    const p = await abrir(), c = await p.context().newCDPSession(p), escala = () => p.evaluate(() => visualViewport.scale);
+    const pinca = async f => { await c.send('Input.synthesizePinchGesture', { x: 190, y: 400, scaleFactor: f, relativeSpeed: 1500 }); await p.waitForTimeout(300); };
+    await p.evaluate(s => openDef(s, '41'), S); await p.waitForTimeout(400); await pinca(2); ok('a pinça amplia', (await escala()) > 1.5, String(await escala()));
+    await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 40; current.v.photos[0] = c.toDataURL(); openPhotoView(0); }); await p.waitForTimeout(500);
+    ok('foto ampliada volta ao normal', (await escala()) === 1, String(await escala())); await pinca(2); ok('e fica travada', (await escala()) === 1, String(await escala()));
+    await p.tap('#pvClose'); await p.waitForTimeout(500); await pinca(2); ok('volta a ampliar', (await escala()) > 1.5, String(await escala()));
   }
 });

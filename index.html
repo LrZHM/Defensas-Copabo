@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#123d59">
 <meta name="description" content="Sistema offline de inspeção de defensas Copabo Infra">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,7 +89,7 @@
   --i-marker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 13l7-9 4 3-7 9zM9 13l-2 4 1 1 5-2M4 21h16'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box }
-html, body { touch-action: pan-x pan-y; -webkit-touch-callout: none }
+html, body { touch-action: pan-x pan-y pinch-zoom; -webkit-touch-callout: none }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui,-apple-system,Arial,sans-serif }
 #app { max-width: 1120px; margin: auto; padding: 0 24px }
 /* Barra do topo: azul-marinho chapado de borda a borda, como o carimbo de uma prancha (marca | título | conexão).
@@ -235,7 +235,7 @@ input[type=date]::-webkit-datetime-edit { padding: 0 }
   color: var(--icon); user-select: none; touch-action: none; -webkit-user-select: none;
 }
 .item .handle:active { cursor: grabbing; color: var(--blue) }
-.item { touch-action: pan-y; -webkit-user-select: none; user-select: none }
+.item { touch-action: pan-x pan-y pinch-zoom; -webkit-user-select: none; user-select: none }
 body.reordering { overflow: hidden; touch-action: none }
 .miss-modal { max-width: 440px; max-height: 86vh; display: flex; flex-direction: column }
 .miss-list { overflow: auto; min-height: 0 }
@@ -271,6 +271,17 @@ body.reordering { overflow: hidden; touch-action: none }
 #toBottom:active { transform: scale(.92) }
 body.has-to-bottom #toTop { bottom: calc(80px + env(safe-area-inset-bottom,0px)) }
 body.has-to-bottom #app { padding-bottom: calc(140px + env(safe-area-inset-bottom,0px)) }
+/* Celular sem gravar: faixa fixa no rodapé */
+#notSaving {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-menu); display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom,0px)); background: var(--red); color: #fff; font-size: var(--fs-sm); line-height: 1.35;
+}
+#notSaving .btn { flex: 0 0 auto; margin: 0 }
+html:has(body.not-saving) { scroll-padding-bottom: 96px } /* o campo em uso não fica atrás da faixa */
+body.not-saving #app { padding-bottom: calc(88px + env(safe-area-inset-bottom,0px)) }
+body.not-saving #toTop, body.not-saving #toBottom { bottom: calc(88px + env(safe-area-inset-bottom,0px)) }
+body.not-saving.has-to-bottom #toTop { bottom: calc(146px + env(safe-area-inset-bottom,0px)) }
+body.not-saving.has-to-bottom #app { padding-bottom: calc(206px + env(safe-area-inset-bottom,0px)) }
 body.has-to-bottom.editing-field #toTop, body.has-to-bottom.editing-field #toBottom { display: none }
 #items.reordering { touch-action: none }
 #items.reordering .item { touch-action: none }
@@ -513,9 +524,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .pal-btn { position: relative }
 #pal button { position: relative }
 #pal button::after { content: ''; position: absolute; inset: -7px; border-radius: 50% }
-/* Caixas de marcar com texto ao lado (22 a 28 px de altura): toque estendido até a metade do espaço vizinho. */
+/* Caixa do relatório (28 px de altura): toque estendido até a metade do espaço vizinho. */
 label[style]:has(> input[type=checkbox]) { position: relative }
-label[style]:has(> input[type=checkbox])::after { content: ''; position: absolute; inset: -5px 0 }
 .export-incomplete { position: relative }
 .export-incomplete::after { content: ''; position: absolute; inset: -8px 0 }
 /* A caixa fica por cima da área estendida: tocar nela continua sendo tocar nela. */
@@ -780,6 +790,9 @@ h1 + p.muted { margin: 0 0 16px }
   .menu-list .btn.secondary:hover { background: var(--strip) }
 }
 .data-ver { margin: 8px 0 16px }
+.copy-txt { min-width: 0; line-height: 1.2 }
+.copy-txt small { display: block; color: var(--muted); font-size: var(--fs-xs); font-weight: 400 }
+.copy-txt small.warn { color: var(--red); font-weight: 600 }
 
 /* Lista do setor: seta no lugar do "Abrir" repetido (o texto continua para o leitor de tela) */
 .item .pill.open {
@@ -1001,6 +1014,7 @@ h1 + p.muted { margin: 0 0 16px }
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) {
   .home .menu-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(44px,1fr)); grid-auto-flow: column; max-height: 128px }
   .home .menu-list .btn.secondary { line-height: 1.2; white-space: normal }
+  .copy-txt small span { display: none } /* menu em duas colunas: a data não cabe */
   .home .menu-list .btn.secondary:nth-child(3) { border-top: 0 }
   .home .menu-list .btn.secondary:nth-child(n+3) { border-left: 1px solid var(--line) }
 }
@@ -1931,7 +1945,7 @@ function markUncopied(keys) {
   if (fresh.length) writeHint(HINT_COPY, { ...c, changed: c.changed.concat(fresh) });
 }
 /* Cópia guardada: tudo em dia, menos o que não coube nela (missing). */
-const markCopied = (missing = []) => writeHint(HINT_COPY, { at: new Date().toISOString(), changed: missing.map(String) });
+const markCopied = (missing = []) => { writeHint(HINT_COPY, { at: new Date().toISOString(), changed: missing.map(String) }); fillCopyState(); };
 /* Das chaves dadas, as que têm algo preenchido; null se não deu para ler (nunca "nenhuma" por engano). */
 async function keysWithContent(keys) {
   const sums = await quickSummaries(keys);
@@ -1980,13 +1994,36 @@ function saveRecordSoon(si, id, v) {
    digitado depois) e é gravado de novo no próximo toque. O inspetor é avisado (no máximo uma vez a cada 30 s). */
 let saveWarnAt = 0;
 const warnedErrors = new WeakSet(); // falhas de gravação que o inspetor já viu: não avisa duas vezes
+/* Faixa fixa no rodapé enquanto o celular não estiver gravando (sem armazenamento, ou gravação que falhou e está na fila). */
+let saveFailing = false;
+function showSaveState() {
+  const on = noDB || saveFailing, el = document.getElementById('notSaving');
+  document.body.classList.toggle('not-saving', on);
+  if (!on) { if (el) el.remove(); return; }
+  if (el) return;
+  const b = document.createElement('div');
+  b.id = 'notSaving';
+  b.setAttribute('role', 'alert');
+  b.innerHTML = noDB ? '<span><b>Este celular não está gravando.</b> Ao fechar o app, o que você preencher se perde.</span>'
+    : '<span><b>Há dados ainda não gravados.</b> Não feche o app: libere espaço no celular.</span><button type="button" class="btn secondary">Gravar agora</button>';
+  const retry = b.querySelector('button');
+  if (retry) retry.onclick = async () => { saveWarnAt = 0; await flushQuietly(); };
+  document.body.appendChild(b);
+}
+/* Gravou: a faixa só some quando não sobrou nada na fila. */
+function savedOk() {
+  if (saveFailing && !pendingSaves.size) { saveFailing = false; showSaveState(); }
+  showSaved();
+}
 function keepUnsaved(entries, err) {
+  saveFailing = true;
+  showSaveState();
   for (const [k, v] of entries) if (!pendingSaves.has(k)) pendingSaves.set(k, v);
   console.warn('Gravação falhou; mantida na fila para tentar de novo.', err);
   if (document.visibilityState === 'visible' && Date.now() - saveWarnAt > 30000) {
     saveWarnAt = Date.now();
     if (err && typeof err === 'object') warnedErrors.add(err);
-    alert('Não foi possível salvar no aparelho (armazenamento cheio?). Não feche o app: libere espaço e toque em qualquer botão para salvar de novo. O que você preencheu continua guardado enquanto o app estiver aberto.');
+    alert('Não foi possível salvar no aparelho (armazenamento cheio?). Não feche o app: libere espaço e toque em “Gravar agora”, no fim da tela. O que você preencheu continua guardado enquanto o app estiver aberto.');
   }
 }
 async function flushPendingSave() {
@@ -1996,7 +2033,7 @@ async function flushPendingSave() {
   pendingSaves.clear();
   if (!batch.length) return;
   try { await putRecords(batch); } catch (err) { keepUnsaved(batch, err); throw err; }
-  showSaved();
+  savedOk();
 }
 /* Para quem só precisa tentar: a falha já foi avisada e o dado continua na fila (readRecord o encontra lá). */
 const flushQuietly = () => flushPendingSave().catch(() => {});
@@ -2007,7 +2044,7 @@ const saveCurrentNow = async () => {
   const k = key(current.si, current.id), v = current.v;
   pendingSaves.delete(k);
   try { await put('records', k, v); } catch (err) { keepUnsaved([[k, v]], err); return; }
-  showSaved();
+  savedOk();
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave().catch(() => {}); });
 window.addEventListener('pagehide', () => { flushPendingSave().catch(() => {}); });
@@ -2238,7 +2275,7 @@ function home() {
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
       <button class="btn secondary full" data-a="suggest">Enviar sugestões</button>
       <button class="btn secondary full" data-a="settings">Configurações</button>
-      <button class="btn secondary full" data-a="shareapp">Compartilhar Dados</button>
+      <button class="btn secondary full" data-a="shareapp"><span class="copy-txt">Cópia de segurança<small id="copyState"></small></span></button>
     </nav>
     <div class="card insp-panel" id="inspPanel"><h2>Defensas inspecionadas</h2><p class="muted" style="margin:0">Carregando…</p></div>
     <div class="home-foot">
@@ -2248,6 +2285,16 @@ function home() {
     </div></div>`;
   fillInspectionPanel();
   fillContinue();
+  fillCopyState();
+}
+/* Linha pequena do botão "Cópia de segurança": quantas inspeções só existem neste celular e a data da última cópia. */
+async function fillCopyState() {
+  if (!document.getElementById('copyState')) return;
+  const pending = await countUncopied(), el = document.getElementById('copyState');
+  if (!el) return; // saiu da tela inicial enquanto lia
+  const at = new Date(readHint(HINT_COPY)?.at || NaN), last = isNaN(at) ? '' : `<span> · última em ${fmtD(at)}</span>`;
+  el.classList.toggle('warn', pending !== 0);
+  el.innerHTML = pending === null ? 'Não foi possível conferir' : pending ? `${pending} sem cópia${last}` : last ? 'Em dia' + last : '';
 }
 
 /* ===================== DEFENSAS INSPECIONADAS =====================
@@ -2874,11 +2921,11 @@ function paintDef() {
     </div>
     <div class="card">
       <hr style="border:0;border-top:1px solid var(--line,#d7dde1);margin:12px 0">
-      <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:12px 0;color:var(--ink)">
+      <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0;min-height:44px;color:var(--ink)">
         <input type="checkbox" id="noMaterialQty" ${v.noQuantity ? 'checked' : ''} style="width:18px;height:18px">
         <b>Não usar quantidade de materiais</b>
       </label>
-      <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:12px 0;color:var(--ink)">
+      <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0;min-height:44px;color:var(--ink)">
         <input type="checkbox" id="noDiagram" ${v.noDiagram ? 'checked' : ''} style="width:18px;height:18px">
         <b>Não usar diagrama nesta defensa</b>
       </label>
@@ -2906,7 +2953,7 @@ function paintDef() {
       <button class="btn secondary" data-a="sharedef">Compartilhar defensa</button>
       <button class="btn danger last-odd" data-a="remove">Remover defensa</button>
     </div>
-    <p class="muted">Salvamento automático ao alterar campos. Os dados permanecem neste aparelho.</p>
+    <p class="muted">${noDB ? 'Este celular não está gravando: gere o PDF antes de fechar o app.' : 'Salvamento automático ao alterar campos. Os dados permanecem neste aparelho.'}</p>
     <button type="button" class="btn secondary full nav-text-btn" id="btnTopDef" style="margin-top:16px">↑ Voltar ao topo</button>`;
   const topBtn = document.getElementById('btnTopDef');
   if (topBtn) topBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); goTop(); };
@@ -5953,7 +6000,7 @@ async function openShareAppMenu() {
   const next = (settings.dataVersion || 0) + 1, pending = await countUncopied();
   if (document.querySelector('.modal-backdrop')) return; // toque duplo no botão
   askChoice({
-    title: 'Compartilhar Dados', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
+    title: 'Cópia de segurança', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
     body: `<p style="margin:0 0 8px">${pending === null ? 'Não foi possível conferir se há inspeções sem cópia. Por segurança, gere uma.' : !pending ? 'Nenhuma inspeção pendente de cópia.' : !readHint(HINT_COPY) && settings.dataVersion ? `<b>Nenhuma cópia registrada desde a atualização do app.</b> Gere uma para garantir ${pending === 1 ? 'a inspeção' : `as ${pending} inspeções`} deste celular.`
         : `<b>${pending === 1 ? '1 inspeção está' : pending + ' inspeções estão'} só neste celular.</b> Se ele for perdido, ${pending === 1 ? 'ela se perde' : 'elas se perdem'}.`}</p>
       <p class="muted" style="margin:0 0 12px">${dataVersionText()}</p>`,
@@ -6951,12 +6998,12 @@ function addSectorPage() {
       <div class="card">
         <label for="nsName">Nome do setor * <span class="muted">(só o setor — não altera o nome das defensas)</span></label>
         <input type="text" id="nsName" value="${esc(state.name)}" placeholder="Ex.: Armazém 40" autocomplete="off">
-        <div style="margin:12px 0;display:grid;gap:12px">
-          <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0">
+        <div style="margin:4px 0;display:grid">
+          <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0;min-height:44px">
             <input type="checkbox" id="nsNoQty" ${state.noQuantity ? 'checked' : ''} style="width:19px;height:19px;flex-shrink:0">
             <b>Não usar quantidade de materiais</b>
           </label>
-          <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0">
+          <label style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:0;min-height:44px">
             <input type="checkbox" id="nsNoDiag" ${state.noDiagram ? 'checked' : ''} style="width:19px;height:19px;flex-shrink:0">
             <b>Não usar diagrama neste setor</b>
           </label>
@@ -7503,7 +7550,7 @@ async function readSettingsAtBoot() {
 /* Nome original de cada defensa da lista padrão (antes de qualquer renomeação): chave dos renomes salvos. */
 const ORIGINAL_DEFENSA_ID = new WeakMap();
 D.forEach(s => s[2].forEach(pair => ORIGINAL_DEFENSA_ID.set(pair, pair[0])));
-openDB().catch(() => { noDB = true; }).then(async () => {
+openDB().catch(() => { noDB = true; showSaveState(); }).then(async () => {
   // Listas que o app regrava inteiras: um erro de leitura não pode virar "lista vazia" (a próxima gravação apagaria tudo).
   // Todas as configurações da abertura numa única leitura (antes eram 12 em sequência).
   const boot = await readSettingsAtBoot();
@@ -7704,7 +7751,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '78';
+const APP_VERSION = '79';
 /* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
    Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
 try {
@@ -7737,22 +7784,20 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 </script>
 <script>
-/* Bloqueio de zoom por gesto de pinça e toque duplo (iOS ignora user-scalable=no) */
+/* Zoom da página: a pinça vale nas telas comuns. Na câmera, no editor e na foto ampliada (que têm gestos próprios) a página
+   volta ao tamanho normal e fica travada. O toque duplo não dá zoom em lugar nenhum (era sem querer). */
 (function(){
-  const stop = e => e.preventDefault();
+  const vp = document.querySelector('meta[name=viewport]'), free = vp.content;
+  // iPhone: sem o limite, tocar num campo de letra pequena amplia a tela sozinho; o limite não impede a pinça no Safari.
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const open = isIOS ? free + ',maximum-scale=1' : free, shut = free + ',maximum-scale=1,minimum-scale=1,user-scalable=no';
+  const locked = () => !!document.querySelector('#cam,#ed,#photoView') || document.body.classList.contains('reordering');
+  const sync = () => { const want = locked() ? shut : open; if (vp.content !== want) vp.content = want; };
+  sync();
+  new MutationObserver(sync).observe(document.body, { childList: true });
+  const stop = e => { if (locked()) e.preventDefault(); };
   ['gesturestart','gesturechange','gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
-  document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  // O "touchmove" bloqueante só existe enquanto houver dois dedos na tela: rolar com um dedo não espera o JavaScript.
-  const pinchMove = e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); };
-  let pinchOn = false;
-  const syncPinch = e => {
-    const want = e.touches.length > 1;
-    if (want === pinchOn) return;
-    pinchOn = want;
-    if (want) document.addEventListener('touchmove', pinchMove, { passive: false });
-    else document.removeEventListener('touchmove', pinchMove, { passive: false });
-  };
-  ['touchstart', 'touchend', 'touchcancel'].forEach(t => document.addEventListener(t, syncPinch, { passive: true }));
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1) stop(e); }, { passive: false });
   let lastEnd = 0;
   document.addEventListener('touchend', e => {
     const now = Date.now();
