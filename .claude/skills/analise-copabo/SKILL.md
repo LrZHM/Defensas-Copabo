@@ -17,7 +17,8 @@ a regressão protege o resto sem gastar agente.
 4. Falha aqui já é um achado: não gaste agente com ela. Para repetir uma do maluco: `BASE=... node K/scripts/maluco.js SEMENTE 30`.
 
 ## 2. Rodar o agente
-- Um só, com `model: sonnet`. O pedido é só: "Leia T/agente.md e siga." Nada mais: contexto repetido é gasto.
+- Um só, do tipo `analista-copabo` (`.claude/agents/`; só tem Bash e Read, por isso começa com uns 8 mil tokens em vez de 67 mil).
+  Se esse tipo não aparecer na lista (só carrega no começo da conversa), use `general-purpose` com `model: sonnet` e conte ao usuário. O pedido é só: "Leia T/agente.md e siga." Nada mais: contexto repetido é gasto.
 - Não solte outros por conta própria, nem para conferir: a conferência é sua. Não repita o trabalho dele enquanto roda.
 - Só se o usuário pedir: `--areas a,b` escolhe as áreas; `--agentes N` gera N arquivos `T/<área>.md`, um por agente.
 
@@ -51,6 +52,9 @@ O app tem que se comportar igual antes e depois. Na dúvida, não mexa. Não ach
    - Prefira script a agente: o que um script confere, o agente não precisa mais olhar.
    - Script novo só vale depois de provado: plante um erro numa cópia e veja se ele pega.
    - Teto: `registrar.py` mostra os tokens por área e o tamanho dos textos. Se subiu sem achar mais erros, corte ou desfaça.
+   - Melhoria que AUMENTA o gasto (mais agente, mais áreas, modelo maior, textos maiores) nunca entra sozinha. Se valer a pena, avise o
+     usuário no relatório: o que ganha, quanto custa a mais em tokens e a sua recomendação. Só entra com o ok dele.
+   - Economia não pode tirar o que a skill faz: analisar 2 áreas, conferir, corrigir, limpar, aprender.
    - Não mexa nas travas: ok do usuário para publicar, conferir antes de corrigir, dados e arquivos antigos intocados.
 4. Inclua esses arquivos no commit. O aprendizado só vale para as próximas sessões depois que chegar ao `main`: diga isso ao usuário.
 

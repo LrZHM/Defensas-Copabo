@@ -57,13 +57,16 @@ print('áreas:', ', '.join(f'{k}={pontos(k):.1f}(mudou {churn[k]})' for k in ran
 if sem: print('sem área:', ' '.join(sem))
 
 apr = (K / 'aprendizado.md').read_text('utf-8').split('\n', 1)[1].strip()
+linhas_src = src.split('\n')
 def secao(k):
     v = areas[k]; tre = sorted((span[f], f) for f in v['fn'].split() if f in span)
+    cod = '\n'.join(f'// ==== {f}, linhas {i}-{e}\n' + '\n'.join(l.rstrip() for l in linhas_src[i - 1:e] if l.strip()) for (i, e), f in tre)
+    (T / f'codigo-{k}.js').write_text(cod, 'utf-8')
     novos = [f for f in mud if dono.get(f) == k]
     return f"""# Área: {k}
 Foco: {v['foco']}.
 {'**Mudou desde a última análise, comece por aqui:** ' + ', '.join(novos) if novos else 'Nada mudou aqui desde a última análise: procure combinações ainda não testadas.'}
-Trechos: {', '.join(f'{f} {i}-{e}' for (i, e), f in tre)}
+Código da área, já recortado e com o número das linhas: {T}/codigo-{k}.js ({len(cod) // 1000} mil letras)
 """
 
 grupos = [esc] if a.agentes == 1 else [[k] for k in esc]
@@ -75,14 +78,14 @@ for p, g in enumerate(grupos):
 
 {chr(10).join(secao(k) for k in g)}
 ## Limites (economia)
-- No máximo {25 if len(g) == 1 else 40} chamadas de ferramenta. Leia só os trechos acima com `sed -n`, vários por chamada; nunca o arquivo inteiro.
+- No máximo {25 if len(g) == 1 else 40} chamadas de ferramenta. Comece com uma rodada só de leitura: os códigos acima, com Read, e a ajuda. Fora deles, só função que você precisar, com `grep -n` e `sed -n`.
 - Faça tudo sozinho: não solte outros agentes.
 - Junte vários casos num script só. Imprima apenas falhas e contagens. {'Até 6 imagens, com deviceScaleFactor 1.' if visual else 'Não abra imagens, a não ser para confirmar um achado.'}
 - Toques ao acaso, regressão e código sem uso já foram conferidos por script: vá no que exige raciocínio.
 - Pare quando os casos importantes estiverem cobertos. Não achar nada é um resultado válido.
 
 ## Arquivos
-- Código (os trechos são linhas dele): {T}/src.html
+- Código inteiro, para consultas: {T}/src.html
 - Service worker: {R}/sw.js. Não altere nada em {R} nem use git para gravar.
 - Versão da última análise: `git -C {R} show {(base or 'HEAD')[:9]}:index.html`.
 - Sua pasta: {T}/{nome}/ (scripts, e cópia corrigida para testar a correção).
