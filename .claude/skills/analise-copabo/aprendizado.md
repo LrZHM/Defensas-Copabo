@@ -31,6 +31,7 @@
 
 ## Armadilhas de teste
 - Setor criado: use a tela (`addSectorPage`) ou chave válida para `isValidCustomKey`; marque "Não usar diagrama".
+- Sabotou uma cópia para provar um teste? Confira que a sabotagem entrou mesmo antes de concluir algo.
 - Toques com menos de 350 ms no mesmo lugar após troca de tela são ignorados de propósito.
 - Material adicionado usa a chave `extra:0`, não o nome.
 - nominatim é bloqueado neste ambiente: simule a resposta.

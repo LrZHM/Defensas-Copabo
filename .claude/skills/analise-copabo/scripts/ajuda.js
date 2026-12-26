@@ -10,7 +10,7 @@
 // Dentro de p.evaluate dá para usar o que o app declara no topo: D, list(si), openDef(si, id), put/get('records', key(si, id)),
 // blank(), current, settings, buildShareBlob(si, ids), importInspections(file), addSectorPage(), runResumoXlsx()...
 const { chromium } = require('playwright');
-async function rodar(url, casos, paralelos = 3) {
+async function rodar(url, casos, paralelos = 3, limite = 40) {
   const so = process.argv[2], falhas = []; let certos = 0;
   const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const fila = Object.entries(casos).filter(([n]) => !so || n.includes(so));
@@ -20,7 +20,7 @@ async function rodar(url, casos, paralelos = 3) {
       const c = de ? de.context() : await b.newContext({ viewport: { width: largura, height: altura }, hasTouch: true, isMobile: true, permissions: ['camera'] });
       if (!de) ctxs.push(c);
       const p = await c.newPage(); p.avisos = []; p.resposta = '';
-      p.on('pageerror', e => falhas.push(`${nome} > erro de JavaScript: ${e.message}`));
+      p.on('pageerror', e => { const f = `${nome} > erro de JavaScript: ${e.message} ${(e.stack || '').split('\n')[1] || ''}`; if (!falhas.includes(f)) falhas.push(f); });
       p.on('dialog', d => { p.avisos.push(d.message()); (d.type() === 'prompt' ? d.accept(p.resposta) : d.accept()).catch(() => {}); });
       p.pronto = async () => { await p.waitForFunction(() => typeof settings !== 'undefined' && document.querySelector('[data-a],.card,button')); await p.waitForTimeout(500); };
       p.gravar = (si, id, v) => p.evaluate(([si, id, v]) => put('records', key(si, id), { ...blank(), ...v }), [si, id, v]);
@@ -30,7 +30,7 @@ async function rodar(url, casos, paralelos = 3) {
       if (ir) { await p.goto(ir); await p.pronto(); }
       return p;
     };
-    try { await Promise.race([fn({ abrir, ok, b }), new Promise((_, no) => { relogio = setTimeout(() => no(new Error('passou de 40 s')), 40000); })]); }
+    try { await Promise.race([fn({ abrir, ok, b }), new Promise((_, no) => { relogio = setTimeout(() => no(new Error(`passou de ${limite} s`)), limite * 1000); })]); }
     catch (e) { falhas.push(`${nome} > ${e.message.slice(0, 300)}`); }
     clearTimeout(relogio);
     for (const c of ctxs) await c.close().catch(() => {});

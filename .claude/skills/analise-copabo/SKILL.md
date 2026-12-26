@@ -9,12 +9,12 @@ Um agente por rodada, nas 2 áreas que mais valem a pena, lendo só a fatia dela
 a regressão protege o resto sem gastar agente.
 `K` = `.claude/skills/analise-copabo`. `T` = uma pasta temporária nova.
 
-## 1. Preparar (sem agente)
+## 1. Preparar (sem agente, um comando)
 1. Atualize o branch com o `main`: o `index.html` às vezes é enviado direto pelo site do GitHub.
 2. Leia `K/aprendizado.md`.
-3. `python3 K/scripts/preparar.py T` — gera `T/src.html` (sem imagens em base64), `T/app/` (cópia que roda) e
-   `T/agente.md` (instruções prontas) com as 2 áreas de maior pontuação. Se avisar "sem área", ponha a função em `K/areas.json`.
-4. Sirva `T/app` numa porta e rode `BASE=http://localhost:PORTA/ node K/scripts/regressao.js`. Falha aqui já é um achado: não gaste agente com ela.
+3. `K/scripts/rodada.sh T` (uns 35 s) gera `T/agente.md` (instruções prontas, 2 áreas) e roda a regressão, o usuário maluco
+   (toques ao acaso, semente nova a cada vez) e os candidatos à limpeza. Aviso "sem área": ponha a função em `K/areas.json`.
+4. Falha aqui já é um achado: não gaste agente com ela. Para repetir uma do maluco: `BASE=... node K/scripts/maluco.js SEMENTE 30`.
 
 ## 2. Rodar o agente
 - Um só, com `model: sonnet`. O pedido é só: "Leia T/agente.md e siga." Nada mais: contexto repetido é gasto.
@@ -30,7 +30,7 @@ a regressão protege o resto sem gastar agente.
 ## 4. Limpar (as mesmas 2 áreas, depois das correções)
 O app tem que se comportar igual antes e depois. Na dúvida, não mexa. Não achar o que limpar é um resultado válido.
 1. Faça primeiro o commit das correções. A limpeza vai em commit só dela, para poder ser desfeita sozinha.
-2. `python3 K/scripts/limpeza.py area1,area2` lista código sem uso, repetido e funções grandes. Junte o que o agente anotou.
+2. Use a lista de limpeza do passo 1 e o que o agente anotou.
 3. Vale: apagar o que não tem uso, juntar trechos repetidos, dividir função grande em partes com nome claro, trocar nome confuso,
    apagar comentário que não diz mais a verdade. No máximo umas 150 linhas mexidas por rodada.
 4. Não vale: dividir o `index.html` em arquivos (ele é enviado pelo site do GitHub), reformatar em massa, trocar textos da tela,
@@ -46,8 +46,13 @@ O app tem que se comportar igual antes e depois. Na dúvida, não mexa. Não ach
    Faça o commit do app e só então `python3 K/scripts/registrar.py --fechar`, que grava a versão e o commit analisados.
 2. Atualize `aprendizado.md`: decisões do usuário, falsos achados a não repetir, armadilhas de teste, onde os erros se escondem.
    Junte com a linha que já existe em vez de acrescentar outra; no máximo 40 linhas. Só fatos conferidos, sem dados pessoais (o repositório é público).
-3. Se um passo desta skill atrapalhou ou gastou à toa, corrija este arquivo.
+3. Aprimore a skill em UMA coisa por rodada, a de maior retorno: passo que atrapalhou ou gastou à toa, ou uma ideia de `K/ideias.md`
+   (guarde ali as suas ideias novas). Regras:
+   - Prefira script a agente: o que um script confere, o agente não precisa mais olhar.
+   - Script novo só vale depois de provado: plante um erro numa cópia e veja se ele pega.
+   - Teto: `registrar.py` mostra os tokens por área e o tamanho dos textos. Se subiu sem achar mais erros, corte ou desfaça.
+   - Não mexa nas travas: ok do usuário para publicar, conferir antes de corrigir, dados e arquivos antigos intocados.
 4. Inclua esses arquivos no commit. O aprendizado só vale para as próximas sessões depois que chegar ao `main`: diga isso ao usuário.
 
 ## 6. Relatório ao usuário
-Português simples: o que foi achado e corrigido (graves primeiro), o que foi limpo, o que não deu para testar, tokens gastos comparados à rodada anterior, e quais áreas ficam para a próxima.
+Português simples: o que foi achado e corrigido (graves primeiro), o que foi limpo, o que não deu para testar, tokens gastos comparados à rodada anterior, quais áreas ficam para a próxima e o que melhorou na skill.

@@ -78,6 +78,7 @@ for p, g in enumerate(grupos):
 - No máximo {25 if len(g) == 1 else 40} chamadas de ferramenta. Leia só os trechos acima com `sed -n`, vários por chamada; nunca o arquivo inteiro.
 - Faça tudo sozinho: não solte outros agentes.
 - Junte vários casos num script só. Imprima apenas falhas e contagens. {'Até 6 imagens, com deviceScaleFactor 1.' if visual else 'Não abra imagens, a não ser para confirmar um achado.'}
+- Toques ao acaso, regressão e código sem uso já foram conferidos por script: vá no que exige raciocínio.
 - Pare quando os casos importantes estiverem cobertos. Não achar nada é um resultado válido.
 
 ## Arquivos
