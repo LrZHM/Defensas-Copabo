@@ -24,6 +24,11 @@
 - Dois agentes podem achar o mesmo erro com correções diferentes: teste as duas contra todos os casos antes de escolher.
 - Correção de agente pode esconder dados sem avisar: confira também quem já tem a versão publicada.
 
+## Limpeza
+- O código já é enxuto: na v77 não havia função, CSS nem trecho repetido de peso; restava uma variável sem uso (`finishDefVisit`, na ficha).
+- `bindReorder` é grande mas é um gesto só, com estado compartilhado: dividir não ajuda.
+- Classe `bg-r/g/y` é usada: o nome é montado em pedaços (`'bg-' + cor`).
+
 ## Armadilhas de teste
 - Setor criado: use a tela (`addSectorPage`) ou chave válida para `isValidCustomKey`; marque "Não usar diagrama".
 - Toques com menos de 350 ms no mesmo lugar após troca de tela são ignorados de propósito.

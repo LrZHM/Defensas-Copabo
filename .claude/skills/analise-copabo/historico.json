@@ -1,7 +1,7 @@
 {
- "n": 2,
- "commit": "936e4f68362448b9be1ad179ca761448d6d38bc2",
- "versao": "76",
+ "n": 3,
+ "commit": "f77510ede589a5385d357427766751f1c64f70ee",
+ "versao": "77",
  "rodadas": [
   {
    "n": 1,
@@ -137,6 +137,26 @@
    "outros": 0,
    "falsos": 0,
    "tokens": 132468
+  },
+  {
+   "n": 3,
+   "data": "2026-12-26",
+   "area": "telas",
+   "graves": 0,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 59501,
+   "limpas": 0
+  },
+  {
+   "n": 3,
+   "data": "2026-12-26",
+   "area": "navegacao",
+   "graves": 0,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 59502,
+   "limpas": 4
   }
  ]
 }
