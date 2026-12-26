@@ -92,13 +92,6 @@ rodar(process.env.BASE || 'http://localhost:8301/', {
       ok('gravou', String(await p.evaluate(async s => (await get('settings', 'order'))[s], S)) === String(veio));
     }
   },
-  'situação da cópia na tela inicial': async ({ abrir, ok }) => {
-    const p = await abrir(), ver = async () => { await p.evaluate(() => home()); await p.waitForTimeout(500); return p.innerText('#copyState'); };
-    ok('sem inspeção não diz nada', (await ver()) === '', await ver());
-    await p.gravar(S, '41', { notes: 'a' }); await p.gravar(S, '42.1', { notes: 'b' }); ok('conta', (await ver()) === '2 sem cópia', await ver());
-    await p.evaluate(() => markCopied()); await p.waitForTimeout(400); ok('em dia sem reabrir', /^Em dia · última em \d\d\/\d\d\/\d{4}$/.test(await p.innerText('#copyState')), await p.innerText('#copyState'));
-    await p.evaluate(s => openDef(s, '41'), S); await p.waitForTimeout(300); await p.fill('#notes', 'mudou'); await p.waitForTimeout(700); ok('mudou depois da cópia', /^1 sem cópia · última/.test(await ver()), await ver());
-  },
   'aviso de que não está gravando': async ({ abrir, ok, b }) => {
     const p = await abrir(), faixa = () => p.$('#notSaving'); await p.evaluate(s => openDef(s, '41'), S); await p.waitForTimeout(300); ok('normal: sem faixa', !(await faixa()));
     await p.evaluate(() => { const f = IDBObjectStore.prototype.put; window.solta = () => { IDBObjectStore.prototype.put = f; }; IDBObjectStore.prototype.put = () => { throw new DOMException('cheio', 'QuotaExceededError'); }; });

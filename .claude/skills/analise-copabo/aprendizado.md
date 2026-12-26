@@ -1,7 +1,7 @@
 # Aprendizado (máximo 40 linhas; junte em vez de acumular)
 
 ## Decidido pelo usuário: não apontar como erro
-- Coluna POS do PDF fica 1, 2, 3, mesmo diferente do número no desenho. Tamanhos de letra, ordem dos botões da tela inicial e aviso de "próximo setor".
+- Coluna POS do PDF fica 1, 2, 3, mesmo diferente do número no desenho. Tamanhos de letra, ordem dos botões da tela inicial e aviso de "próximo setor". Botão "Compartilhar Dados" fica com esse nome e sem contagem de cópia (recusado na v79).
 - Ficha sem o título "Componentes / materiais"; Renomear e Limpar só no menu ⋯.
 
 ## Aceito ou conhecido: não apontar

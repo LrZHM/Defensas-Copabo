@@ -790,9 +790,6 @@ h1 + p.muted { margin: 0 0 16px }
   .menu-list .btn.secondary:hover { background: var(--strip) }
 }
 .data-ver { margin: 8px 0 16px }
-.copy-txt { min-width: 0; line-height: 1.2 }
-.copy-txt small { display: block; color: var(--muted); font-size: var(--fs-xs); font-weight: 400 }
-.copy-txt small.warn { color: var(--red); font-weight: 600 }
 
 /* Lista do setor: seta no lugar do "Abrir" repetido (o texto continua para o leitor de tela) */
 .item .pill.open {
@@ -1014,7 +1011,6 @@ h1 + p.muted { margin: 0 0 16px }
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) {
   .home .menu-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(44px,1fr)); grid-auto-flow: column; max-height: 128px }
   .home .menu-list .btn.secondary { line-height: 1.2; white-space: normal }
-  .copy-txt small span { display: none } /* menu em duas colunas: a data não cabe */
   .home .menu-list .btn.secondary:nth-child(3) { border-top: 0 }
   .home .menu-list .btn.secondary:nth-child(n+3) { border-left: 1px solid var(--line) }
 }
@@ -1945,7 +1941,7 @@ function markUncopied(keys) {
   if (fresh.length) writeHint(HINT_COPY, { ...c, changed: c.changed.concat(fresh) });
 }
 /* Cópia guardada: tudo em dia, menos o que não coube nela (missing). */
-const markCopied = (missing = []) => { writeHint(HINT_COPY, { at: new Date().toISOString(), changed: missing.map(String) }); fillCopyState(); };
+const markCopied = (missing = []) => writeHint(HINT_COPY, { at: new Date().toISOString(), changed: missing.map(String) });
 /* Das chaves dadas, as que têm algo preenchido; null se não deu para ler (nunca "nenhuma" por engano). */
 async function keysWithContent(keys) {
   const sums = await quickSummaries(keys);
@@ -2275,7 +2271,7 @@ function home() {
       <button class="btn secondary full" data-a="export">Gerar relatórios</button>
       <button class="btn secondary full" data-a="suggest">Enviar sugestões</button>
       <button class="btn secondary full" data-a="settings">Configurações</button>
-      <button class="btn secondary full" data-a="shareapp"><span class="copy-txt">Cópia de segurança<small id="copyState"></small></span></button>
+      <button class="btn secondary full" data-a="shareapp">Compartilhar Dados</button>
     </nav>
     <div class="card insp-panel" id="inspPanel"><h2>Defensas inspecionadas</h2><p class="muted" style="margin:0">Carregando…</p></div>
     <div class="home-foot">
@@ -2285,16 +2281,6 @@ function home() {
     </div></div>`;
   fillInspectionPanel();
   fillContinue();
-  fillCopyState();
-}
-/* Linha pequena do botão "Cópia de segurança": quantas inspeções só existem neste celular e a data da última cópia. */
-async function fillCopyState() {
-  if (!document.getElementById('copyState')) return;
-  const pending = await countUncopied(), el = document.getElementById('copyState');
-  if (!el) return; // saiu da tela inicial enquanto lia
-  const at = new Date(readHint(HINT_COPY)?.at || NaN), last = isNaN(at) ? '' : `<span> · última em ${fmtD(at)}</span>`;
-  el.classList.toggle('warn', pending !== 0);
-  el.innerHTML = pending === null ? 'Não foi possível conferir' : pending ? `${pending} sem cópia${last}` : last ? 'Em dia' + last : '';
 }
 
 /* ===================== DEFENSAS INSPECIONADAS =====================
@@ -6000,7 +5986,7 @@ async function openShareAppMenu() {
   const next = (settings.dataVersion || 0) + 1, pending = await countUncopied();
   if (document.querySelector('.modal-backdrop')) return; // toque duplo no botão
   askChoice({
-    title: 'Cópia de segurança', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
+    title: 'Compartilhar Dados', titleId: 'shT', attr: 'sh', gridStyle: 'display:grid;gap:8px', dismiss: 'cancel',
     body: `<p style="margin:0 0 8px">${pending === null ? 'Não foi possível conferir se há inspeções sem cópia. Por segurança, gere uma.' : !pending ? 'Nenhuma inspeção pendente de cópia.' : !readHint(HINT_COPY) && settings.dataVersion ? `<b>Nenhuma cópia registrada desde a atualização do app.</b> Gere uma para garantir ${pending === 1 ? 'a inspeção' : `as ${pending} inspeções`} deste celular.`
         : `<b>${pending === 1 ? '1 inspeção está' : pending + ' inspeções estão'} só neste celular.</b> Se ele for perdido, ${pending === 1 ? 'ela se perde' : 'elas se perdem'}.`}</p>
       <p class="muted" style="margin:0 0 12px">${dataVersionText()}</p>`,
