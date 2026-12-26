@@ -2,7 +2,6 @@
 ## Economizam ou não gastam (podem entrar, uma por rodada)
 - Comparar o PDF e a planilha de uma inspeção fixa entre a versão publicada e a nova: script, pega mudança sem querer.
 - Medir o contraste das cores nas telas principais: script, tira isso do agente.
-- Usuário maluco com dois aparelhos: um envia, o outro recebe, e as inspeções têm que bater.
 - Usuário maluco com falta de espaço e fechamento do app no meio da gravação.
 - Baixar o limite de 40 chamadas do agente: na 3ª rodada ele usou 13.
 - Mostrar só o que mudou (diff) quando a área tiver mudança pequena, em vez da área inteira.

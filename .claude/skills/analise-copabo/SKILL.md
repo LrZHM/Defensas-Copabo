@@ -13,8 +13,8 @@ a regressão protege o resto sem gastar agente.
 1. Atualize o branch com o `main`: o `index.html` às vezes é enviado direto pelo site do GitHub.
 2. Leia `K/aprendizado.md`.
 3. `K/scripts/rodada.sh T` (uns 35 s) gera `T/agente.md` (instruções prontas, 2 áreas) e roda a regressão, o usuário maluco
-   (toques ao acaso, semente nova a cada vez) e os candidatos à limpeza. Aviso "sem área": ponha a função em `K/areas.json`.
-4. Falha aqui já é um achado: não gaste agente com ela. Para repetir uma do maluco: `BASE=... node K/scripts/maluco.js SEMENTE 30`.
+   (toques ao acaso, semente nova a cada vez), dois aparelhos trocando arquivos ao acaso e os candidatos à limpeza. Aviso "sem área": ponha a função em `K/areas.json`.
+4. Falha aqui já é um achado: não gaste agente com ela. Para repetir: `BASE=... node K/scripts/maluco.js SEMENTE 30` (ou `dois.js SEMENTE 5`).
 
 ## 2. Rodar o agente
 - Um só, do tipo `analista-copabo` (`.claude/agents/`; só tem Bash e Read, por isso começa com uns 8 mil tokens em vez de 67 mil).
