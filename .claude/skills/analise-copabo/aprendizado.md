@@ -7,6 +7,8 @@
 
 ## Aceito ou conhecido: não apontar
 - A aba mais antiga recarrega quando outra abre; reordenar não rola a tela sozinho na borda.
+- O app casa defensas pelo nome da tela (o pintado nela), não pela posição de fábrica. Nome igual com dados nos dois aparelhos: ele pergunta. Não é troca.
+- Traço começado na faixa preta fora da foto não aparece no editor nem na foto salva.
 - Abas de placa/elemento/cunha da planilha mostram só números.
 - "Corrrente", "AIUSTADOR", "cilindrico": grafia copiada do desenho; só mudar se o usuário pedir.
 
@@ -26,7 +28,7 @@
 - Correção de agente pode esconder dados sem avisar: confira também quem já tem a versão publicada.
 
 ## Limpeza
-- O código já é enxuto: na v77 restava só uma variável sem uso (`finishDefVisit`, na ficha). `bindReorder` é grande mas é um gesto só, com estado compartilhado: dividir não ajuda.
+- O código já é enxuto: na v78 não restava variável sem uso. O `<label>` sem campo em `materialRowHtml` dá a aparência da linha: fica. `bindReorder` é grande mas é um gesto só, com estado compartilhado: dividir não ajuda.
 - Classe `bg-r/g/y` é usada: o nome é montado em pedaços (`'bg-' + cor`).
 
 ## Armadilhas de teste

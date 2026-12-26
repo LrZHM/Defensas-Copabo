@@ -1,7 +1,7 @@
 {
- "n": 3,
- "commit": "f77510ede589a5385d357427766751f1c64f70ee",
- "versao": "77",
+ "n": 4,
+ "commit": "a0939f2a2c505cf77e237b7a599b0c43f4842be1",
+ "versao": "78",
  "rodadas": [
   {
    "n": 1,
@@ -157,6 +157,26 @@
    "falsos": 0,
    "tokens": 59502,
    "limpas": 4
+  },
+  {
+   "n": 4,
+   "data": "2026-12-26",
+   "area": "ficha",
+   "graves": 0,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 55798,
+   "limpas": 3
+  },
+  {
+   "n": 4,
+   "data": "2026-12-26",
+   "area": "editor",
+   "graves": 0,
+   "outros": 0,
+   "falsos": 0,
+   "tokens": 55797,
+   "limpas": 0
   }
  ]
 }
