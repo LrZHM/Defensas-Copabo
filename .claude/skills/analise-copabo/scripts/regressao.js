@@ -79,5 +79,17 @@ rodar(process.env.BASE || 'http://localhost:8301/', {
     const A = await abrir(), B = await abrir(), s = await A.evaluate(() => D_ORIG.indexOf('Armazém 31')); await A.gravar(s, '300.1', { notes: 'velha' }); await A.gravar(s, '301.1', { notes: 'nova' });
     const t = (await A.pacote(s)).replace('"version":6', '"version":3').replace('"id":"301.1"', '"id":"300A.1"'); await B.receber(t);
     ok('não mistura', igual(await B.notas(s), { '300.1': 'nova', '300.1 (anterior)': 'velha' }), await B.notas(s));
+  },
+  'reordenar arrastando': async ({ abrir, ok }) => {
+    const p = await abrir(), ids = () => p.evaluate(() => [...document.querySelectorAll('.item[data-id]')].map(e => e.dataset.id));
+    await p.evaluate(s => sector(s), S); await p.waitForTimeout(500);
+    for (const [de, para, passos] of [[1, 6, 2], [1, 6, 25], [6, 2, 2]]) { // rápido, devagar e para cima
+      const antes = await ids(), h = await p.$$('[data-handle]'), a = await h[de].boundingBox(), b = await h[para].boundingBox();
+      await p.mouse.move(a.x + 9, a.y + 20); await p.mouse.down(); await p.waitForTimeout(100);
+      await p.mouse.move(b.x + 9, b.y + (para > de ? 22 : 18), { steps: passos }); await p.mouse.up(); await p.waitForTimeout(400);
+      const quer = antes.slice(); quer.splice(para, 0, quer.splice(de, 1)[0]); const veio = await ids();
+      ok(`${de} para ${para} em ${passos} passos`, String(veio) === String(quer), [veio.indexOf(antes[de])]);
+      ok('gravou', String(await p.evaluate(async s => (await get('settings', 'order'))[s], S)) === String(veio));
+    }
   }
 });

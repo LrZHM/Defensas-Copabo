@@ -2562,7 +2562,6 @@ function bindReorder(si) {
 
   let dragEl = null;
   let startY = 0;
-  let grabOffset = 0;
   let moved = false;
   let active = false;
   let fromIndex = -1;
@@ -2596,8 +2595,6 @@ function bindReorder(si) {
     dragEl = item;
     fromIndex = getItems().indexOf(item);
     startY = clientY(e);
-    const rect = item.getBoundingClientRect();
-    grabOffset = startY - rect.top;
 
     dragEl.classList.add('dragging');
     document.body.classList.add('reordering');
@@ -2632,10 +2629,9 @@ function bindReorder(si) {
     // troca de lugar quando o centro da linha passa do meio da vizinha (só entre as visíveis: as escondidas pela pesquisa têm altura 0)
     const midOf = el => el.offsetTop + el.offsetHeight / 2;
     const dragCenter = () => dragEl.offsetTop + (y - startY) + (dragEl.offsetHeight || 56) / 2; // centro da linha arrastada, nas coordenadas da lista
-    // troca de lugar com a vizinha
-    const swapWith = (other, put) => {
+    const swapWith = (other, place) => {
       const mine = dragEl.offsetTop, theirs = other.offsetTop;
-      put();
+      place();
       startY += dragEl.offsetTop - mine; // a linha continua exatamente sob o dedo
       dragEl.style.transform = `translateY(${y - startY}px)`;
       moveEl(other, [{ transform: `translateY(${theirs - other.offsetTop}px)` }, { transform: 'none' }]); // a vizinha desliza para o lugar novo
@@ -7711,7 +7707,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* Versão do app: o ÚNICO número a aumentar ao publicar. O sw.js lê este número do próprio endereço (?v=). */
-const APP_VERSION = '76';
+const APP_VERSION = '77';
 /* App aberto em duas abas: a aba antiga guarda as listas e a ficha de antes e, ao gravar, apagaria o que a outra fez.
    Quando outra aba abre, esta grava o que falta e se recarrega assim que voltar a ser usada (nunca no meio de uma foto ou de uma janela aberta). */
 try {
